@@ -56,8 +56,8 @@ nix build ./nix                # compiles NInfer-all (~43 min at -j6 the first t
 scripts/serve.sh               # serves configs/bonsai2.5-agents.ini under the VRAM watchdog (Ctrl+C twice stops it)
 ```
 
-`scripts/download-models.sh` fetches the stock PQ2_0 and Tencent's DSpine drafter, which are only
-needed for the comparison configs. Anything after the config on the `serve.sh` command line overrides
+`scripts/download-models.sh` fetches the stock PQ2_0 (for the build check) and Tencent's DSpine
+drafter (for the archived comparisons, see [Reproduce](#reproduce)). Anything after the config on the `serve.sh` command line overrides
 it, e.g. `scripts/serve.sh configs/bonsai2.5-agents.ini --max-concurrency 4`.
 
 Clients: the OpenAI API at `http://127.0.0.1:8080/v1`, or the Anthropic Messages API at
@@ -71,14 +71,12 @@ caveman voice with `"chat_template_kwargs": {"caveman": false}`, or pick another
 ```
 nix/flake.nix                        NInfer-all for sm_89, CUDA 13.5 from the system's nixpkgs pin, GCC 13, -j6
 configs/bonsai2.5-agents.ini         THE config (measured best; every line commented with its measurement)
-configs/bonsai2.5-mtp-agents.ini     4-lane MTP comparison config
-configs/bonsai2.5-dspine-agents.ini  4-lane DSpine comparison config
 templates/qwen3_8-caveman.jinja      NInfer's Qwen3.8 template + caveman answers + chain-of-draft <think> (switchable)
 scripts/convert-uncensored.sh        GGUF + vision tower -> .ninfer with the template baked in (pinned, sha256, CPU)
 scripts/download-models.sh           stock PQ2_0 + DSpine drafter (pinned, sha256, resumable)
 scripts/serve.sh                     run the server with a config, under the VRAM watchdog
 scripts/guarded-serve.py             the watchdog: stops the server if free VRAM falls below 1 GiB
-scripts/bench-*.sh                   the measurement runs below
+scripts/bench-final.sh               validation of THE config, then the audit benchmark
 bench/harness.py                     black-box benchmark harness with the VRAM guard
 bench/report.py                      generates the measurement section of this README from bench/results/
 bench/audit/                         the orchestrator benchmark (code under audit, hidden tests, judge)
@@ -483,10 +481,16 @@ xychart-beta
 ## Reproduce
 
 ```bash
-scripts/bench-drafters.sh   # drafters, 1-8 agents
-scripts/bench-decide.sh     # speed sweep, YaRN short-prompt cost, 512K recall
 scripts/bench-final.sh      # validation of THE config, then the audit benchmark
 nix shell github:NixOS/nixpkgs/2786a2a72088ecf32aea5b3ec52099e6a7cff78f#python3 -c python3 -I bench/report.py
+```
+
+The comparison runs (drafters, speed sweep, 4 vs 8 lanes, long context) used two 4-lane configs that
+are now retired. They and their scripts (`bench-drafters.sh`, `bench-decide.sh`, `bench-speed.sh`,
+`bench-longctx.sh`, `bench-all.sh`) live at commit `597e6c5`; their results stay in `bench/results/`.
+
+```bash
+git worktree add ../bonsai-comparisons 597e6c5   # the retired configs and comparison scripts
 ```
 
 The audit benchmark's Opus arm runs through Claude Code headless (`claude -p`) on the logged-in

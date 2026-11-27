@@ -3,7 +3,6 @@
 # (scripts/guarded-serve.py: the server is stopped if free VRAM falls below 1 GiB, so the Wayfire
 # session never runs out). Extra args override the config.
 #   scripts/serve.sh                                   # configs/bonsai2.5-agents.ini (measured best)
-#   scripts/serve.sh configs/bonsai2.5-mtp-agents.ini  # 4-lane MTP comparison config
 #   scripts/serve.sh configs/bonsai2.5-agents.ini --max-concurrency 4
 set -euo pipefail
 cd "$(dirname "$0")/.."
