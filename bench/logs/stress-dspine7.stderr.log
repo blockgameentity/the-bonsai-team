@@ -1,0 +1,201 @@
+2026-11-27 00:31:32.473  INFO  build untagged+unknown (nvcc 13.5.37, 89)
+2026-11-27 00:31:32.532  INFO  starting engine
+2026-11-27 00:31:32.726  INFO  engine | device profile nvidia-geforce-rtx-4090-sm89: 168 routed keys (built in: RTX 4090 at 450 W, 2026-09-25; unified routes and two-stage GDN at 300 to 450 W, 2026-09-27; Q4_K matrix and MoE async tiles at 450 W, 2026-11-06; GGUF, NVFP4 W4A8-int and cuBLAS prefill routes at 450 W, 2026-11-19; NVFP4 matrix and MoE async tiles at 450 W, 2026-11-23; calibrated route catalog at 450 W, 2026-11-23; MoE vector columns at 450 W, 2026-11-24; PTQ1_0 matrix async tiles at 450 W, 2026-11-24)
+2026-11-27 00:31:33.172  INFO  loading weights | 6.70 GiB
+2026-11-27 00:31:34.222  INFO  weights ready | 6.70 GiB | 1.1s | 6.38 GiB/s
+2026-11-27 00:31:34.223  INFO  loading weights | 2.27 GiB
+2026-11-27 00:31:34.750  INFO  weights ready | 2.27 GiB | 527 ms | 4.30 GiB/s
+2026-11-27 00:31:36.567  INFO  CUDA graphs ready | 1.3s
+2026-11-27 00:31:36.567  INFO  pinning host KV | 6.00 GiB
+2026-11-27 00:31:36.801  INFO  host KV pinned | 6.00 GiB | 233 ms
+2026-11-27 00:31:36.801  INFO  engine ready | bonsai2.5-27b-uncensored-caveman | total 4.3s | weights 6.38 GiB | CUDA sync auto
+2026-11-27 00:31:36.801  INFO  capacity | KV 467,200 tokens, rk4v4, auto | pages 7,300/33,554,431 | runtime 11.3 GiB | free 1.92 GiB
+2026-11-27 00:31:36.801  INFO  context cache | 4 active + 6 cached device states | host 0 states, 0 B KV | private 4 | shared 0 | anchors 0
+2026-11-27 00:31:36.801  INFO  host cache budget | 6.00 GiB total | 234.8 MiB per state image | 1.09 MiB per host KV page group | 0 anchors per continuation | state capped at half
+2026-11-27 00:31:36.986  INFO  listening on http://127.0.0.1:8080 | model bonsai2.5-27b-uncensored-caveman | auth disabled
+2026-11-27 00:31:36.986  INFO  api base http://127.0.0.1:8080/v1
+2026-11-27 00:31:37.483  INFO  req#1 started | openai-chat non-stream | 1 message | max output 128 | thinking xhigh
+2026-11-27 00:31:37.484  INFO  req#2 started | openai-chat non-stream | 1 message | max output 128 | thinking xhigh
+2026-11-27 00:31:37.485  INFO  req#3 started | openai-chat non-stream | 1 message | max output 128 | thinking xhigh
+2026-11-27 00:31:37.487  INFO  req#4 started | openai-chat non-stream | 1 message | max output 128 | thinking xhigh
+2026-11-27 00:31:37.487  INFO  req#5 started | openai-chat non-stream | 1 message | max output 128 | thinking xhigh
+2026-11-27 00:31:37.489  INFO  req#7 started | openai-chat non-stream | 1 message | max output 128 | thinking xhigh
+2026-11-27 00:31:37.491  INFO  req#8 started | openai-chat non-stream | 1 message | max output 128 | thinking xhigh
+2026-11-27 00:31:37.491  INFO  req#9 started | openai-chat non-stream | 1 message | max output 128 | thinking xhigh
+2026-11-27 00:31:37.491  INFO  req#6 started | openai-chat non-stream | 1 message | max output 128 | thinking xhigh
+2026-11-27 00:31:37.494  INFO  req#10 started | openai-chat non-stream | 1 message | max output 128 | thinking xhigh
+2026-11-27 00:31:37.494  INFO  req#11 started | openai-chat non-stream | 1 message | max output 128 | thinking xhigh
+2026-11-27 00:31:37.496  INFO  req#14 started | openai-chat non-stream | 1 message | max output 128 | thinking xhigh
+2026-11-27 00:31:37.499  INFO  req#16 started | openai-chat non-stream | 1 message | max output 128 | thinking xhigh
+2026-11-27 00:31:37.500  INFO  req#12 started | openai-chat non-stream | 1 message | max output 128 | thinking xhigh
+2026-11-27 00:31:37.500  INFO  req#15 started | openai-chat non-stream | 1 message | max output 128 | thinking xhigh
+2026-11-27 00:31:37.500  INFO  req#17 started | openai-chat non-stream | 1 message | max output 128 | thinking xhigh
+2026-11-27 00:31:37.501  INFO  req#13 started | openai-chat non-stream | 1 message | max output 128 | thinking xhigh
+2026-11-27 00:31:37.502  WARN  req#21 rejected during prepare | openai-chat non-stream | HTTP 429 | server overloaded | messages 1
+2026-11-27 00:31:37.503  INFO  req#18 started | openai-chat non-stream | 1 message | max output 128 | thinking xhigh
+2026-11-27 00:31:37.504  WARN  req#22 rejected during prepare | openai-chat non-stream | HTTP 429 | server overloaded | messages 1
+2026-11-27 00:31:37.506  WARN  req#23 rejected during prepare | openai-chat non-stream | HTTP 429 | server overloaded | messages 1
+2026-11-27 00:31:37.506  WARN  req#24 rejected during prepare | openai-chat non-stream | HTTP 429 | server overloaded | messages 1
+2026-11-27 00:31:37.507  INFO  req#20 started | openai-chat non-stream | 1 message | max output 128 | thinking xhigh
+2026-11-27 00:31:37.507  INFO  req#19 started | openai-chat non-stream | 1 message | max output 128 | thinking xhigh
+2026-11-27 00:31:38.686  INFO  req#4 done | openai-chat | output limit | prompt 818 | output 128 | cache 768 (93.9%, shared prefix) | TTFT 305 ms | total 1.2s | queue 186 ms | prefill 1.91k tok/s | decode 142.2 tok/s | mixed speculation accepted 89/256 (34.8%) | ngram 21/21 accepted, 3 rounds
+2026-11-27 00:31:38.950  INFO  req#2 done | openai-chat | output limit | prompt 818 | output 128 | cache 768 (93.9%, shared prefix) | TTFT 217 ms | total 1.5s | queue 188 ms | prefill 1.86k tok/s | decode 108.5 tok/s | mixed speculation accepted 77/345 (22.3%) | ngram 5/14 accepted, 2 rounds
+2026-11-27 00:31:39.142  INFO  req#1 done | openai-chat | output limit | prompt 818 | output 128 | cache 0 (0.0%) | TTFT 175 ms | total 1.7s | prefill 4.72k tok/s | decode 94.0 tok/s | dspine accepted 69/397 (17.4%)
+2026-11-27 00:31:39.217  INFO  req#3 done | openai-chat | output limit | prompt 818 | output 128 | cache 768 (93.9%, shared prefix) | TTFT 259 ms | total 1.7s | queue 187 ms | prefill 1.94k tok/s | decode 92.9 tok/s | dspine accepted 69/387 (17.8%)
+2026-11-27 00:31:40.135  INFO  req#9 done | openai-chat | output limit | prompt 818 | output 128 | cache 768 (93.9%, shared prefix) | TTFT 1.8s | total 2.6s | queue 1.7s | prefill 1.95k tok/s | decode 142.5 tok/s | mixed speculation accepted 89/252 (35.3%) | ngram 21/21 accepted, 3 rounds
+2026-11-27 00:31:40.187  INFO  req#5 done | openai-chat | output limit | prompt 818 | output 128 | cache 768 (93.9%, shared prefix) | TTFT 1.2s | total 2.7s | queue 1.2s | prefill 1.93k tok/s | decode 92.9 tok/s | dspine accepted 69/393 (17.6%)
+2026-11-27 00:31:40.310  INFO  req#7 done | openai-chat | output limit | prompt 818 | output 128 | cache 768 (93.9%, shared prefix) | TTFT 1.5s | total 2.8s | queue 1.5s | prefill 1.93k tok/s | decode 103.5 tok/s | dspine accepted 75/347 (21.6%)
+2026-11-27 00:31:40.617  INFO  req#8 done | openai-chat | output limit | prompt 818 | output 128 | cache 768 (93.9%, shared prefix) | TTFT 1.7s | total 3.1s | queue 1.7s | prefill 1.93k tok/s | decode 94.7 tok/s | dspine accepted 70/385 (18.2%)
+2026-11-27 00:31:41.184  INFO  req#10 done | openai-chat | output limit | prompt 818 | output 128 | cache 768 (93.9%, shared prefix) | TTFT 2.7s | total 3.7s | queue 2.7s | prefill 1.94k tok/s | decode 138.7 tok/s | mixed speculation accepted 88/259 (34.0%) | ngram 21/21 accepted, 3 rounds
+2026-11-27 00:31:41.354  INFO  req#6 done | openai-chat | output limit | prompt 818 | output 128 | cache 768 (93.9%, shared prefix) | TTFT 2.7s | total 3.9s | queue 2.6s | prefill 1.92k tok/s | decode 117.2 tok/s | dspine accepted 81/315 (25.7%)
+2026-11-27 00:31:41.500  INFO  req#11 done | openai-chat | output limit | prompt 819 | output 128 | cache 768 (93.8%, shared prefix) | TTFT 2.8s | total 4.0s | queue 2.8s | prefill 1.93k tok/s | decode 117.4 tok/s | dspine accepted 81/307 (26.4%)
+2026-11-27 00:31:41.621  INFO  req#14 done | openai-chat | output limit | prompt 819 | output 128 | cache 768 (93.8%, shared prefix) | TTFT 3.1s | total 4.1s | queue 3.1s | prefill 1.91k tok/s | decode 141.8 tok/s | mixed speculation accepted 89/256 (34.8%) | ngram 21/21 accepted, 3 rounds
+2026-11-27 00:31:41.987  INFO  throughput | 5.0s | prefill 314.8 tok/s (1,574 tok) | decode 362.0 tok/s (1,810 tok) | running 4 (decode-ready 4) | waiting 4 | batch 3.96 | host 3.7% (185 ms)
+2026-11-27 00:31:42.120  INFO  req#16 done | openai-chat | output limit | prompt 819 | output 128 | cache 768 (93.8%, shared prefix) | TTFT 3.7s | total 4.6s | queue 3.7s | prefill 1.97k tok/s | decode 153.4 tok/s | mixed speculation accepted 92/238 (38.7%) | ngram 14/14 accepted, 2 rounds
+2026-11-27 00:31:42.407  INFO  req#17 done | openai-chat | output limit | prompt 819 | output 128 | cache 768 (93.8%, shared prefix) | TTFT 4.1s | total 4.9s | queue 4.1s | prefill 1.94k tok/s | decode 173.6 tok/s | mixed speculation accepted 96/205 (46.8%) | ngram 21/21 accepted, 3 rounds
+2026-11-27 00:31:42.505  INFO  req#12 done | openai-chat | output limit | prompt 819 | output 128 | cache 768 (93.8%, shared prefix) | TTFT 3.9s | total 5.0s | queue 3.9s | prefill 1.93k tok/s | decode 125.0 tok/s | dspine accepted 84/301 (27.9%)
+2026-11-27 00:31:42.767  INFO  req#15 done | openai-chat | output limit | prompt 819 | output 128 | cache 768 (93.8%, shared prefix) | TTFT 4.0s | total 5.3s | queue 4.0s | prefill 1.94k tok/s | decode 112.2 tok/s | mixed speculation accepted 79/332 (23.8%) | ngram 4/7 accepted, 1 rounds
+2026-11-27 00:31:43.101  INFO  req#13 done | openai-chat | output limit | prompt 819 | output 128 | cache 768 (93.8%, shared prefix) | TTFT 4.7s | total 5.6s | queue 4.6s | prefill 1.93k tok/s | decode 145.6 tok/s | mixed speculation accepted 90/250 (36.0%) | ngram 21/21 accepted, 3 rounds
+2026-11-27 00:31:43.510  INFO  req#20 done | openai-chat | output limit | prompt 819 | output 128 | cache 768 (93.8%, shared prefix) | TTFT 5.0s | total 6.0s | queue 5.0s | prefill 1.93k tok/s | decode 134.0 tok/s | dspine accepted 85/282 (30.1%)
+2026-11-27 00:31:43.543  INFO  req#18 done | openai-chat | output limit | prompt 819 | output 128 | cache 768 (93.8%, shared prefix) | TTFT 4.9s | total 6.0s | queue 4.9s | prefill 1.96k tok/s | decode 120.7 tok/s | dspine accepted 80/314 (25.5%)
+2026-11-27 00:31:43.587  INFO  req#19 done | openai-chat | output limit | prompt 819 | output 128 | cache 768 (93.8%, shared prefix) | TTFT 5.3s | total 6.1s | queue 5.3s | prefill 1.87k tok/s | decode 160.8 tok/s | mixed speculation accepted 90/240 (37.5%) | ngram 21/21 accepted, 3 rounds
+2026-11-27 00:31:44.122  INFO  req#25 started | openai-chat non-stream | 1 message | max output 4,096 | thinking xhigh
+2026-11-27 00:31:44.130  INFO  req#27 started | openai-chat non-stream | 1 message | max output 4,096 | thinking xhigh
+2026-11-27 00:31:44.133  INFO  req#28 started | openai-chat non-stream | 1 message | max output 4,096 | thinking xhigh
+2026-11-27 00:31:44.136  INFO  req#26 started | openai-chat non-stream | 1 message | max output 4,096 | thinking xhigh
+2026-11-27 00:31:46.987  INFO  throughput | 5.0s | prefill 3.11k tok/s (15,564 tok) | decode 146.0 tok/s (730 tok) | running 4 (prefill 4) | batch 3.52 | host 12.9% (645 ms)
+2026-11-27 00:31:51.987  INFO  throughput | 5.0s | prefill 4.86k tok/s (24,320 tok) | running 4 (prefill 4) | host 20.7% (1.0s)
+2026-11-27 00:31:56.987  INFO  throughput | 5.0s | prefill 4.61k tok/s (23,040 tok) | running 4 (prefill 4) | host 21.8% (1.1s)
+2026-11-27 00:32:01.987  INFO  throughput | 5.0s | prefill 4.10k tok/s (20,480 tok) | running 4 (prefill 4) | host 21.3% (1.1s)
+2026-11-27 00:32:05.758  INFO  req#28 done | openai-chat | stop token | prompt 64,139 | output 204 | cache 768 (1.2%, shared prefix) | TTFT 20.1s | total 21.7s | queue 218 ms | prefill 4.25k tok/s | decode 242.9 tok/s | mixed speculation accepted 153/350 (43.7%) | ngram 34/49 accepted, 7 rounds
+2026-11-27 00:32:06.987  INFO  throughput | 5.0s | prefill 3.46k tok/s (17,291 tok) | decode 40.6 tok/s (203 tok) | running 3 (prefill 3) | batch 1.00 | host 17.5% (876 ms)
+2026-11-27 00:32:11.987  INFO  throughput | 5.0s | prefill 4.61k tok/s (23,040 tok) | running 3 (prefill 3) | host 21.4% (1.1s)
+2026-11-27 00:32:16.987  INFO  throughput | 5.0s | prefill 4.10k tok/s (20,480 tok) | running 3 (prefill 3) | host 21.3% (1.1s)
+2026-11-27 00:32:21.987  INFO  throughput | 5.0s | prefill 3.58k tok/s (17,920 tok) | running 3 (prefill 3) | host 21.1% (1.1s)
+2026-11-27 00:32:23.639  INFO  req#25 done | openai-chat | stop token | prompt 66,169 | output 186 | cache 768 (1.2%, shared prefix) | TTFT 38.3s | total 39.5s | prefill 4.17k tok/s | decode 287.0 tok/s | mixed speculation accepted 147/266 (55.3%) | ngram 32/42 accepted, 6 rounds
+2026-11-27 00:32:26.987  INFO  throughput | 5.0s | prefill 3.86k tok/s (19,321 tok) | decode 37.0 tok/s (185 tok) | running 2 (prefill 2) | batch 1.00 | host 18.9% (944 ms)
+2026-11-27 00:32:31.987  INFO  throughput | 5.0s | prefill 3.84k tok/s (19,200 tok) | running 2 (prefill 2) | host 20.6% (1.0s)
+2026-11-27 00:32:36.987  INFO  throughput | 5.0s | prefill 3.29k tok/s (16,466 tok) | decode 13.6 tok/s (68 tok) | running 2 (prefill 1, decode-ready 1) | batch 1.00 | host 20.0% (999 ms)
+2026-11-27 00:32:38.258  INFO  req#26 done | openai-chat | stop token | prompt 65,874 | output 219 | cache 768 (1.2%, shared prefix) | TTFT 52.4s | total 54.2s | queue 216 ms | prefill 4.14k tok/s | decode 242.7 tok/s | mixed speculation accepted 167/357 (46.8%) | ngram 42/56 accepted, 8 rounds
+2026-11-27 00:32:41.987  INFO  throughput | 5.0s | prefill 3.58k tok/s (17,920 tok) | decode 30.0 tok/s (150 tok) | running 1 (prefill 1) | batch 1.00 | host 19.1% (956 ms)
+2026-11-27 00:32:46.987  INFO  throughput | 5.0s | prefill 3.58k tok/s (17,920 tok) | running 1 (prefill 1) | host 21.1% (1.1s)
+2026-11-27 00:32:49.659  INFO  req#27 done | openai-chat | stop token | prompt 66,593 | output 196 | cache 768 (1.2%, shared prefix) | TTFT 1m 4.8s | total 1m 5.6s | queue 220 ms | prefill 4.10k tok/s | decode 256.1 tok/s | mixed speculation accepted 151/315 (47.9%) | ngram 8/21 accepted, 3 rounds
+2026-11-27 00:32:50.316  INFO  req#29 started | openai-chat non-stream | 1 message | max output 4,096 | thinking xhigh
+2026-11-27 00:32:50.318  INFO  req#30 started | openai-chat non-stream | 1 message | max output 4,096 | thinking xhigh
+2026-11-27 00:32:50.328  INFO  req#32 started | openai-chat non-stream | 1 message | max output 4,096 | thinking xhigh
+2026-11-27 00:32:50.335  INFO  req#31 started | openai-chat non-stream | 1 message | max output 4,096 | thinking xhigh
+2026-11-27 00:32:51.987  INFO  throughput | 5.0s | prefill 3.18k tok/s (15,905 tok) | decode 39.0 tok/s (195 tok) | running 3 (prefill 3) | waiting 1 | batch 1.00 | host 16.6% (829 ms)
+2026-11-27 00:32:56.987  INFO  throughput | 5.0s | prefill 4.86k tok/s (24,320 tok) | running 3 (prefill 3) | waiting 1 | host 21.7% (1.1s)
+2026-11-27 00:33:01.987  INFO  throughput | 5.0s | prefill 4.10k tok/s (20,480 tok) | running 3 (prefill 3) | waiting 1 | host 20.0% (1.0s)
+2026-11-27 00:33:06.987  INFO  throughput | 5.0s | prefill 4.10k tok/s (20,480 tok) | running 3 (prefill 3) | waiting 1 | host 22.2% (1.1s)
+2026-11-27 00:33:11.987  INFO  throughput | 5.0s | prefill 3.33k tok/s (16,640 tok) | running 3 (prefill 3) | waiting 1 | host 20.4% (1.0s)
+2026-11-27 00:33:16.987  INFO  throughput | 5.0s | prefill 3.58k tok/s (17,920 tok) | running 3 (prefill 3) | waiting 1 | host 22.1% (1.1s)
+2026-11-27 00:33:21.987  INFO  throughput | 5.0s | prefill 2.82k tok/s (14,080 tok) | running 3 (prefill 3) | waiting 1 | host 19.1% (957 ms)
+2026-11-27 00:33:26.987  INFO  throughput | 5.0s | prefill 3.07k tok/s (15,360 tok) | running 3 (prefill 3) | waiting 1 | host 22.4% (1.1s)
+2026-11-27 00:33:31.987  INFO  throughput | 5.0s | prefill 2.82k tok/s (14,080 tok) | running 3 (prefill 3) | waiting 1 | host 19.7% (985 ms)
+2026-11-27 00:33:36.987  INFO  throughput | 5.0s | prefill 2.82k tok/s (14,080 tok) | running 3 (prefill 3) | waiting 1 | host 22.7% (1.1s)
+2026-11-27 00:33:39.252  INFO  req#29 done | openai-chat | stop token | prompt 130,920 | output 255 | cache 0 (0.0%) | TTFT 46.9s | total 49.0s | prefill 3.29k tok/s | decode 229.3 tok/s | mixed speculation accepted 198/399 (49.6%) | ngram 11/21 accepted, 3 rounds
+2026-11-27 00:33:41.987  INFO  throughput | 5.0s | prefill 3.14k tok/s (15,720 tok) | decode 50.8 tok/s (254 tok) | running 3 (prefill 3) | batch 1.00 | host 18.6% (932 ms)
+2026-11-27 00:33:46.987  INFO  throughput | 5.0s | prefill 4.10k tok/s (20,480 tok) | running 3 (prefill 3) | host 21.2% (1.1s)
+2026-11-27 00:33:51.987  INFO  throughput | 5.0s | prefill 3.84k tok/s (19,200 tok) | running 3 (prefill 3) | host 21.3% (1.1s)
+2026-11-27 00:33:56.987  INFO  throughput | 5.0s | prefill 3.33k tok/s (16,640 tok) | running 3 (prefill 3) | host 20.7% (1.0s)
+2026-11-27 00:34:01.987  INFO  throughput | 5.0s | prefill 3.33k tok/s (16,640 tok) | running 3 (prefill 3) | host 20.9% (1.0s)
+2026-11-27 00:34:06.987  INFO  throughput | 5.0s | prefill 3.07k tok/s (15,360 tok) | running 3 (prefill 3) | host 21.4% (1.1s)
+2026-11-27 00:34:11.987  INFO  throughput | 5.0s | prefill 2.82k tok/s (14,080 tok) | running 3 (prefill 3) | host 20.8% (1.0s)
+2026-11-27 00:34:16.987  INFO  throughput | 5.0s | prefill 2.82k tok/s (14,080 tok) | running 3 (prefill 3) | host 20.9% (1.0s)
+2026-11-27 00:34:21.987  INFO  throughput | 5.0s | prefill 2.44k tok/s (12,188 tok) | decode 10.0 tok/s (50 tok) | running 3 (prefill 2, decode-ready 1) | batch 1.00 | host 19.7% (983 ms)
+2026-11-27 00:34:24.347  INFO  req#30 done | openai-chat | stop token | prompt 131,996 | output 302 | cache 768 (0.6%, shared prefix) | TTFT 1m 31.3s | total 1m 34.1s | queue 242 ms | prefill 3.26k tok/s | decode 210.7 tok/s | mixed speculation accepted 228/511 (44.6%) | ngram 18/42 accepted, 6 rounds
+2026-11-27 00:34:26.987  INFO  throughput | 5.0s | prefill 3.07k tok/s (15,360 tok) | decode 50.2 tok/s (251 tok) | running 2 (prefill 2) | batch 1.00 | host 18.3% (914 ms)
+2026-11-27 00:34:31.987  INFO  throughput | 5.0s | prefill 3.58k tok/s (17,920 tok) | running 2 (prefill 2) | host 20.7% (1.0s)
+2026-11-27 00:34:36.987  INFO  throughput | 5.0s | prefill 3.07k tok/s (15,360 tok) | running 2 (prefill 2) | host 19.7% (984 ms)
+2026-11-27 00:34:41.987  INFO  throughput | 5.0s | prefill 3.07k tok/s (15,360 tok) | running 2 (prefill 2) | host 21.4% (1.1s)
+2026-11-27 00:34:46.987  INFO  throughput | 5.0s | prefill 2.82k tok/s (14,080 tok) | running 2 (prefill 2) | host 20.2% (1.0s)
+2026-11-27 00:34:51.987  INFO  throughput | 5.0s | prefill 2.82k tok/s (14,080 tok) | running 2 (prefill 2) | host 22.3% (1.1s)
+2026-11-27 00:34:56.987  INFO  throughput | 5.0s | prefill 2.30k tok/s (11,520 tok) | running 2 (prefill 2) | host 19.0% (952 ms)
+2026-11-27 00:35:01.987  INFO  throughput | 5.0s | prefill 2.33k tok/s (11,663 tok) | decode 32.6 tok/s (163 tok) | running 2 (prefill 1, decode-ready 1) | batch 1.00 | host 18.3% (913 ms)
+2026-11-27 00:35:06.987  INFO  throughput | 5.0s | prefill 2.05k tok/s (10,240 tok) | decode 69.4 tok/s (347 tok) | running 2 (prefill 1, decode-ready 1) | batch 1.00 | host 10.7% (537 ms)
+2026-11-27 00:35:11.987  INFO  throughput | 5.0s | prefill 2.05k tok/s (10,240 tok) | decode 64.2 tok/s (321 tok) | running 2 (prefill 1, decode-ready 1) | batch 1.00 | host 11.6% (580 ms)
+2026-11-27 00:35:16.987  INFO  throughput | 5.0s | prefill 1.79k tok/s (8,960 tok) | decode 84.4 tok/s (422 tok) | running 2 (prefill 1, decode-ready 1) | batch 1.00 | host 10.9% (543 ms)
+2026-11-27 00:35:21.987  INFO  throughput | 5.0s | prefill 1.79k tok/s (8,960 tok) | decode 46.4 tok/s (232 tok) | running 2 (prefill 1, decode-ready 1) | batch 1.00 | host 11.3% (566 ms)
+2026-11-27 00:35:26.987  INFO  throughput | 5.0s | prefill 1.79k tok/s (8,960 tok) | decode 52.4 tok/s (262 tok) | running 2 (prefill 1, decode-ready 1) | batch 1.00 | host 11.9% (594 ms)
+2026-11-27 00:35:31.987  INFO  throughput | 5.0s | prefill 1.79k tok/s (8,960 tok) | decode 46.8 tok/s (234 tok) | running 2 (prefill 1, decode-ready 1) | batch 1.00 | host 12.5% (625 ms)
+2026-11-27 00:35:36.987  INFO  throughput | 5.0s | prefill 1.54k tok/s (7,680 tok) | decode 55.0 tok/s (275 tok) | running 2 (prefill 1, decode-ready 1) | batch 1.00 | host 11.2% (560 ms)
+2026-11-27 00:35:41.987  INFO  throughput | 5.0s | prefill 1.54k tok/s (7,680 tok) | decode 48.2 tok/s (241 tok) | running 2 (prefill 1, decode-ready 1) | batch 1.00 | host 11.7% (587 ms)
+2026-11-27 00:35:46.987  INFO  throughput | 5.0s | prefill 1.79k tok/s (8,960 tok) | decode 52.0 tok/s (260 tok) | running 2 (prefill 1, decode-ready 1) | batch 1.00 | host 14.3% (714 ms)
+2026-11-27 00:35:51.987  INFO  throughput | 5.0s | prefill 1.54k tok/s (7,680 tok) | decode 51.8 tok/s (259 tok) | running 2 (prefill 1, decode-ready 1) | batch 1.00 | host 12.7% (634 ms)
+2026-11-27 00:35:56.987  INFO  throughput | 5.0s | prefill 1.54k tok/s (7,680 tok) | decode 42.4 tok/s (212 tok) | running 2 (prefill 1, decode-ready 1) | batch 1.00 | host 13.2% (660 ms)
+2026-11-27 00:36:00.980  INFO  req#31 done | openai-chat | stop token | prompt 131,815 | output 152 | cache 768 (0.6%, shared prefix) | TTFT 3m 9.7s | total 3m 10.7s | queue 48.9s | prefill 3.28k tok/s | decode 143.8 tok/s | mixed speculation accepted 114/266 (42.9%) | ngram 6/21 accepted, 3 rounds
+2026-11-27 00:36:01.987  INFO  throughput | 5.0s | prefill 865.4 tok/s (4,327 tok) | decode 111.4 tok/s (557 tok) | running 1 (decode-ready 1) | batch 1.27 | host 7.9% (394 ms)
+2026-11-27 00:36:03.733  INFO  req#32 done | openai-chat | output limit | prompt 134,031 | output 4,096 | cache 768 (0.6%, shared prefix) | TTFT 2m 10.0s | total 3m 13.5s | queue 238 ms | prefill 3.23k tok/s | decode 139.7 tok/s | mixed speculation accepted 2,630/10,255 (25.6%) | ngram 134/245 accepted, 35 rounds
+2026-11-27 00:36:04.604  INFO  req#33 started | openai-chat non-stream | 1 message | max output 4,096 | thinking xhigh
+2026-11-27 00:36:04.609  INFO  req#36 started | openai-chat non-stream | 1 message | max output 4,096 | thinking xhigh
+2026-11-27 00:36:04.610  INFO  req#34 started | openai-chat non-stream | 1 message | max output 4,096 | thinking xhigh
+2026-11-27 00:36:04.635  INFO  req#35 started | openai-chat non-stream | 1 message | max output 4,096 | thinking xhigh
+2026-11-27 00:36:06.987  INFO  throughput | 5.0s | prefill 2.56k tok/s (12,800 tok) | decode 92.2 tok/s (461 tok) | running 2 (prefill 2) | waiting 2 | batch 1.00 | host 10.6% (532 ms)
+2026-11-27 00:36:11.987  INFO  throughput | 5.0s | prefill 4.61k tok/s (23,040 tok) | running 2 (prefill 2) | waiting 2 | host 20.9% (1.0s)
+2026-11-27 00:36:16.987  INFO  throughput | 5.0s | prefill 3.84k tok/s (19,200 tok) | running 2 (prefill 2) | waiting 2 | host 20.4% (1.0s)
+2026-11-27 00:36:21.987  INFO  throughput | 5.0s | prefill 3.58k tok/s (17,920 tok) | running 2 (prefill 2) | waiting 2 | host 20.9% (1.0s)
+2026-11-27 00:36:26.987  INFO  throughput | 5.0s | prefill 3.33k tok/s (16,640 tok) | running 2 (prefill 2) | waiting 2 | host 21.6% (1.1s)
+2026-11-27 00:36:31.987  INFO  throughput | 5.0s | prefill 3.07k tok/s (15,360 tok) | running 2 (prefill 2) | waiting 2 | host 20.6% (1.0s)
+2026-11-27 00:36:36.987  INFO  throughput | 5.0s | prefill 2.82k tok/s (14,080 tok) | running 2 (prefill 2) | waiting 2 | host 20.9% (1.0s)
+2026-11-27 00:36:41.987  INFO  throughput | 5.0s | prefill 2.56k tok/s (12,800 tok) | running 2 (prefill 2) | waiting 2 | host 20.0% (1000 ms)
+2026-11-27 00:36:46.987  INFO  throughput | 5.0s | prefill 2.56k tok/s (12,800 tok) | running 2 (prefill 2) | waiting 2 | host 21.1% (1.1s)
+2026-11-27 00:36:51.987  INFO  throughput | 5.0s | prefill 2.56k tok/s (12,800 tok) | running 2 (prefill 2) | waiting 2 | host 22.4% (1.1s)
+2026-11-27 00:36:56.987  INFO  throughput | 5.0s | prefill 2.30k tok/s (11,520 tok) | running 2 (prefill 2) | waiting 2 | host 20.8% (1.0s)
+2026-11-27 00:37:01.987  INFO  throughput | 5.0s | prefill 2.05k tok/s (10,240 tok) | running 2 (prefill 2) | waiting 2 | host 18.9% (945 ms)
+2026-11-27 00:37:06.987  INFO  throughput | 5.0s | prefill 2.30k tok/s (11,520 tok) | running 2 (prefill 2) | waiting 2 | host 22.6% (1.1s)
+2026-11-27 00:37:11.987  INFO  throughput | 5.0s | prefill 2.05k tok/s (10,240 tok) | running 2 (prefill 2) | waiting 2 | host 20.4% (1.0s)
+2026-11-27 00:37:16.987  INFO  throughput | 5.0s | prefill 1.79k tok/s (8,960 tok) | running 2 (prefill 2) | waiting 2 | host 18.4% (922 ms)
+2026-11-27 00:37:21.987  INFO  throughput | 5.0s | prefill 2.05k tok/s (10,240 tok) | running 2 (prefill 2) | waiting 2 | host 22.2% (1.1s)
+2026-11-27 00:37:26.362  INFO  req#33 done | openai-chat | stop token | prompt 197,321 | output 347 | cache 0 (0.0%) | TTFT 1m 18.0s | total 1m 21.8s | prefill 2.70k tok/s | decode 167.5 tok/s | mixed speculation accepted 251/665 (37.7%) | ngram 36/70 accepted, 10 rounds
+2026-11-27 00:37:26.987  INFO  throughput | 5.0s | prefill 1.83k tok/s (9,161 tok) | decode 69.2 tok/s (346 tok) | running 2 (prefill 2) | waiting 1 | batch 1.00 | host 16.9% (844 ms)
+2026-11-27 00:37:31.987  INFO  throughput | 5.0s | prefill 4.10k tok/s (20,480 tok) | running 2 (prefill 2) | waiting 1 | host 22.0% (1.1s)
+2026-11-27 00:37:36.987  INFO  throughput | 5.0s | prefill 3.58k tok/s (17,920 tok) | running 2 (prefill 2) | waiting 1 | host 20.4% (1.0s)
+2026-11-27 00:37:41.987  INFO  throughput | 5.0s | prefill 3.33k tok/s (16,640 tok) | running 2 (prefill 2) | waiting 1 | host 21.9% (1.1s)
+2026-11-27 00:37:46.987  INFO  throughput | 5.0s | prefill 3.07k tok/s (15,360 tok) | running 2 (prefill 2) | waiting 1 | host 20.2% (1.0s)
+2026-11-27 00:37:51.987  INFO  throughput | 5.0s | prefill 3.07k tok/s (15,360 tok) | running 2 (prefill 2) | waiting 1 | host 21.2% (1.1s)
+2026-11-27 00:37:56.987  INFO  throughput | 5.0s | prefill 2.82k tok/s (14,080 tok) | running 2 (prefill 2) | waiting 1 | host 20.7% (1.0s)
+2026-11-27 00:38:01.987  INFO  throughput | 5.0s | prefill 2.82k tok/s (14,080 tok) | running 2 (prefill 2) | waiting 1 | host 20.8% (1.0s)
+2026-11-27 00:38:06.987  INFO  throughput | 5.0s | prefill 2.56k tok/s (12,800 tok) | running 2 (prefill 2) | waiting 1 | host 21.1% (1.1s)
+2026-11-27 00:38:11.987  INFO  throughput | 5.0s | prefill 2.30k tok/s (11,520 tok) | running 2 (prefill 2) | waiting 1 | host 19.6% (979 ms)
+2026-11-27 00:38:16.987  INFO  throughput | 5.0s | prefill 2.30k tok/s (11,520 tok) | running 2 (prefill 2) | waiting 1 | host 20.1% (1.0s)
+2026-11-27 00:38:21.987  INFO  throughput | 5.0s | prefill 2.30k tok/s (11,520 tok) | running 2 (prefill 2) | waiting 1 | host 21.0% (1.0s)
+2026-11-27 00:38:26.987  INFO  throughput | 5.0s | prefill 2.30k tok/s (11,520 tok) | running 2 (prefill 2) | waiting 1 | host 21.9% (1.1s)
+2026-11-27 00:38:31.987  INFO  throughput | 5.0s | prefill 2.05k tok/s (10,240 tok) | running 2 (prefill 2) | waiting 1 | host 20.0% (1.0s)
+2026-11-27 00:38:36.987  INFO  throughput | 5.0s | prefill 2.09k tok/s (10,443 tok) | decode 50.6 tok/s (253 tok) | running 2 (prefill 1, decode-ready 1) | waiting 1 | batch 1.00 | host 14.3% (717 ms)
+2026-11-27 00:38:41.987  INFO  throughput | 5.0s | prefill 2.30k tok/s (11,520 tok) | decode 65.8 tok/s (329 tok) | running 2 (prefill 1, decode-ready 1) | waiting 1 | batch 1.00 | host 10.6% (529 ms)
+2026-11-27 00:38:46.987  INFO  throughput | 5.0s | prefill 2.05k tok/s (10,240 tok) | decode 72.4 tok/s (362 tok) | running 2 (prefill 1, decode-ready 1) | waiting 1 | batch 1.00 | host 10.2% (509 ms)
+2026-11-27 00:38:51.987  INFO  throughput | 5.0s | prefill 1.79k tok/s (8,960 tok) | decode 66.6 tok/s (333 tok) | running 2 (prefill 1, decode-ready 1) | waiting 1 | batch 1.00 | host 9.5% (477 ms)
+2026-11-27 00:38:56.987  INFO  throughput | 5.0s | prefill 2.05k tok/s (10,240 tok) | decode 75.0 tok/s (375 tok) | running 2 (prefill 1, decode-ready 1) | waiting 1 | batch 1.00 | host 11.6% (580 ms)
+2026-11-27 00:39:01.987  INFO  throughput | 5.0s | prefill 1.79k tok/s (8,960 tok) | decode 55.8 tok/s (279 tok) | running 2 (prefill 1, decode-ready 1) | waiting 1 | batch 1.00 | host 10.8% (538 ms)
+2026-11-27 00:39:06.987  INFO  throughput | 5.0s | prefill 1.79k tok/s (8,960 tok) | decode 81.6 tok/s (408 tok) | running 2 (prefill 1, decode-ready 1) | waiting 1 | batch 1.00 | host 11.3% (567 ms)
+2026-11-27 00:39:11.987  INFO  throughput | 5.0s | prefill 1.79k tok/s (8,960 tok) | decode 57.4 tok/s (287 tok) | running 2 (prefill 1, decode-ready 1) | waiting 1 | batch 1.00 | host 11.9% (593 ms)
+2026-11-27 00:39:16.987  INFO  throughput | 5.0s | prefill 1.79k tok/s (8,960 tok) | decode 69.8 tok/s (349 tok) | running 2 (prefill 1, decode-ready 1) | waiting 1 | batch 1.00 | host 12.4% (622 ms)
+2026-11-27 00:39:21.987  INFO  throughput | 5.0s | prefill 1.54k tok/s (7,680 tok) | decode 84.0 tok/s (420 tok) | running 2 (prefill 1, decode-ready 1) | waiting 1 | batch 1.00 | host 11.8% (590 ms)
+2026-11-27 00:39:26.987  INFO  throughput | 5.0s | prefill 1.54k tok/s (7,680 tok) | decode 58.2 tok/s (291 tok) | running 2 (prefill 1, decode-ready 1) | waiting 1 | batch 1.00 | host 11.8% (589 ms)
+2026-11-27 00:39:31.987  INFO  throughput | 5.0s | prefill 1.54k tok/s (7,680 tok) | decode 67.6 tok/s (338 tok) | running 2 (prefill 1, decode-ready 1) | waiting 1 | batch 1.00 | host 12.1% (607 ms)
+2026-11-27 00:39:33.123  INFO  req#36 done | openai-chat | output limit | prompt 199,371 | output 4,096 | cache 768 (0.4%, shared prefix) | TTFT 2m 29.2s | total 3m 28.6s | queue 243 ms | prefill 2.84k tok/s | decode 151.3 tok/s | mixed speculation accepted 2,728/9,549 (28.6%) | ngram 126/301 accepted, 43 rounds
+2026-11-27 00:39:36.987  INFO  throughput | 5.0s | prefill 2.30k tok/s (11,520 tok) | decode 14.2 tok/s (71 tok) | running 2 (prefill 2) | batch 1.00 | host 22.2% (1.1s)
+2026-11-27 00:39:41.987  INFO  throughput | 5.0s | prefill 2.30k tok/s (11,520 tok) | running 2 (prefill 2) | host 18.7% (936 ms)
+2026-11-27 00:39:46.987  INFO  throughput | 5.0s | prefill 2.56k tok/s (12,800 tok) | running 2 (prefill 2) | host 22.0% (1.1s)
+2026-11-27 00:39:51.987  INFO  throughput | 5.0s | prefill 2.56k tok/s (12,800 tok) | running 2 (prefill 2) | host 21.3% (1.1s)
+2026-11-27 00:39:56.987  INFO  throughput | 5.0s | prefill 1.79k tok/s (8,960 tok) | running 2 (prefill 2) | host 19.0% (950 ms)
+2026-11-27 00:40:01.987  INFO  throughput | 5.0s | prefill 2.30k tok/s (11,520 tok) | running 2 (prefill 2) | host 22.7% (1.1s)
+2026-11-27 00:40:06.744  INFO  req#34 done | openai-chat | stop token | prompt 195,663 | output 249 | cache 768 (0.4%, shared prefix) | TTFT 4m 0.5s | total 4m 2.2s | queue 1m 21.8s | prefill 2.93k tok/s | decode 247.7 tok/s | mixed speculation accepted 197/364 (54.1%) | ngram 16/42 accepted, 6 rounds
+2026-11-27 00:40:06.987  INFO  throughput | 5.0s | prefill 2.37k tok/s (11,855 tok) | decode 49.6 tok/s (248 tok) | running 1 (prefill 1) | batch 1.00 | host 16.6% (832 ms)
+2026-11-27 00:40:11.987  INFO  throughput | 5.0s | prefill 4.61k tok/s (23,040 tok) | running 1 (prefill 1) | host 20.2% (1.0s)
+2026-11-27 00:40:16.987  INFO  throughput | 5.0s | prefill 4.10k tok/s (20,480 tok) | running 1 (prefill 1) | host 21.3% (1.1s)
+2026-11-27 00:40:21.987  INFO  throughput | 5.0s | prefill 3.58k tok/s (17,920 tok) | running 1 (prefill 1) | host 21.1% (1.1s)
+2026-11-27 00:40:26.987  INFO  throughput | 5.0s | prefill 3.33k tok/s (16,640 tok) | running 1 (prefill 1) | host 21.8% (1.1s)
+2026-11-27 00:40:31.987  INFO  throughput | 5.0s | prefill 2.82k tok/s (14,080 tok) | running 1 (prefill 1) | host 19.9% (996 ms)
+2026-11-27 00:40:36.987  INFO  throughput | 5.0s | prefill 2.82k tok/s (14,080 tok) | running 1 (prefill 1) | host 21.4% (1.1s)
+2026-11-27 00:40:41.987  INFO  throughput | 5.0s | prefill 2.56k tok/s (12,800 tok) | running 1 (prefill 1) | host 20.8% (1.0s)
+2026-11-27 00:40:46.987  INFO  throughput | 5.0s | prefill 2.30k tok/s (11,520 tok) | running 1 (prefill 1) | host 19.6% (979 ms)
+2026-11-27 00:40:51.987  INFO  throughput | 5.0s | prefill 2.30k tok/s (11,520 tok) | running 1 (prefill 1) | host 20.5% (1.0s)
+2026-11-27 00:40:56.987  INFO  throughput | 5.0s | prefill 2.30k tok/s (11,520 tok) | running 1 (prefill 1) | host 21.8% (1.1s)
+2026-11-27 00:41:01.987  INFO  throughput | 5.0s | prefill 2.05k tok/s (10,240 tok) | running 1 (prefill 1) | host 20.8% (1.0s)
+2026-11-27 00:41:06.987  INFO  throughput | 5.0s | prefill 2.05k tok/s (10,240 tok) | running 1 (prefill 1) | host 20.8% (1.0s)
+2026-11-27 00:41:11.987  INFO  throughput | 5.0s | prefill 1.79k tok/s (8,960 tok) | running 1 (prefill 1) | host 19.7% (986 ms)
+2026-11-27 00:41:13.421  INFO  req#35 done | openai-chat | stop token | prompt 197,085 | output 266 | cache 768 (0.4%, shared prefix) | TTFT 5m 7.5s | total 5m 8.9s | queue 3m 28.6s | prefill 2.92k tok/s | decode 223.4 tok/s | mixed speculation accepted 205/427 (48.0%) | ngram 5/21 accepted, 3 rounds
+2026-11-27 00:41:13.462  WARN  Press Ctrl+C again within 5 s to close
+2026-11-27 00:41:16.987  INFO  throughput | 5.0s | prefill 95.4 tok/s (477 tok) | decode 53.0 tok/s (265 tok) | running 0 | batch 1.00 | host 5.7% (287 ms)

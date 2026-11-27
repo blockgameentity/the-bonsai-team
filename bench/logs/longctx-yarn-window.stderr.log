@@ -1,0 +1,76 @@
+2026-11-27 01:11:21.408  INFO  build untagged+unknown (nvcc 13.5.37, 89)
+2026-11-27 01:11:21.513  INFO  starting engine
+2026-11-27 01:11:21.730  INFO  engine | device profile nvidia-geforce-rtx-4090-sm89: 168 routed keys (built in: RTX 4090 at 450 W, 2026-09-25; unified routes and two-stage GDN at 300 to 450 W, 2026-09-27; Q4_K matrix and MoE async tiles at 450 W, 2026-11-06; GGUF, NVFP4 W4A8-int and cuBLAS prefill routes at 450 W, 2026-11-19; NVFP4 matrix and MoE async tiles at 450 W, 2026-11-23; calibrated route catalog at 450 W, 2026-11-23; MoE vector columns at 450 W, 2026-11-24; PTQ1_0 matrix async tiles at 450 W, 2026-11-24)
+2026-11-27 01:11:22.195  INFO  loading weights | 7.09 GiB
+2026-11-27 01:11:26.859  INFO  weights ready | 7.09 GiB | 4.7s | 1.52 GiB/s
+2026-11-27 01:11:28.894  INFO  CUDA graphs ready | 1.1s
+2026-11-27 01:11:28.894  INFO  pinning host KV | 6.00 GiB
+2026-11-27 01:11:29.121  INFO  host KV pinned | 6.00 GiB | 227 ms
+2026-11-27 01:11:29.122  INFO  engine ready | bonsai2.5-27b-uncensored-caveman | total 7.6s | weights 6.77 GiB | CUDA sync auto
+2026-11-27 01:11:29.122  INFO  capacity | KV 606,528 tokens, rk4v4, auto | pages 9,477/33,554,431 | runtime 12.9 GiB | free 1.72 GiB
+2026-11-27 01:11:29.122  INFO  context cache | 8 active + 10 cached device states | host 0 states, 0 B KV | private 8 | shared 0 | anchors 0
+2026-11-27 01:11:29.122  INFO  host cache budget | 6.00 GiB total | 74.8 MiB per state image | 1.09 MiB per host KV page group | 0 anchors per continuation | state capped at half
+2026-11-27 01:11:29.288  INFO  listening on http://127.0.0.1:8080 | model bonsai2.5-27b-uncensored-caveman | auth disabled
+2026-11-27 01:11:29.288  INFO  api base http://127.0.0.1:8080/v1
+2026-11-27 01:11:31.137  INFO  req#1 started | openai-chat non-stream | 1 message | max output 65,536 | thinking xhigh
+2026-11-27 01:11:34.289  INFO  throughput | 5.0s | prefill 3.33k tok/s (16,640 tok) | running 1 (prefill 1) | host 13.5% (673 ms)
+2026-11-27 01:11:39.289  INFO  throughput | 5.0s | prefill 4.61k tok/s (23,040 tok) | running 1 (prefill 1) | host 21.5% (1.1s)
+2026-11-27 01:11:44.289  INFO  throughput | 5.0s | prefill 3.84k tok/s (19,200 tok) | running 1 (prefill 1) | host 21.0% (1.0s)
+2026-11-27 01:11:49.289  INFO  throughput | 5.0s | prefill 3.33k tok/s (16,640 tok) | running 1 (prefill 1) | host 20.3% (1.0s)
+2026-11-27 01:11:54.289  INFO  throughput | 5.0s | prefill 2.82k tok/s (14,080 tok) | running 1 (prefill 1) | host 19.2% (959 ms)
+2026-11-27 01:11:59.289  INFO  throughput | 5.0s | prefill 2.82k tok/s (14,080 tok) | running 1 (prefill 1) | host 20.5% (1.0s)
+2026-11-27 01:12:04.289  INFO  throughput | 5.0s | prefill 2.56k tok/s (12,800 tok) | running 1 (prefill 1) | host 20.4% (1.0s)
+2026-11-27 01:12:09.289  INFO  throughput | 5.0s | prefill 2.30k tok/s (11,520 tok) | running 1 (prefill 1) | host 19.4% (970 ms)
+2026-11-27 01:12:14.289  INFO  throughput | 5.0s | prefill 2.30k tok/s (11,520 tok) | running 1 (prefill 1) | host 20.9% (1.0s)
+2026-11-27 01:12:19.289  INFO  throughput | 5.0s | prefill 2.05k tok/s (10,240 tok) | running 1 (prefill 1) | host 19.5% (976 ms)
+2026-11-27 01:12:24.289  INFO  throughput | 5.0s | prefill 2.05k tok/s (10,240 tok) | running 1 (prefill 1) | host 20.9% (1.0s)
+2026-11-27 01:12:29.289  INFO  throughput | 5.0s | prefill 1.79k tok/s (8,960 tok) | running 1 (prefill 1) | host 18.8% (942 ms)
+2026-11-27 01:12:34.289  INFO  throughput | 5.0s | prefill 2.05k tok/s (10,240 tok) | running 1 (prefill 1) | host 21.9% (1.1s)
+2026-11-27 01:12:39.289  INFO  throughput | 5.0s | prefill 1.79k tok/s (8,960 tok) | running 1 (prefill 1) | host 19.7% (984 ms)
+2026-11-27 01:12:44.289  INFO  throughput | 5.0s | prefill 1.79k tok/s (8,960 tok) | running 1 (prefill 1) | host 19.6% (979 ms)
+2026-11-27 01:12:49.289  INFO  throughput | 5.0s | prefill 1.79k tok/s (8,960 tok) | running 1 (prefill 1) | host 20.2% (1.0s)
+2026-11-27 01:12:54.289  INFO  throughput | 5.0s | prefill 1.54k tok/s (7,680 tok) | running 1 (prefill 1) | host 17.9% (893 ms)
+2026-11-27 01:12:59.289  INFO  throughput | 5.0s | prefill 1.79k tok/s (8,960 tok) | running 1 (prefill 1) | host 21.7% (1.1s)
+2026-11-27 01:13:04.289  INFO  throughput | 5.0s | prefill 1.54k tok/s (7,680 tok) | running 1 (prefill 1) | host 18.7% (935 ms)
+2026-11-27 01:13:09.289  INFO  throughput | 5.0s | prefill 1.54k tok/s (7,680 tok) | running 1 (prefill 1) | host 19.1% (954 ms)
+2026-11-27 01:13:14.289  INFO  throughput | 5.0s | prefill 1.54k tok/s (7,680 tok) | running 1 (prefill 1) | host 19.9% (993 ms)
+2026-11-27 01:13:19.289  INFO  throughput | 5.0s | prefill 1.54k tok/s (7,680 tok) | running 1 (prefill 1) | host 20.6% (1.0s)
+2026-11-27 01:13:24.289  INFO  throughput | 5.0s | prefill 1.28k tok/s (6,400 tok) | running 1 (prefill 1) | host 17.1% (854 ms)
+2026-11-27 01:13:29.289  INFO  throughput | 5.0s | prefill 1.54k tok/s (7,680 tok) | running 1 (prefill 1) | host 21.7% (1.1s)
+2026-11-27 01:13:34.289  INFO  throughput | 5.0s | prefill 1.28k tok/s (6,400 tok) | running 1 (prefill 1) | host 17.9% (894 ms)
+2026-11-27 01:13:39.289  INFO  throughput | 5.0s | prefill 1.28k tok/s (6,400 tok) | running 1 (prefill 1) | host 18.4% (918 ms)
+2026-11-27 01:13:44.289  INFO  throughput | 5.0s | prefill 1.54k tok/s (7,680 tok) | running 1 (prefill 1) | host 22.5% (1.1s)
+2026-11-27 01:13:49.289  INFO  throughput | 5.0s | prefill 1.28k tok/s (6,400 tok) | running 1 (prefill 1) | host 18.6% (933 ms)
+2026-11-27 01:13:54.289  INFO  throughput | 5.0s | prefill 1.28k tok/s (6,400 tok) | running 1 (prefill 1) | host 19.9% (994 ms)
+2026-11-27 01:13:59.289  INFO  throughput | 5.0s | prefill 1.28k tok/s (6,400 tok) | running 1 (prefill 1) | host 19.8% (991 ms)
+2026-11-27 01:14:04.289  INFO  throughput | 5.0s | prefill 1.28k tok/s (6,400 tok) | running 1 (prefill 1) | host 20.0% (999 ms)
+2026-11-27 01:14:09.289  INFO  throughput | 5.0s | prefill 1.02k tok/s (5,120 tok) | running 1 (prefill 1) | host 16.7% (837 ms)
+2026-11-27 01:14:14.289  INFO  throughput | 5.0s | prefill 1.28k tok/s (6,400 tok) | running 1 (prefill 1) | host 20.0% (1.0s)
+2026-11-27 01:14:19.289  INFO  throughput | 5.0s | prefill 1.28k tok/s (6,400 tok) | running 1 (prefill 1) | host 21.7% (1.1s)
+2026-11-27 01:14:24.289  INFO  throughput | 5.0s | prefill 1.02k tok/s (5,120 tok) | running 1 (prefill 1) | host 16.7% (836 ms)
+2026-11-27 01:14:29.289  INFO  throughput | 5.0s | prefill 1.28k tok/s (6,400 tok) | running 1 (prefill 1) | host 20.7% (1.0s)
+2026-11-27 01:14:34.289  INFO  throughput | 5.0s | prefill 1.28k tok/s (6,400 tok) | running 1 (prefill 1) | host 21.4% (1.1s)
+2026-11-27 01:14:39.289  INFO  throughput | 5.0s | prefill 1.02k tok/s (5,120 tok) | running 1 (prefill 1) | host 17.0% (851 ms)
+2026-11-27 01:14:44.289  INFO  throughput | 5.0s | prefill 1.28k tok/s (6,400 tok) | running 1 (prefill 1) | host 21.4% (1.1s)
+2026-11-27 01:14:49.289  INFO  throughput | 5.0s | prefill 1.02k tok/s (5,120 tok) | running 1 (prefill 1) | host 18.2% (910 ms)
+2026-11-27 01:14:54.289  INFO  throughput | 5.0s | prefill 1.02k tok/s (5,120 tok) | running 1 (prefill 1) | host 18.6% (928 ms)
+2026-11-27 01:14:59.289  INFO  throughput | 5.0s | prefill 1.28k tok/s (6,400 tok) | running 1 (prefill 1) | host 23.1% (1.2s)
+2026-11-27 01:15:04.289  INFO  throughput | 5.0s | prefill 1.02k tok/s (5,120 tok) | running 1 (prefill 1) | host 19.0% (949 ms)
+2026-11-27 01:15:09.289  INFO  throughput | 5.0s | prefill 1.02k tok/s (5,120 tok) | running 1 (prefill 1) | host 19.5% (973 ms)
+2026-11-27 01:15:14.289  INFO  throughput | 5.0s | prefill 1.02k tok/s (5,120 tok) | running 1 (prefill 1) | host 19.4% (972 ms)
+2026-11-27 01:15:19.289  INFO  throughput | 5.0s | prefill 768.0 tok/s (3,840 tok) | running 1 (prefill 1) | host 14.9% (744 ms)
+2026-11-27 01:15:24.289  INFO  throughput | 5.0s | prefill 1.02k tok/s (5,120 tok) | running 1 (prefill 1) | host 19.7% (986 ms)
+2026-11-27 01:15:29.289  INFO  throughput | 5.0s | prefill 1.02k tok/s (5,120 tok) | running 1 (prefill 1) | host 19.8% (991 ms)
+2026-11-27 01:15:34.289  INFO  throughput | 5.0s | prefill 1.02k tok/s (5,120 tok) | running 1 (prefill 1) | host 20.0% (999 ms)
+2026-11-27 01:15:39.289  INFO  throughput | 5.0s | prefill 1.02k tok/s (5,120 tok) | running 1 (prefill 1) | host 20.1% (1.0s)
+2026-11-27 01:15:44.289  INFO  throughput | 5.0s | prefill 1.02k tok/s (5,120 tok) | running 1 (prefill 1) | host 20.1% (1.0s)
+2026-11-27 01:15:49.289  INFO  throughput | 5.0s | prefill 1.02k tok/s (5,120 tok) | running 1 (prefill 1) | host 20.4% (1.0s)
+2026-11-27 01:15:54.289  INFO  throughput | 5.0s | prefill 768.0 tok/s (3,840 tok) | running 1 (prefill 1) | host 15.7% (783 ms)
+2026-11-27 01:15:59.289  INFO  throughput | 5.0s | prefill 1.02k tok/s (5,120 tok) | running 1 (prefill 1) | host 20.8% (1.0s)
+2026-11-27 01:16:04.289  INFO  throughput | 5.0s | prefill 1.02k tok/s (5,120 tok) | running 1 (prefill 1) | host 21.9% (1.1s)
+2026-11-27 01:16:09.289  INFO  throughput | 5.0s | prefill 768.0 tok/s (3,840 tok) | running 1 (prefill 1) | host 15.8% (792 ms)
+2026-11-27 01:16:14.289  INFO  throughput | 5.0s | prefill 1.02k tok/s (5,120 tok) | running 1 (prefill 1) | host 21.3% (1.1s)
+2026-11-27 01:16:19.289  INFO  throughput | 5.0s | prefill 1.02k tok/s (5,120 tok) | running 1 (prefill 1) | host 21.4% (1.1s)
+2026-11-27 01:16:23.853  INFO  req#1 done | openai-chat | stop token | prompt 456,770 | output 413 | cache 0 (0.0%) | TTFT 4m 49.5s | total 4m 52.9s | queue 16.0 ms | prefill 1.58k tok/s | decode 123.7 tok/s | mixed speculation accepted 291/471 (61.8%) | ngram 72/135 accepted, 9 rounds
+2026-11-27 01:16:23.859  WARN  Press Ctrl+C again within 5 s to close
+2026-11-27 01:16:24.289  INFO  throughput | 5.0s | prefill 218.0 tok/s (1,090 tok) | decode 82.4 tok/s (412 tok) | running 0 | batch 1.00 | host 27.6% (1.4s)

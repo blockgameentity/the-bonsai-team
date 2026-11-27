@@ -1,0 +1,27 @@
+2026-11-27 00:29:21.517  INFO  build untagged+unknown (nvcc 13.5.37, 89)
+2026-11-27 00:29:21.575  INFO  starting engine
+2026-11-27 00:29:21.763  INFO  engine | device profile nvidia-geforce-rtx-4090-sm89: 168 routed keys (built in: RTX 4090 at 450 W, 2026-09-25; unified routes and two-stage GDN at 300 to 450 W, 2026-09-27; Q4_K matrix and MoE async tiles at 450 W, 2026-11-06; GGUF, NVFP4 W4A8-int and cuBLAS prefill routes at 450 W, 2026-11-19; NVFP4 matrix and MoE async tiles at 450 W, 2026-11-23; calibrated route catalog at 450 W, 2026-11-23; MoE vector columns at 450 W, 2026-11-24; PTQ1_0 matrix async tiles at 450 W, 2026-11-24)
+2026-11-27 00:29:22.215  INFO  loading weights | 6.70 GiB
+2026-11-27 00:29:23.248  INFO  weights ready | 6.70 GiB | 1.0s | 6.49 GiB/s
+2026-11-27 00:29:23.249  INFO  loading weights | 2.27 GiB
+2026-11-27 00:29:23.776  INFO  weights ready | 2.27 GiB | 528 ms | 4.30 GiB/s
+2026-11-27 00:29:25.625  INFO  CUDA graphs ready | 1.3s
+2026-11-27 00:29:25.625  INFO  pinning host KV | 6.00 GiB
+2026-11-27 00:29:25.849  INFO  host KV pinned | 6.00 GiB | 224 ms
+2026-11-27 00:29:25.850  INFO  engine ready | bonsai2.5-27b-uncensored-caveman | total 4.3s | weights 6.38 GiB | CUDA sync auto
+2026-11-27 00:29:25.850  INFO  capacity | KV 457,088 tokens, rk4v4, auto | pages 7,142/33,554,431 | runtime 11.1 GiB | free 1.92 GiB
+2026-11-27 00:29:25.850  INFO  context cache | 4 active + 6 cached device states | host 0 states, 0 B KV | private 4 | shared 0 | anchors 0
+2026-11-27 00:29:25.850  INFO  host cache budget | 6.00 GiB total | 234.8 MiB per state image | 1.09 MiB per host KV page group | 0 anchors per continuation | state capped at half
+2026-11-27 00:29:26.029  INFO  listening on http://127.0.0.1:8080 | model bonsai2.5-27b-uncensored-caveman | auth disabled
+2026-11-27 00:29:26.029  INFO  api base http://127.0.0.1:8080/v1
+2026-11-27 00:29:26.698  INFO  req#1 started | openai-chat non-stream | 2 messages | max output 4,096 | thinking xhigh
+2026-11-27 00:29:31.029  INFO  throughput | 5.0s | prefill 3.45k tok/s (17,226 tok) | decode 47.6 tok/s (238 tok) | running 1 (decode-ready 1) | batch 1.00 | host 14.5% (726 ms)
+2026-11-27 00:29:31.237  INFO  req#1 done | openai-chat | stop token | prompt 17,226 | output 307 | cache 0 (0.0%) | TTFT 3.4s | total 4.5s | prefill 5.13k tok/s | decode 259.6 tok/s | mixed speculation accepted 232/518 (44.8%) | ngram 15/63 accepted, 9 rounds
+2026-11-27 00:29:31.243  INFO  req#2 started | openai-chat non-stream | 2 messages | max output 4,096 | thinking xhigh
+2026-11-27 00:29:31.243  INFO  req#3 started | openai-chat non-stream | 2 messages | max output 4,096 | thinking xhigh
+2026-11-27 00:29:31.243  INFO  req#4 started | openai-chat non-stream | 2 messages | max output 4,096 | thinking xhigh
+2026-11-27 00:29:31.767  INFO  req#2 done | openai-chat | stop token | prompt 17,227 | output 82 | cache 17,210 (99.9%, shared prefix) | TTFT 53.5 ms | total 526 ms | prefill 948.5 tok/s | decode 178.0 tok/s | mixed speculation accepted 63/133 (47.4%) | ngram 3/7 accepted, 1 rounds
+2026-11-27 00:29:31.900  INFO  req#4 done | openai-chat | stop token | prompt 17,226 | output 154 | cache 17,210 (99.9%, shared prefix) | TTFT 20.3 ms | total 658 ms | prefill 1.02k tok/s | decode 253.9 tok/s | mixed speculation accepted 127/189 (67.2%) | ngram 14/21 accepted, 3 rounds
+2026-11-27 00:29:31.976  INFO  req#3 done | openai-chat | stop token | prompt 17,228 | output 119 | cache 17,210 (99.9%, shared prefix) | TTFT 88.3 ms | total 734 ms | prefill 1.06k tok/s | decode 183.4 tok/s | mixed speculation accepted 89/210 (42.4%) | ngram 3/21 accepted, 3 rounds
+2026-11-27 00:29:31.977  WARN  Press Ctrl+C again within 5 s to close
+2026-11-27 00:29:36.029  INFO  throughput | 5.0s | prefill 10.2 tok/s (51 tok) | decode 84.0 tok/s (420 tok) | running 0 | batch 1.96 | host 0.4% (17.5 ms)

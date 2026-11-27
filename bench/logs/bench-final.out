@@ -1,0 +1,16 @@
+[final-startup] ready in 6s, model bonsai2.5-27b-uncensored-caveman
+[final-startup] wrote /home/desu/proj/the-bonsai-team/bench/results/final-startup.json
+[final-fullanswers] ready in 7s, model bonsai2.5-27b-uncensored-caveman
+  1 agents rep0: 372.0 tok/s total, statuses [200]
+  8 agents rep0: 365.2 tok/s total, statuses [200, 200, 200, 200, 200, 200, 200, 200]
+[final-fullanswers] wrote /home/desu/proj/the-bonsai-team/bench/results/final-fullanswers.json
+[final-context] ready in 7s, model bonsai2.5-27b-uncensored-caveman
+  32768: status 200, ttft 6.936058294, decode 231.83897263334285, codes 3/3
+  131072: status 200, ttft 40.068000827000006, decode 182.03156727321078, codes 3/3
+  262144: status 200, ttft 116.298763443, decode 149.24210730433825, codes 3/3
+[final-context] wrote /home/desu/proj/the-bonsai-team/bench/results/final-context.json
+[final-stress] ready in 6s, model bonsai2.5-27b-uncensored-caveman
+  burst 28: {200: 24, 429: 4}
+  8 x 98304: statuses [200, 200, 200, 200, 200, 200, 200, 200] finish ['stop_token', 'stop_token', 'stop_token', 'stop_token', 'stop_token', 'stop_token', 'stop_token', 'stop_token'] codes [3, 3, 3, 3, 2, 3, 3, 3] wall 233s
+[final-stress] wrote /home/desu/proj/the-bonsai-team/bench/results/final-stress.json
+[final-soak] ready in 6s, model bonsai2.5-27b-uncensored-caveman

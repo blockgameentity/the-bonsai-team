@@ -1,0 +1,47 @@
+{
+ "phase": "context",
+ "label": "longctx-linear",
+ "config": "configs/bonsai2.5-mtp-agents.ini",
+ "server_args": [
+  "--max-concurrency",
+  "8",
+  "--max-context",
+  "524288",
+  "--rope-scaling-factor",
+  "2"
+ ],
+ "started": "2026-11-27 01:18:24",
+ "cmd": [
+  "/nix/store/6f2m1igmswxxl0rxxkr0559987009ydr-ninfer-all-sm89-cuda13.5-0-unstable-2026-11-26/bin/ninfer-serve",
+  "--config",
+  "configs/bonsai2.5-mtp-agents.ini",
+  "--port",
+  "8080",
+  "--request-log-jsonl",
+  "/home/desu/proj/the-bonsai-team/bench/logs/longctx-linear.requests.jsonl",
+  "--log-colours",
+  "off",
+  "--max-concurrency",
+  "8",
+  "--max-context",
+  "524288",
+  "--rope-scaling-factor",
+  "2"
+ ],
+ "gpu_free_before_mib": 22250,
+ "model": "bonsai2.5-27b-uncensored-caveman",
+ "gpu_idle_after_start": {
+  "used_mib": 22319,
+  "total_mib": 24564
+ },
+ "vram_guard": {
+  "min_free_mib": 1660,
+  "tripped": null,
+  "limit_mib": 1024,
+  "server_vram_at_ready_mib": 20474,
+  "server_vram_max_mib": 20474,
+  "server_vram_growth_after_ready_mib": 0,
+  "free_at_ready_mib": 1756
+ },
+ "stderr_tail": "2026-11-27 01:18:24.319  INFO  build untagged+unknown (nvcc 13.5.37, 89)\n2026-11-27 01:18:24.374  INFO  starting engine\n2026-11-27 01:18:24.556  INFO  engine | device profile nvidia-geforce-rtx-4090-sm89: 168 routed keys (built in: RTX 4090 at 450 W, 2026-09-25; unified routes and two-stage GDN at 300 to 450 W, 2026-09-27; Q4_K matrix and MoE async tiles at 450 W, 2026-11-06; GGUF, NVFP4 W4A8-int and cuBLAS prefill routes at 450 W, 2026-11-19; NVFP4 matrix and MoE async tiles at 450 W, 2026-11-23; calibrated route catalog at 450 W, 2026-11-23; MoE vector columns at 450 W, 2026-11-24; PTQ1_0 matrix async tiles at 450 W, 2026-11-24)\n2026-11-27 01:18:25.024  INFO  loading weights | 7.09 GiB\n2026-11-27 01:18:26.235  INFO  weights ready | 7.09 GiB | 1.2s | 5.85 GiB/s\n2026-11-27 01:18:28.170  INFO  CUDA graphs ready | 1.1s\n2026-11-27 01:18:28.170  INFO  pinning host KV | 6.00 GiB\n2026-11-27 01:18:28.389  INFO  host KV pinned | 6.00 GiB | 219 ms\n2026-11-27 01:18:28.389  INFO  engine ready | bonsai2.5-27b-uncensored-caveman | total 4.0s | weights 6.77 GiB | CUDA sync auto\n2026-11-27 01:18:28.389  INFO  capacity | KV 606,784 tokens, rk4v4, auto | pages 9,481/33,554,431 | runtime 12.9 GiB | free 1.72 GiB\n2026-11-27 01:18:28.389  INFO  context cache | 8 active + 10 cached device states | host 0 states, 0 B KV | private 8 | shared 0 | anchors 0\n2026-11-27 01:18:28.389  INFO  host cache budget | 6.00 GiB total | 74.8 MiB per state image | 1.09 MiB per host KV page group | 0 anchors per continuation | state capped at half\n2026-11-27 01:18:28.556  INFO  listening on http://127.0.0.1:8080 | model bonsai2.5-27b-uncensored-caveman | auth disabled\n2026-11-27 01:18:28.556  INFO  api base http://127.0.0.1:8080/v1\n2026-11-27 01:18:30.146  INFO  req#1 started | openai-chat non-stream | 1 message | max output 65,536 | thinking xhigh\n2026-11-27 01:18:33.557  INFO  throughput | 5.0s | prefill 3.58k tok/s (17,920 tok) | running 1 (prefill 1) | host 14.6% (728 ms)\n2026-11-27 01:18:38.557  INFO  throughput | 5.0s | prefill 4.35k tok/s (21,760 tok) | running 1 (prefill 1) | host 20.8% (1.0s)\n2026-11-27 01:18:43.557  INFO  throughput | 5.0s | prefill 3.84k tok/s (19,200 tok) | running 1 (prefill 1) | host 21.4% (1.1s)\n2026-11-27 01:18:46.117  WARN  Press Ctrl+C again within 5 s to close\n2026-11-27 01:18:46.187  INFO  req#1 done | openai-chat | cancelled | prompt 456,770 | output 0 | cache 0 (0.0%) | TTFT 206 ms | total 16.2s | queue 12.3 ms\n2026-11-27 01:18:48.557  INFO  throughput | 5.0s | prefill 1.79k tok/s (8,960 tok) | running 0 | host 11.1% (555 ms)\n"
+}

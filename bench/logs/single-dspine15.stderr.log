@@ -1,0 +1,42 @@
+2026-11-26 23:49:31.166  INFO  build untagged+unknown (nvcc 13.5.37, 89)
+2026-11-26 23:49:31.229  INFO  starting engine
+2026-11-26 23:49:31.412  INFO  engine | device profile nvidia-geforce-rtx-4090-sm89: 168 routed keys (built in: RTX 4090 at 450 W, 2026-09-25; unified routes and two-stage GDN at 300 to 450 W, 2026-09-27; Q4_K matrix and MoE async tiles at 450 W, 2026-11-06; GGUF, NVFP4 W4A8-int and cuBLAS prefill routes at 450 W, 2026-11-19; NVFP4 matrix and MoE async tiles at 450 W, 2026-11-23; calibrated route catalog at 450 W, 2026-11-23; MoE vector columns at 450 W, 2026-11-24; PTQ1_0 matrix async tiles at 450 W, 2026-11-24)
+2026-11-26 23:49:31.854  INFO  loading weights | 6.70 GiB
+2026-11-26 23:49:35.938  INFO  weights ready | 6.70 GiB | 4.1s | 1.64 GiB/s
+2026-11-26 23:49:35.941  INFO  loading weights | 2.27 GiB
+2026-11-26 23:49:36.981  INFO  weights ready | 2.27 GiB | 1.0s | 2.18 GiB/s
+2026-11-26 23:49:39.339  INFO  CUDA graphs ready | 1.8s
+2026-11-26 23:49:39.339  INFO  pinning host KV | 6.00 GiB
+2026-11-26 23:49:39.757  INFO  host KV pinned | 6.00 GiB | 419 ms
+2026-11-26 23:49:39.758  INFO  engine ready | bonsai2.5-27b-uncensored-caveman | total 8.5s | weights 6.38 GiB | CUDA sync auto
+2026-11-26 23:49:39.758  INFO  capacity | KV 272,768 tokens, rk4v4, auto | pages 4,262/33,554,431 | runtime 11.3 GiB | free 4.95 GiB
+2026-11-26 23:49:39.758  INFO  context cache | 4 active + 6 cached device states | host 0 states, 0 B KV | private 4 | shared 0 | anchors 0
+2026-11-26 23:49:39.758  INFO  host cache budget | 6.00 GiB total | 234.8 MiB per state image | 1.09 MiB per host KV page group | 0 anchors per continuation | state capped at half
+2026-11-26 23:49:40.059  INFO  warmup complete | 301 ms
+2026-11-26 23:49:40.059  INFO  listening on http://127.0.0.1:8080 | model bonsai2.5-27b-uncensored-caveman | auth disabled
+2026-11-26 23:49:40.059  INFO  api base http://127.0.0.1:8080/v1
+2026-11-26 23:49:40.089  INFO  req#1 started | openai-chat non-stream | 1 message | max output 1,024 | thinking xhigh
+2026-11-26 23:49:45.059  INFO  throughput | 5.0s | prefill 161.8 tok/s (809 tok) | decode 169.0 tok/s (845 tok) | running 1 (decode-ready 1) | batch 1.00 | host 1.2% (58.5 ms)
+2026-11-26 23:49:46.049  INFO  req#1 done | openai-chat | output limit | prompt 809 | output 1,024 | cache 0 (0.0%) | TTFT 146 ms | total 6.0s | prefill 5.58k tok/s | decode 176.6 tok/s | mixed speculation accepted 640/5,668 (11.3%) | ngram 12/15 accepted, 1 rounds
+2026-11-26 23:49:46.051  INFO  req#2 started | openai-chat non-stream | 1 message | max output 1,024 | thinking xhigh
+2026-11-26 23:49:50.059  INFO  throughput | 5.0s | prefill 1.4 tok/s (7 tok) | decode 183.6 tok/s (918 tok) | running 1 (decode-ready 1) | batch 1.00 | host 0.2% (11.9 ms)
+2026-11-26 23:49:51.846  INFO  req#2 done | openai-chat | output limit | prompt 809 | output 1,024 | cache 802 (99.1%, shared prefix) | TTFT 12.2 ms | total 5.8s | prefill 622.0 tok/s | decode 177.0 tok/s | mixed speculation accepted 640/5,668 (11.3%) | ngram 12/15 accepted, 1 rounds
+2026-11-26 23:49:51.850  INFO  req#3 started | openai-chat non-stream | 1 message | max output 1,024 | thinking xhigh
+2026-11-26 23:49:55.059  INFO  throughput | 5.0s | prefill 163.0 tok/s (815 tok) | decode 146.8 tok/s (734 tok) | running 1 (decode-ready 1) | batch 1.00 | host 0.8% (40.4 ms)
+2026-11-26 23:49:58.731  INFO  req#3 done | openai-chat | output limit | prompt 815 | output 1,024 | cache 0 (0.0%) | TTFT 148 ms | total 6.9s | prefill 5.53k tok/s | decode 152.0 tok/s | mixed speculation accepted 577/6,647 (8.7%) | ngram 7/30 accepted, 2 rounds
+2026-11-26 23:49:58.734  INFO  req#4 started | openai-chat non-stream | 1 message | max output 1,024 | thinking xhigh
+2026-11-26 23:50:00.059  INFO  throughput | 5.0s | prefill 1.4 tok/s (7 tok) | decode 155.0 tok/s (775 tok) | running 1 (decode-ready 1) | batch 1.00 | host 0.2% (10.4 ms)
+2026-11-26 23:50:05.059  INFO  throughput | 5.0s | decode 150.4 tok/s (752 tok) | running 1 (decode-ready 1) | batch 1.00 | host 0.1% (7.41 ms)
+2026-11-26 23:50:05.479  INFO  req#4 done | openai-chat | output limit | prompt 815 | output 1,024 | cache 808 (99.1%, shared prefix) | TTFT 12.1 ms | total 6.7s | prefill 621.3 tok/s | decode 152.0 tok/s | mixed speculation accepted 577/6,647 (8.7%) | ngram 7/30 accepted, 2 rounds
+2026-11-26 23:50:05.482  INFO  req#5 started | openai-chat non-stream | 1 message | max output 1,024 | thinking xhigh
+2026-11-26 23:50:06.668  INFO  req#5 done | openai-chat | stop token | prompt 824 | output 406 | cache 0 (0.0%) | TTFT 148 ms | total 1.2s | prefill 5.59k tok/s | decode 390.6 tok/s | mixed speculation accepted 337/1,035 (32.6%) | ngram 12/15 accepted, 1 rounds
+2026-11-26 23:50:06.670  INFO  req#6 started | openai-chat non-stream | 1 message | max output 1,024 | thinking xhigh
+2026-11-26 23:50:07.722  INFO  req#6 done | openai-chat | stop token | prompt 824 | output 406 | cache 817 (99.2%, shared prefix) | TTFT 11.9 ms | total 1.1s | prefill 621.1 tok/s | decode 389.7 tok/s | mixed speculation accepted 337/1,035 (32.6%) | ngram 12/15 accepted, 1 rounds
+2026-11-26 23:50:07.725  INFO  req#7 started | openai-chat non-stream | 1 message | max output 1,024 | thinking xhigh
+2026-11-26 23:50:10.059  INFO  throughput | 5.0s | prefill 350.4 tok/s (1,752 tok) | decode 271.0 tok/s (1,355 tok) | running 1 (decode-ready 1) | batch 1.00 | host 1.6% (78.1 ms)
+2026-11-26 23:50:12.097  INFO  req#7 done | openai-chat | output limit | prompt 921 | output 1,024 | cache 0 (0.0%) | TTFT 163 ms | total 4.4s | prefill 5.67k tok/s | decode 243.2 tok/s | mixed speculation accepted 744/4,177 (17.8%) | ngram 103/127 accepted, 9 rounds
+2026-11-26 23:50:12.100  INFO  req#8 started | openai-chat non-stream | 1 message | max output 1,024 | thinking xhigh
+2026-11-26 23:50:15.059  INFO  throughput | 5.0s | prefill 1.4 tok/s (7 tok) | decode 249.2 tok/s (1,246 tok) | running 1 (decode-ready 1) | batch 1.00 | host 0.3% (13.7 ms)
+2026-11-26 23:50:16.327  INFO  req#8 done | openai-chat | output limit | prompt 921 | output 1,024 | cache 914 (99.2%, shared prefix) | TTFT 12.3 ms | total 4.2s | prefill 621.0 tok/s | decode 242.8 tok/s | mixed speculation accepted 744/4,177 (17.8%) | ngram 103/127 accepted, 9 rounds
+2026-11-26 23:50:16.330  WARN  Press Ctrl+C again within 5 s to close
+2026-11-26 23:50:20.059  INFO  throughput | 5.0s | decode 64.6 tok/s (323 tok) | running 0 | batch 1.00 | host 0.0% (2.32 ms)

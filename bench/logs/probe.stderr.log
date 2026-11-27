@@ -1,0 +1,20 @@
+2026-11-26 23:34:21.178  INFO  build untagged+unknown (nvcc 13.5.37, 89)
+2026-11-26 23:34:21.306  INFO  starting engine
+2026-11-26 23:34:21.514  INFO  engine | device profile nvidia-geforce-rtx-4090-sm89: 168 routed keys (built in: RTX 4090 at 450 W, 2026-09-25; unified routes and two-stage GDN at 300 to 450 W, 2026-09-27; Q4_K matrix and MoE async tiles at 450 W, 2026-11-06; GGUF, NVFP4 W4A8-int and cuBLAS prefill routes at 450 W, 2026-11-19; NVFP4 matrix and MoE async tiles at 450 W, 2026-11-23; calibrated route catalog at 450 W, 2026-11-23; MoE vector columns at 450 W, 2026-11-24; PTQ1_0 matrix async tiles at 450 W, 2026-11-24)
+2026-11-26 23:34:21.988  INFO  loading weights | 6.70 GiB
+2026-11-26 23:34:24.912  INFO  weights ready | 6.70 GiB | 2.9s | 2.29 GiB/s
+2026-11-26 23:34:24.913  INFO  loading weights | 2.27 GiB
+2026-11-26 23:34:25.745  INFO  weights ready | 2.27 GiB | 831 ms | 2.73 GiB/s
+2026-11-26 23:34:27.502  INFO  CUDA graphs ready | 1.2s
+2026-11-26 23:34:27.502  INFO  pinning host KV | 6.00 GiB
+2026-11-26 23:34:28.041  INFO  host KV pinned | 6.00 GiB | 538 ms
+2026-11-26 23:34:28.041  INFO  engine ready | bonsai2.5-27b-uncensored-caveman | total 6.7s | weights 6.38 GiB | CUDA sync auto
+2026-11-26 23:34:28.041  INFO  capacity | KV 303,488 tokens, rk4v4, auto | pages 4,742/33,554,431 | runtime 11.7 GiB | free 5.05 GiB
+2026-11-26 23:34:28.041  INFO  context cache | 4 active + 6 cached device states | host 0 states, 0 B KV | private 4 | shared 0 | anchors 0
+2026-11-26 23:34:28.041  INFO  host cache budget | 6.00 GiB total | 234.8 MiB per state image | 1.09 MiB per host KV page group | 0 anchors per continuation | state capped at half
+2026-11-26 23:34:28.203  INFO  listening on http://127.0.0.1:8080 | model bonsai2.5-27b-uncensored-caveman | auth disabled
+2026-11-26 23:34:28.203  INFO  api base http://127.0.0.1:8080/v1
+2026-11-26 23:34:29.154  INFO  req#1 started | openai-chat non-stream | 1 message | max output 64 | thinking off
+2026-11-26 23:34:29.309  INFO  req#1 done | openai-chat | stop token | prompt 750 | output 2 | cache 0 (0.0%) | TTFT 141 ms | total 157 ms | prefill 5.40k tok/s | decode 67.8 tok/s | dspine accepted 1/7 (14.3%)
+2026-11-26 23:34:29.310  WARN  Press Ctrl+C again within 5 s to close
+2026-11-26 23:34:33.204  INFO  throughput | 5.0s | prefill 150.0 tok/s (750 tok) | decode 0.2 tok/s (1 tok) | running 0 | batch 1.00 | host 0.6% (32.4 ms)

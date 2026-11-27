@@ -1,0 +1,81 @@
+[single-dspine7] ready in 9s, model bonsai2.5-27b-uncensored-caveman
+  caveman=True code rep0: 1024 tok, 259.37271907142764 tok/s, accept 0.39141810570381996
+  caveman=True code rep1: 1024 tok, 252.53141832180975 tok/s, accept 0.39141810570381996
+  caveman=True prose rep0: 1024 tok, 162.9238652581122 tok/s, accept 0.2126176368072499
+  caveman=True prose rep1: 1024 tok, 166.35591717411108 tok/s, accept 0.2126176368072499
+  caveman=True reason rep0: 250 tok, 323.9209485521015 tok/s, accept 0.5439560439560439
+  caveman=True reason rep1: 250 tok, 323.2234016318185 tok/s, accept 0.5439560439560439
+  caveman=True edit rep0: 404 tok, 278.0939444086491 tok/s, accept 0.446064139941691
+  caveman=True edit rep1: 404 tok, 278.8147188902521 tok/s, accept 0.446064139941691
+[single-dspine7] wrote /home/desu/proj/the-bonsai-team/bench/results/single-dspine7.json
+[single-dspine15] ready in 9s, model bonsai2.5-27b-uncensored-caveman
+  caveman=True code rep0: 1024 tok, 176.59422009106294 tok/s, accept 0.11291460832745237
+  caveman=True code rep1: 1024 tok, 176.98683976516136 tok/s, accept 0.11291460832745237
+  caveman=True prose rep0: 1024 tok, 152.01751035225107 tok/s, accept 0.08680607792989319
+  caveman=True prose rep1: 1024 tok, 151.9967184648408 tok/s, accept 0.08680607792989319
+  caveman=True reason rep0: 406 tok, 390.57522840494585 tok/s, accept 0.32560386473429953
+  caveman=True reason rep1: 406 tok, 389.69136068975024 tok/s, accept 0.32560386473429953
+  caveman=True edit rep0: 1024 tok, 243.21397103366698 tok/s, accept 0.1781182666985875
+  caveman=True edit rep1: 1024 tok, 242.83942105270333 tok/s, accept 0.1781182666985875
+[single-dspine15] wrote /home/desu/proj/the-bonsai-team/bench/results/single-dspine15.json
+[single-mtp3] ready in 6s, model bonsai2.5-27b-uncensored-caveman
+  caveman=True code rep0: 1024 tok, 200.16062618283163 tok/s, accept 0.48458498023715413
+  caveman=True code rep1: 1024 tok, 170.21159095547992 tok/s, accept 0.3573351278600269
+  caveman=True prose rep0: 1024 tok, 181.71193828897458 tok/s, accept 0.3505291005291005
+  caveman=True prose rep1: 1024 tok, 185.7374530520877 tok/s, accept 0.3512099411379987
+  caveman=True reason rep0: 400 tok, 309.6765524107109 tok/s, accept 0.7167919799498746
+  caveman=True reason rep1: 351 tok, 281.35649416155235 tok/s, accept 0.606516290726817
+  caveman=True edit rep0: 890 tok, 258.0657417048615 tok/s, accept 0.5388127853881278
+  caveman=True edit rep1: 829 tok, 283.6822792391055 tok/s, accept 0.5933952528379773
+[single-mtp3] wrote /home/desu/proj/the-bonsai-team/bench/results/single-mtp3.json
+[single-none] ready in 7s, model bonsai2.5-27b-uncensored-caveman
+  caveman=True code rep0: 1024 tok, 98.43373834729204 tok/s, accept None
+  caveman=True code rep1: 1024 tok, 98.17152368395998 tok/s, accept None
+  caveman=True prose rep0: 1024 tok, 99.41924133553032 tok/s, accept None
+  caveman=True prose rep1: 1024 tok, 107.79764214982335 tok/s, accept None
+  caveman=True reason rep0: 389 tok, 108.75052201581929 tok/s, accept None
+  caveman=True reason rep1: 410 tok, 99.54352280504574 tok/s, accept None
+  caveman=True edit rep0: 567 tok, 108.58645136829607 tok/s, accept None
+  caveman=True edit rep1: 548 tok, 104.03347669472926 tok/s, accept None
+[single-none] wrote /home/desu/proj/the-bonsai-team/bench/results/single-none.json
+[concurrency-dspine7] ready in 6s, model bonsai2.5-27b-uncensored-caveman
+  1 agents rep0: 182.1 tok/s total, statuses [200]
+  1 agents rep1: 186.1 tok/s total, statuses [200]
+  2 agents rep0: 284.2 tok/s total, statuses [200, 200]
+  2 agents rep1: 288.0 tok/s total, statuses [200, 200]
+  4 agents rep0: 371.2 tok/s total, statuses [200, 200, 200, 200]
+  4 agents rep1: 372.2 tok/s total, statuses [200, 200, 200, 200]
+  8 agents rep0: 441.2 tok/s total, statuses [200, 200, 200, 200, 200, 200, 200, 200]
+  8 agents rep1: 405.6 tok/s total, statuses [200, 200, 200, 200, 200, 200, 200, 200]
+[concurrency-dspine7] wrote /home/desu/proj/the-bonsai-team/bench/results/concurrency-dspine7.json
+[concurrency-dspine15] ready in 7s, model bonsai2.5-27b-uncensored-caveman
+  1 agents rep0: 156.9 tok/s total, statuses [200]
+  1 agents rep1: 155.7 tok/s total, statuses [200]
+  2 agents rep0: 258.4 tok/s total, statuses [200, 200]
+  2 agents rep1: 258.4 tok/s total, statuses [200, 200]
+  4 agents rep0: 280.0 tok/s total, statuses [200, 200, 200, 200]
+  4 agents rep1: 280.2 tok/s total, statuses [200, 200, 200, 200]
+  8 agents rep0: 322.6 tok/s total, statuses [200, 200, 200, 200, 200, 200, 200, 200]
+  8 agents rep1: 297.1 tok/s total, statuses [200, 200, 200, 200, 200, 200, 200, 200]
+[concurrency-dspine15] wrote /home/desu/proj/the-bonsai-team/bench/results/concurrency-dspine15.json
+[concurrency-mtp3] ready in 6s, model bonsai2.5-27b-uncensored-caveman
+  1 agents rep0: 199.9 tok/s total, statuses [200]
+  1 agents rep1: 201.6 tok/s total, statuses [200]
+  2 agents rep0: 335.6 tok/s total, statuses [200, 200]
+  2 agents rep1: 335.8 tok/s total, statuses [200, 200]
+  4 agents rep0: 405.5 tok/s total, statuses [200, 200, 200, 200]
+  4 agents rep1: 460.9 tok/s total, statuses [200, 200, 200, 200]
+  8 agents rep0: 557.8 tok/s total, statuses [200, 200, 200, 200, 200, 200, 200, 200]
+  8 agents rep1: 560.9 tok/s total, statuses [200, 200, 200, 200, 200, 200, 200, 200]
+[concurrency-mtp3] wrote /home/desu/proj/the-bonsai-team/bench/results/concurrency-mtp3.json
+[concurrency-none] ready in 5s, model bonsai2.5-27b-uncensored-caveman
+  1 agents rep0: 95.9 tok/s total, statuses [200]
+  1 agents rep1: 95.9 tok/s total, statuses [200]
+  2 agents rep0: 185.3 tok/s total, statuses [200, 200]
+  2 agents rep1: 185.1 tok/s total, statuses [200, 200]
+  4 agents rep0: 316.4 tok/s total, statuses [200, 200, 200, 200]
+  4 agents rep1: 319.1 tok/s total, statuses [200, 200, 200, 200]
+  8 agents rep0: 311.8 tok/s total, statuses [200, 200, 200, 200, 200, 200, 200, 200]
+  8 agents rep1: 296.3 tok/s total, statuses [200, 200, 200, 200, 200, 200, 200, 200]
+[concurrency-none] wrote /home/desu/proj/the-bonsai-team/bench/results/concurrency-none.json
+exit 0

@@ -1,0 +1,209 @@
+[startup-dspine7] ready in 5s, model bonsai2.5-27b-uncensored-caveman
+[startup-dspine7] wrote /home/desu/proj/the-bonsai-team/bench/results/startup-dspine7.json
+[context-dspine7] ready in 5s, model bonsai2.5-27b-uncensored-caveman
+  8192: status 200, ttft 1.667419687, decode 284.8359483940102, codes 3/3
+  32768: status 200, ttft 7.048751652, decode 325.1984941612429, codes 3/3
+  131072: status 200, ttft 37.588195028, decode 220.75491773884275, codes 3/3
+  256000: status 200, ttft 106.665920842, decode 167.04076437414437, codes 3/3
+[context-dspine7] wrote /home/desu/proj/the-bonsai-team/bench/results/context-dspine7.json
+[prefix-dspine7] ready in 5s, model bonsai2.5-27b-uncensored-caveman
+[prefix-dspine7] wrote /home/desu/proj/the-bonsai-team/bench/results/prefix-dspine7.json
+[stress-dspine7] ready in 5s, model bonsai2.5-27b-uncensored-caveman
+  burst 24: {200: 20, 429: 4}
+  4 x 65536: statuses [200, 200, 200, 200] finish ['stop_token', 'stop_token', 'stop_token', 'stop_token'] codes [3, 3, 3, 3] wall 66s
+  4 x 131072: statuses [200, 200, 200, 200] finish ['stop_token', 'stop_token', 'stop_token', 'output_limit'] codes [3, 3, 3, 0] wall 193s
+  4 x 196608: statuses [200, 200, 200, 200] finish ['stop_token', 'output_limit', 'stop_token', 'stop_token'] codes [3, 3, 3, 0] wall 309s
+[stress-dspine7] wrote /home/desu/proj/the-bonsai-team/bench/results/stress-dspine7.json
+[soak-dspine7] ready in 5s, model bonsai2.5-27b-uncensored-caveman
+Traceback (most recent call last):
+  File "/home/desu/proj/the-bonsai-team/bench/harness.py", line 698, in main
+    result["data"] = PHASES[args.phase](srv, model, args)
+                     ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "/home/desu/proj/the-bonsai-team/bench/harness.py", line 623, in phase_soak
+    time.sleep(10)
+    ~~~~~~~~~~^^^^
+KeyboardInterrupt
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/desu/proj/the-bonsai-team/bench/harness.py", line 729, in <module>
+    main()
+    ~~~~^^
+  File "/home/desu/proj/the-bonsai-team/bench/harness.py", line 708, in main
+    srv.stop()
+    ~~~~~~~~^^
+  File "/home/desu/proj/the-bonsai-team/bench/harness.py", line 195, in stop
+    self.proc.wait(timeout=120)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "/nix/store/bya4ansy58az5133kryqp2cvrxbnz8qy-python3-3.14.10/lib/python3.14/subprocess.py", line 1279, in wait
+    return self._wait(timeout=timeout)
+           ~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/nix/store/bya4ansy58az5133kryqp2cvrxbnz8qy-python3-3.14.10/lib/python3.14/subprocess.py", line 2078, in _wait
+    time.sleep(delay)
+    ~~~~~~~~~~^^^^^^^
+KeyboardInterrupt
+Exception in thread Thread-4 (agent):
+Exception in thread Thread-3 (agent):
+Exception in thread Thread-2 (agent):
+Exception in thread Thread-5 (agent):
+Traceback (most recent call last):
+Traceback (most recent call last):
+  File "/nix/store/bya4ansy58az5133kryqp2cvrxbnz8qy-python3-3.14.10/lib/python3.14/threading.py", line 1083, in _bootstrap_inner
+    self._context.run(self.run)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+Traceback (most recent call last):
+  File "/nix/store/bya4ansy58az5133kryqp2cvrxbnz8qy-python3-3.14.10/lib/python3.14/threading.py", line 1083, in _bootstrap_inner
+    self._context.run(self.run)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+Traceback (most recent call last):
+  File "/nix/store/bya4ansy58az5133kryqp2cvrxbnz8qy-python3-3.14.10/lib/python3.14/threading.py", line 1083, in _bootstrap_inner
+    self._context.run(self.run)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "/nix/store/bya4ansy58az5133kryqp2cvrxbnz8qy-python3-3.14.10/lib/python3.14/threading.py", line 1025, in run
+    self._target(*self._args, **self._kwargs)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/nix/store/bya4ansy58az5133kryqp2cvrxbnz8qy-python3-3.14.10/lib/python3.14/threading.py", line 1025, in run
+    self._target(*self._args, **self._kwargs)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/desu/proj/the-bonsai-team/bench/harness.py", line 606, in agent
+    r = chat(model, [{"role": "user", "content": PROMPTS[names[(i + k) % 4]] + f" [{i}.{k}]"}],
+             args.max_tokens)
+  File "/nix/store/bya4ansy58az5133kryqp2cvrxbnz8qy-python3-3.14.10/lib/python3.14/threading.py", line 1025, in run
+    self._target(*self._args, **self._kwargs)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/nix/store/bya4ansy58az5133kryqp2cvrxbnz8qy-python3-3.14.10/lib/python3.14/threading.py", line 1083, in _bootstrap_inner
+    self._context.run(self.run)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "/home/desu/proj/the-bonsai-team/bench/harness.py", line 606, in agent
+    r = chat(model, [{"role": "user", "content": PROMPTS[names[(i + k) % 4]] + f" [{i}.{k}]"}],
+             args.max_tokens)
+  File "/home/desu/proj/the-bonsai-team/bench/harness.py", line 266, in chat
+    return post("/v1/chat/completions", body)
+  File "/home/desu/proj/the-bonsai-team/bench/harness.py", line 606, in agent
+    r = chat(model, [{"role": "user", "content": PROMPTS[names[(i + k) % 4]] + f" [{i}.{k}]"}],
+             args.max_tokens)
+  File "/nix/store/bya4ansy58az5133kryqp2cvrxbnz8qy-python3-3.14.10/lib/python3.14/threading.py", line 1025, in run
+    self._target(*self._args, **self._kwargs)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/desu/proj/the-bonsai-team/bench/harness.py", line 266, in chat
+    return post("/v1/chat/completions", body)
+  File "/home/desu/proj/the-bonsai-team/bench/harness.py", line 237, in post
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/desu/proj/the-bonsai-team/bench/harness.py", line 266, in chat
+    return post("/v1/chat/completions", body)
+  File "/home/desu/proj/the-bonsai-team/bench/harness.py", line 606, in agent
+    r = chat(model, [{"role": "user", "content": PROMPTS[names[(i + k) % 4]] + f" [{i}.{k}]"}],
+             args.max_tokens)
+  File "/home/desu/proj/the-bonsai-team/bench/harness.py", line 237, in post
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/nix/store/bya4ansy58az5133kryqp2cvrxbnz8qy-python3-3.14.10/lib/python3.14/urllib/request.py", line 187, in urlopen
+    return opener.open(url, data, timeout)
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/home/desu/proj/the-bonsai-team/bench/harness.py", line 237, in post
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/desu/proj/the-bonsai-team/bench/harness.py", line 266, in chat
+    return post("/v1/chat/completions", body)
+  File "/nix/store/bya4ansy58az5133kryqp2cvrxbnz8qy-python3-3.14.10/lib/python3.14/urllib/request.py", line 187, in urlopen
+    return opener.open(url, data, timeout)
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/nix/store/bya4ansy58az5133kryqp2cvrxbnz8qy-python3-3.14.10/lib/python3.14/urllib/request.py", line 487, in open
+    response = self._open(req, data)
+  File "/nix/store/bya4ansy58az5133kryqp2cvrxbnz8qy-python3-3.14.10/lib/python3.14/urllib/request.py", line 187, in urlopen
+    return opener.open(url, data, timeout)
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/home/desu/proj/the-bonsai-team/bench/harness.py", line 237, in post
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/nix/store/bya4ansy58az5133kryqp2cvrxbnz8qy-python3-3.14.10/lib/python3.14/urllib/request.py", line 487, in open
+    response = self._open(req, data)
+  File "/nix/store/bya4ansy58az5133kryqp2cvrxbnz8qy-python3-3.14.10/lib/python3.14/urllib/request.py", line 504, in _open
+    result = self._call_chain(self.handle_open, protocol, protocol +
+                              '_open', req)
+  File "/nix/store/bya4ansy58az5133kryqp2cvrxbnz8qy-python3-3.14.10/lib/python3.14/urllib/request.py", line 487, in open
+    response = self._open(req, data)
+  File "/nix/store/bya4ansy58az5133kryqp2cvrxbnz8qy-python3-3.14.10/lib/python3.14/urllib/request.py", line 187, in urlopen
+    return opener.open(url, data, timeout)
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/nix/store/bya4ansy58az5133kryqp2cvrxbnz8qy-python3-3.14.10/lib/python3.14/urllib/request.py", line 504, in _open
+    result = self._call_chain(self.handle_open, protocol, protocol +
+                              '_open', req)
+  File "/nix/store/bya4ansy58az5133kryqp2cvrxbnz8qy-python3-3.14.10/lib/python3.14/urllib/request.py", line 464, in _call_chain
+    result = func(*args)
+  File "/nix/store/bya4ansy58az5133kryqp2cvrxbnz8qy-python3-3.14.10/lib/python3.14/urllib/request.py", line 504, in _open
+    result = self._call_chain(self.handle_open, protocol, protocol +
+                              '_open', req)
+  File "/nix/store/bya4ansy58az5133kryqp2cvrxbnz8qy-python3-3.14.10/lib/python3.14/urllib/request.py", line 464, in _call_chain
+    result = func(*args)
+  File "/nix/store/bya4ansy58az5133kryqp2cvrxbnz8qy-python3-3.14.10/lib/python3.14/urllib/request.py", line 1362, in http_open
+    return self.do_open(http.client.HTTPConnection, req)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/nix/store/bya4ansy58az5133kryqp2cvrxbnz8qy-python3-3.14.10/lib/python3.14/urllib/request.py", line 1362, in http_open
+    return self.do_open(http.client.HTTPConnection, req)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/nix/store/bya4ansy58az5133kryqp2cvrxbnz8qy-python3-3.14.10/lib/python3.14/urllib/request.py", line 1337, in do_open
+    r = h.getresponse()
+  File "/nix/store/bya4ansy58az5133kryqp2cvrxbnz8qy-python3-3.14.10/lib/python3.14/urllib/request.py", line 1337, in do_open
+    r = h.getresponse()
+  File "/nix/store/bya4ansy58az5133kryqp2cvrxbnz8qy-python3-3.14.10/lib/python3.14/http/client.py", line 1478, in getresponse
+    response.begin()
+    ~~~~~~~~~~~~~~^^
+  File "/nix/store/bya4ansy58az5133kryqp2cvrxbnz8qy-python3-3.14.10/lib/python3.14/http/client.py", line 1478, in getresponse
+    response.begin()
+    ~~~~~~~~~~~~~~^^
+  File "/nix/store/bya4ansy58az5133kryqp2cvrxbnz8qy-python3-3.14.10/lib/python3.14/http/client.py", line 343, in begin
+    version, status, reason = self._read_status()
+                              ~~~~~~~~~~~~~~~~~^^
+  File "/nix/store/bya4ansy58az5133kryqp2cvrxbnz8qy-python3-3.14.10/lib/python3.14/http/client.py", line 343, in begin
+    version, status, reason = self._read_status()
+                              ~~~~~~~~~~~~~~~~~^^
+  File "/nix/store/bya4ansy58az5133kryqp2cvrxbnz8qy-python3-3.14.10/lib/python3.14/http/client.py", line 312, in _read_status
+    raise RemoteDisconnected("Remote end closed connection without"
+                             " response")
+  File "/nix/store/bya4ansy58az5133kryqp2cvrxbnz8qy-python3-3.14.10/lib/python3.14/http/client.py", line 312, in _read_status
+    raise RemoteDisconnected("Remote end closed connection without"
+                             " response")
+  File "/nix/store/bya4ansy58az5133kryqp2cvrxbnz8qy-python3-3.14.10/lib/python3.14/urllib/request.py", line 464, in _call_chain
+    result = func(*args)
+  File "/nix/store/bya4ansy58az5133kryqp2cvrxbnz8qy-python3-3.14.10/lib/python3.14/urllib/request.py", line 487, in open
+    response = self._open(req, data)
+http.client.RemoteDisconnected: Remote end closed connection without response
+  File "/nix/store/bya4ansy58az5133kryqp2cvrxbnz8qy-python3-3.14.10/lib/python3.14/urllib/request.py", line 504, in _open
+    result = self._call_chain(self.handle_open, protocol, protocol +
+                              '_open', req)
+  File "/nix/store/bya4ansy58az5133kryqp2cvrxbnz8qy-python3-3.14.10/lib/python3.14/urllib/request.py", line 1362, in http_open
+    return self.do_open(http.client.HTTPConnection, req)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/nix/store/bya4ansy58az5133kryqp2cvrxbnz8qy-python3-3.14.10/lib/python3.14/urllib/request.py", line 464, in _call_chain
+    result = func(*args)
+  File "/nix/store/bya4ansy58az5133kryqp2cvrxbnz8qy-python3-3.14.10/lib/python3.14/urllib/request.py", line 1362, in http_open
+    return self.do_open(http.client.HTTPConnection, req)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+http.client.RemoteDisconnected: Remote end closed connection without response
+  File "/nix/store/bya4ansy58az5133kryqp2cvrxbnz8qy-python3-3.14.10/lib/python3.14/urllib/request.py", line 1337, in do_open
+    r = h.getresponse()
+  File "/nix/store/bya4ansy58az5133kryqp2cvrxbnz8qy-python3-3.14.10/lib/python3.14/urllib/request.py", line 1337, in do_open
+    r = h.getresponse()
+  File "/nix/store/bya4ansy58az5133kryqp2cvrxbnz8qy-python3-3.14.10/lib/python3.14/http/client.py", line 1478, in getresponse
+    response.begin()
+    ~~~~~~~~~~~~~~^^
+  File "/nix/store/bya4ansy58az5133kryqp2cvrxbnz8qy-python3-3.14.10/lib/python3.14/http/client.py", line 343, in begin
+    version, status, reason = self._read_status()
+                              ~~~~~~~~~~~~~~~~~^^
+  File "/nix/store/bya4ansy58az5133kryqp2cvrxbnz8qy-python3-3.14.10/lib/python3.14/http/client.py", line 312, in _read_status
+    raise RemoteDisconnected("Remote end closed connection without"
+                             " response")
+  File "/nix/store/bya4ansy58az5133kryqp2cvrxbnz8qy-python3-3.14.10/lib/python3.14/http/client.py", line 1478, in getresponse
+    response.begin()
+    ~~~~~~~~~~~~~~^^
+http.client.RemoteDisconnected: Remote end closed connection without response
+  File "/nix/store/bya4ansy58az5133kryqp2cvrxbnz8qy-python3-3.14.10/lib/python3.14/http/client.py", line 343, in begin
+    version, status, reason = self._read_status()
+                              ~~~~~~~~~~~~~~~~~^^
+  File "/nix/store/bya4ansy58az5133kryqp2cvrxbnz8qy-python3-3.14.10/lib/python3.14/http/client.py", line 312, in _read_status
+    raise RemoteDisconnected("Remote end closed connection without"
+                             " response")
+http.client.RemoteDisconnected: Remote end closed connection without response

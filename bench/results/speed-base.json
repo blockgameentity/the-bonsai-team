@@ -1,0 +1,452 @@
+{
+ "phase": "concurrency",
+ "label": "speed-base",
+ "config": "configs/bonsai2.5-mtp-agents.ini",
+ "server_args": [],
+ "started": "2026-11-27 00:47:19",
+ "cmd": [
+  "/nix/store/6f2m1igmswxxl0rxxkr0559987009ydr-ninfer-all-sm89-cuda13.5-0-unstable-2026-11-26/bin/ninfer-serve",
+  "--config",
+  "configs/bonsai2.5-mtp-agents.ini",
+  "--port",
+  "8080",
+  "--request-log-jsonl",
+  "/home/desu/proj/the-bonsai-team/bench/logs/speed-base.requests.jsonl",
+  "--log-colours",
+  "off"
+ ],
+ "gpu_free_before_mib": 22571,
+ "model": "bonsai2.5-27b-uncensored-caveman",
+ "gpu_idle_after_start": {
+  "used_mib": 22202,
+  "total_mib": 24564
+ },
+ "data": {
+  "rows": [
+   {
+    "agents": 1,
+    "rep": 0,
+    "wall_s": 5.493725061416626,
+    "completion_tokens": 1024,
+    "aggregate_tok_s": 186.39447525172451,
+    "statuses": [
+     200
+    ],
+    "per_request_decode_tok_s": [
+     187.28393862786186
+    ],
+    "ttft_s": [
+     0.024881222999999997
+    ],
+    "queue_wait_s": [
+     0.000598641
+    ],
+    "acceptance": [
+     0.43832599118942733
+    ]
+   },
+   {
+    "agents": 1,
+    "rep": 1,
+    "wall_s": 5.48980975151062,
+    "completion_tokens": 1024,
+    "aggregate_tok_s": 186.52741103063323,
+    "statuses": [
+     200
+    ],
+    "per_request_decode_tok_s": [
+     187.3943877722284
+    ],
+    "ttft_s": [
+     0.024978263
+    ],
+    "queue_wait_s": [
+     0.000625928
+    ],
+    "acceptance": [
+     0.43832599118942733
+    ]
+   },
+   {
+    "agents": 4,
+    "rep": 0,
+    "wall_s": 7.322629690170288,
+    "completion_tokens": 3004,
+    "aggregate_tok_s": 410.2351377992654,
+    "statuses": [
+     200,
+     200,
+     200,
+     200
+    ],
+    "per_request_decode_tok_s": [
+     213.75914935158036,
+     196.27483167341217,
+     151.2445888609519,
+     142.03586346822186
+    ],
+    "ttft_s": [
+     0.131110296,
+     0.08713845399999999,
+     0.024731769,
+     0.05856755
+    ],
+    "queue_wait_s": [
+     0.038753577000000004,
+     0.039289058,
+     0.000509316,
+     0.039229836000000004
+    ],
+    "acceptance": [
+     0.7346278317152104,
+     0.5860215053763441,
+     0.39900071377587437,
+     0.34293193717277487
+    ]
+   },
+   {
+    "agents": 4,
+    "rep": 1,
+    "wall_s": 6.771721601486206,
+    "completion_tokens": 2853,
+    "aggregate_tok_s": 421.3108819142602,
+    "statuses": [
+     200,
+     200,
+     200,
+     200
+    ],
+    "per_request_decode_tok_s": [
+     216.33575144385517,
+     191.8195145420723,
+     155.55858902069286,
+     154.11965136472836
+    ],
+    "ttft_s": [
+     0.130936247,
+     0.048240886000000004,
+     0.021334879,
+     0.087256103
+    ],
+    "queue_wait_s": [
+     0.002443831,
+     0.0024465050000000003,
+     0.0014289200000000002,
+     0.002011672
+    ],
+    "acceptance": [
+     0.7216494845360825,
+     0.5786802030456852,
+     0.39957416607523066,
+     0.3968705547652916
+    ]
+   }
+  ]
+ },
+ "server_start": {
+  "arguments": [
+   "--model-id",
+   "bonsai2.5-27b-uncensored-caveman",
+   "--host",
+   "127.0.0.1",
+   "--default-reasoning-effort",
+   "xhigh",
+   "--spec",
+   "mtp",
+   "--draft-tokens",
+   "3",
+   "--kv-dtype",
+   "rk4v4",
+   "--kv-capacity",
+   "auto",
+   "--kv-headroom-mib",
+   "1741",
+   "--cuda-graph-allowance-mib",
+   "256",
+   "--max-context",
+   "262144",
+   "--kv-lease-growth",
+   "--gdn-state-fp16",
+   "--embedding-residency",
+   "host",
+   "--max-concurrency",
+   "4",
+   "--max-pending-requests",
+   "16",
+   "--concurrent-prefill",
+   "--use-alt-prefix-caching",
+   "--host-cache-mib",
+   "auto",
+   "--host-cache-reserve-mib",
+   "4096",
+   "--host-cache-max-mib",
+   "6144",
+   "--port",
+   "8080",
+   "--request-log-jsonl",
+   "/home/desu/proj/the-bonsai-team/bench/logs/speed-base.requests.jsonl",
+   "--log-colours",
+   "off"
+  ],
+  "argv": [
+   "/nix/store/6f2m1igmswxxl0rxxkr0559987009ydr-ninfer-all-sm89-cuda13.5-0-unstable-2026-11-26/bin/ninfer-serve",
+   "--config",
+   "configs/bonsai2.5-mtp-agents.ini",
+   "--port",
+   "8080",
+   "--request-log-jsonl",
+   "/home/desu/proj/the-bonsai-team/bench/logs/speed-base.requests.jsonl",
+   "--log-colours",
+   "off"
+  ],
+  "artifact": {
+   "architecture": "Qwen3_5ForCausalLM",
+   "bytes_read": 7620908306,
+   "device_object_count": 787,
+   "formats": [
+    "bf16",
+    "fp32",
+    "gguf_q4_0",
+    "int32",
+    "t2_g128_fp16"
+   ],
+   "host_object_count": 4,
+   "host_to_device_bytes": 7269821440,
+   "load_seconds": 3.092530983,
+   "name": "bonsai2.5-27b-uncensored-caveman",
+   "overlay_window_bytes": 0,
+   "path": "models/Ternary-Bonsai-2.5-27B-Uncensored-Caveman-PQ2_0-ninfer-v3.ninfer",
+   "peak_staging_bytes": 536870912,
+   "pinned_weight_bytes": 337715200,
+   "prefill_signature": "cdd274c9ebdfd44e381167ffaa7ca2dc4ae2e59249c877cfdedb2fd265bbe8f4",
+   "size_bytes": 7620658432,
+   "upload_seconds": 1.098757899
+  },
+  "artifact_type": "ninfer_serve_request_log",
+  "engine": {
+   "auto_resume": true,
+   "concurrent_prefill": true,
+   "context_cache": {
+    "automatic_long_anchors": false,
+    "branch_anchors": false,
+    "device_state_slots": 6,
+    "enabled": true,
+    "endpoint_anchors": false,
+    "host_cache_auto": true,
+    "host_cache_budget_bytes": 6442450944,
+    "host_kv_capacity_bytes": 0,
+    "host_state_slots": 0,
+    "hybrid": {
+     "device_snapshot_slots": 6,
+     "max_new_taps": 8,
+     "persistent": false,
+     "tap_ladder_tokens": 4096,
+     "tap_min_gap_tokens": 1024
+    },
+    "kv_lease_growth": true,
+    "long_anchor_min_spacing_tokens": 1024,
+    "max_cache_markers_per_request": 4,
+    "max_long_anchors_per_continuation": 0,
+    "max_private_continuations": 4,
+    "max_shared_prefixes": 0,
+    "mode": "hybrid",
+    "progress_anchor_tokens": 0,
+    "recency_eviction": false,
+    "release_diverged_checkpoints": false,
+    "rolling_retention": false,
+    "thorough_admission_search": false,
+    "total_device_state_slots": 10,
+    "value_aware_demote": false
+   },
+   "context_cost": {
+    "hardware_class": "nvidia-geforce-rtx-4090-sm89",
+    "prefill_signature": "cdd274c9ebdfd44e381167ffaa7ca2dc4ae2e59249c877cfdedb2fd265bbe8f4",
+    "prefill_source": "generic-default",
+    "preset_path": "",
+    "transfer_source": "generic-default"
+   },
+   "cuda_graph": true,
+   "device": 0,
+   "embedding_q4": false,
+   "embedding_q6": false,
+   "embedding_residency": "host",
+   "fast_prefill_kernel": false,
+   "gdn_state_fp16": true,
+   "kv_cache": "rotated-lloyd4g64-v4g32",
+   "kv_capacity": 667200,
+   "kv_capacity_max_page_groups": 33554431,
+   "kv_capacity_mode": "auto",
+   "kv_capacity_page_groups": 10425,
+   "lm_head_q4": false,
+   "lm_head_q6": false,
+   "log_stats_interval_ms": 5000,
+   "max_concurrency": 4,
+   "max_context": 262144,
+   "max_pending_requests": 16,
+   "mlp_a8_decode": false,
+   "model_suspend": false,
+   "mtp_attention_window": 0,
+   "mtp_experts_q4": false,
+   "mtp_policy": "fixed",
+   "ngram_archive_bytes": 0,
+   "ngram_draft_window": 15,
+   "ngram_min_match": 12,
+   "ngram_native_sessions": false,
+   "ngram_session_bytes": 134217728,
+   "nvfp4_w4a16": false,
+   "nvfp4_w4a8_int": false,
+   "pending_timeout_ms": 600000,
+   "prefill_a8": true,
+   "prefill_chunk": 1024,
+   "prefix_reuse": true,
+   "proposal_head": "optimized",
+   "recover_invariant_failures": false,
+   "rope": {
+    "factor": 1.0,
+    "native_context": 262144,
+    "type": "none"
+   },
+   "rope_scaling_factor": 1.0,
+   "rope_scaling_original_context": 0,
+   "rope_yarn": false,
+   "rope_yarn_factor": 1.0,
+   "speculative_backend": "mtp",
+   "speculative_draft_window": 3,
+   "structured_output": false,
+   "suspend_snapshot": "pageable",
+   "suspend_weights": "artifact",
+   "vision": false,
+   "wddm_evictable_budget": false
+  },
+  "environment": {
+   "compute_capability_major": 8,
+   "compute_capability_minor": 9,
+   "cuda_compile_version": "13.5",
+   "cuda_driver_version": "13.2",
+   "cuda_runtime_version": "13.5",
+   "device": 0,
+   "gpu_name": "NVIDIA GeForce RTX 4090",
+   "gpu_uuid": "GPU-1acf30df-dcb2-e752-8eca-25dfa38bcf24",
+   "total_device_memory_bytes": 25243287552
+  },
+  "event": "server_start",
+  "memory": {
+   "available_after_startup_bytes": 1965883392,
+   "available_after_weights_bytes": 15979053056,
+   "cuda_graph_allowance_bytes": 268435456,
+   "cuda_graph_measured_bytes": 115343360,
+   "host_cache_budget_bytes": 6442450944,
+   "host_kv_capacity_bytes": 0,
+   "host_kv_occupied_bytes": 0,
+   "host_kv_page_group_bytes": 1146880,
+   "host_state_capacity_slots": 0,
+   "host_state_image_bytes": 78456832,
+   "host_state_occupied_slots": 0,
+   "kv_capacity_headroom_bytes": 1825570816,
+   "kv_capacity_increment_bytes": 1218560,
+   "kv_payload_bytes": 12703774720,
+   "minimum_runtime_reservation_bytes": 6440171520,
+   "planned_slack_bytes": 1826615296,
+   "runtime_reservation_bytes": 14152437760,
+   "sequence": {
+    "capacity_bytes": 13687994368,
+    "peak_used_bytes": 13687994368,
+    "used_bytes": 13687994368
+   },
+   "vision_workspace": null,
+   "weights": {
+    "capacity_bytes": 7269827584,
+    "peak_used_bytes": 7269827584,
+    "used_bytes": 7269827584
+   },
+   "workspace": {
+    "capacity_bytes": 196007936,
+    "peak_used_bytes": 192800768,
+    "used_bytes": 0
+   }
+  },
+  "sampling_defaults": {
+   "greedy": false,
+   "non_thinking": {
+    "frequency_penalty": 0.0,
+    "min_p": 0.0,
+    "presence_penalty": 1.5,
+    "temperature": 0.699999988079071,
+    "top_k": 20,
+    "top_p": 0.800000011920929
+   },
+   "omitted_seed": "random",
+   "post_thinking": {
+    "preset": {
+     "frequency_penalty": 0.0,
+     "min_p": 0.0,
+     "presence_penalty": 0.0,
+     "temperature": 0.20000000298023224,
+     "top_k": 20,
+     "top_p": 0.949999988079071
+    },
+    "server_overrides": null
+   },
+   "server_overrides": {
+    "frequency_penalty": null,
+    "min_p": null,
+    "presence_penalty": null,
+    "seed": null,
+    "temperature": null,
+    "top_k": null,
+    "top_p": null
+   },
+   "thinking": {
+    "frequency_penalty": 0.0,
+    "min_p": 0.0,
+    "presence_penalty": 0.0,
+    "temperature": 1.0,
+    "top_k": 20,
+    "top_p": 0.949999988079071
+   }
+  },
+  "schema_version": 30,
+  "server": {
+   "api_key_configured": false,
+   "assistant_prefill": false,
+   "cors_enabled": false,
+   "default_graft": null,
+   "default_output_policy": "concurrent_lane_budget",
+   "default_output_tokens": null,
+   "default_preserve_thinking": null,
+   "default_reasoning_effort": "xhigh",
+   "default_thinking": null,
+   "default_thinking_budget": null,
+   "derive_session_keys": false,
+   "host": "127.0.0.1",
+   "lenient_assistant_history": false,
+   "lenient_image_detail": false,
+   "max_request_bytes": 402653184,
+   "media_cache_bytes": 1073741824,
+   "media_live_bytes": 2147483648,
+   "media_preprocess_threads": 0,
+   "media_url_max_bytes": 0,
+   "port": 8080,
+   "public_model_id": "bonsai2.5-27b-uncensored-caveman",
+   "reasoning_loop": "off",
+   "request_log_jsonl": "/home/desu/proj/the-bonsai-team/bench/logs/speed-base.requests.jsonl",
+   "structured_output_instruction": true,
+   "unconstrained_response_format": false
+  },
+  "server_instance_id": "serve-3079030-1795736839633076",
+  "timestamp_unix_ms": 1795736843172,
+  "version": "untagged+unknown"
+ },
+ "request_errors": [],
+ "ok": true,
+ "vram_guard": {
+  "min_free_mib": 1868,
+  "tripped": null,
+  "limit_mib": 1024,
+  "server_vram_at_ready_mib": 20678,
+  "server_vram_max_mib": 20678,
+  "server_vram_growth_after_ready_mib": 0,
+  "free_at_ready_mib": 1874
+ },
+ "stderr_tail": "%, shared prefix) | TTFT 194 ms | total 527 ms | queue 169 ms | prefill 1.77k tok/s | decode 248.1 tok/s | mixed speculation accepted 47/60 (78.3%) | ngram 15/15 accepted, 1 rounds\n2026-11-27 00:47:24.201  INFO  req#1 done | openai-chat | output limit | prompt 815 | output 64 | cache 0 (0.0%) | TTFT 152 ms | total 557 ms | prefill 5.43k tok/s | decode 213.3 tok/s | mtp accepted 44/54 (81.5%)\n2026-11-27 00:47:24.311  INFO  req#3 done | openai-chat | output limit | prompt 824 | output 64 | cache 768 (93.2%, shared prefix) | TTFT 236 ms | total 665 ms | queue 169 ms | prefill 2.06k tok/s | decode 166.9 tok/s | mtp accepted 38/72 (52.8%)\n2026-11-27 00:47:24.323  INFO  req#2 done | openai-chat | output limit | prompt 921 | output 64 | cache 768 (83.4%, shared prefix) | TTFT 328 ms | total 678 ms | queue 169 ms | prefill 3.32k tok/s | decode 182.0 tok/s | mtp accepted 40/65 (61.5%)\n2026-11-27 00:47:24.325  INFO  req#5 started | openai-chat non-stream | 1 message | max output 1,024 | thinking xhigh\n2026-11-27 00:47:28.172  INFO  throughput | 5.0s | prefill 222.2 tok/s (1,111 tok) | decode 179.0 tok/s (895 tok) | running 1 (decode-ready 1) | batch 1.17 | host 2.8% (139 ms)\n2026-11-27 00:47:29.817  INFO  req#5 done | openai-chat | output limit | prompt 814 | output 1,024 | cache 768 (94.3%, shared prefix) | TTFT 24.9 ms | total 5.5s | prefill 1.92k tok/s | decode 187.3 tok/s | mixed speculation accepted 597/1,362 (43.8%) | ngram 12/105 accepted, 7 rounds\n2026-11-27 00:47:29.820  INFO  req#6 started | openai-chat non-stream | 1 message | max output 1,024 | thinking xhigh\n2026-11-27 00:47:33.172  INFO  throughput | 5.0s | prefill 9.2 tok/s (46 tok) | decode 183.4 tok/s (917 tok) | running 1 (decode-ready 1) | batch 1.00 | host 0.4% (21.3 ms)\n2026-11-27 00:47:35.308  INFO  req#6 done | openai-chat | output limit | prompt 814 | output 1,024 | cache 768 (94.3%, shared prefix) | TTFT 25.0 ms | total 5.5s | prefill 1.90k tok/s | decode 187.4 tok/s | mixed speculation accepted 597/1,362 (43.8%) | ngram 12/105 accepted, 7 rounds\n2026-11-27 00:47:35.311  INFO  req#7 started | openai-chat non-stream | 1 message | max output 1,024 | thinking xhigh\n2026-11-27 00:47:35.312  INFO  req#8 started | openai-chat non-stream | 1 message | max output 1,024 | thinking xhigh\n2026-11-27 00:47:35.312  INFO  req#9 started | openai-chat non-stream | 1 message | max output 1,024 | thinking xhigh\n2026-11-27 00:47:35.312  INFO  req#10 started | openai-chat non-stream | 1 message | max output 1,024 | thinking xhigh\n2026-11-27 00:47:36.924  INFO  req#8 done | openai-chat | stop token | prompt 829 | output 317 | cache 768 (92.6%, shared prefix) | TTFT 131 ms | total 1.6s | queue 38.8 ms | prefill 2.12k tok/s | decode 213.8 tok/s | mixed speculation accepted 227/309 (73.5%) | ngram 8/45 accepted, 3 rounds\n2026-11-27 00:47:38.172  INFO  throughput | 5.0s | prefill 26.2 tok/s (131 tok) | decode 393.2 tok/s (1,966 tok) | running 3 (decode-ready 3) | batch 2.28 | host 0.9% (44.9 ms)\n2026-11-27 00:47:38.685  INFO  req#10 done | openai-chat | stop token | prompt 926 | output 639 | cache 914 (98.7%, shared prefix) | TTFT 87.1 ms | total 3.4s | queue 39.3 ms | prefill 848.1 tok/s | decode 196.3 tok/s | mixed speculation accepted 436/744 (58.6%) | ngram 126/165 accepted, 11 rounds\n2026-11-27 00:47:42.176  INFO  req#7 done | openai-chat | output limit | prompt 814 | output 1,024 | cache 768 (94.3%, shared prefix) | TTFT 24.7 ms | total 6.9s | prefill 1.92k tok/s | decode 151.2 tok/s | mixed speculation accepted 559/1,401 (39.9%) | ngram 2/15 accepted, 1 rounds\n2026-11-27 00:47:42.632  INFO  req#9 done | openai-chat | output limit | prompt 820 | output 1,024 | cache 808 (98.5%, shared prefix) | TTFT 58.6 ms | total 7.3s | queue 39.2 ms | prefill 642.9 tok/s | decode 142.0 tok/s | mixed speculation accepted 524/1,528 (34.3%) | ngram 27/42 accepted, 3 rounds\n2026-11-27 00:47:42.636  INFO  req#12 started | openai-chat non-stream | 1 message | max output 1,024 | thinking xhigh\n2026-11-27 00:47:42.636  INFO  req#11 started | openai-chat non-stream | 1 message | max output 1,024 | thinking xhigh\n2026-11-27 00:47:42.636  INFO  req#14 started | openai-chat non-stream | 1 message | max output 1,024 | thinking xhigh\n2026-11-27 00:47:42.636  INFO  req#13 started | openai-chat non-stream | 1 message | max output 1,024 | thinking xhigh\n2026-11-27 00:47:43.172  INFO  throughput | 5.0s | prefill 26.2 tok/s (131 tok) | decode 362.4 tok/s (1,812 tok) | running 4 (decode-ready 4) | batch 2.12 | host 1.1% (56.1 ms)\n2026-11-27 00:47:44.129  INFO  req#13 done | openai-chat | stop token | prompt 829 | output 295 | cache 768 (92.6%, shared prefix) | TTFT 131 ms | total 1.5s | prefill 2.13k tok/s | decode 216.3 tok/s | mixed speculation accepted 210/291 (72.2%) | ngram 8/45 accepted, 3 rounds\n2026-11-27 00:47:45.399  INFO  req#14 done | openai-chat | stop token | prompt 926 | output 510 | cache 914 (98.7%, shared prefix) | TTFT 48.2 ms | total 2.8s | prefill 895.3 tok/s | decode 191.8 tok/s | mixed speculation accepted 342/591 (57.9%) | ngram 103/105 accepted, 7 rounds\n2026-11-27 00:47:48.172  INFO  throughput | 5.0s | decode 435.2 tok/s (2,176 tok) | running 2 (decode-ready 2) | batch 2.58 | host 0.2% (11.9 ms)\n2026-11-27 00:47:49.314  INFO  req#11 done | openai-chat | output limit | prompt 820 | output 1,024 | cache 808 (98.5%, shared prefix) | TTFT 21.3 ms | total 6.7s | prefill 648.9 tok/s | decode 155.6 tok/s | mixed speculation accepted 563/1,409 (40.0%) | ngram 36/42 accepted, 3 rounds\n2026-11-27 00:47:49.405  INFO  req#12 done | openai-chat | output limit | prompt 814 | output 1,024 | cache 768 (94.3%, shared prefix) | TTFT 87.3 ms | total 6.8s | prefill 1.89k tok/s | decode 154.1 tok/s | mixed speculation accepted 558/1,406 (39.7%) | ngram 0/15 accepted, 1 rounds\n2026-11-27 00:47:49.408  WARN  Press Ctrl+C again within 5 s to close\n2026-11-27 00:47:53.172  INFO  throughput | 5.0s | decode 76.2 tok/s (381 tok) | running 0 | batch 1.92 | host 0.2% (9.55 ms)\n"
+}

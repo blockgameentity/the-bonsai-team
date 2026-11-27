@@ -1,0 +1,94 @@
+[speed-base] ready in 4s, model bonsai2.5-27b-uncensored-caveman
+  1 agents rep0: 186.4 tok/s total, statuses [200]
+  1 agents rep1: 186.5 tok/s total, statuses [200]
+  4 agents rep0: 410.2 tok/s total, statuses [200, 200, 200, 200]
+  4 agents rep1: 421.3 tok/s total, statuses [200, 200, 200, 200]
+[speed-base] wrote /home/desu/proj/the-bonsai-team/bench/results/speed-base.json
+[speed-gumbel] ready in 4s, model bonsai2.5-27b-uncensored-caveman
+  1 agents rep0: 254.7 tok/s total, statuses [200]
+  1 agents rep1: 254.8 tok/s total, statuses [200]
+  4 agents rep0: 540.0 tok/s total, statuses [200, 200, 200, 200]
+  4 agents rep1: 505.0 tok/s total, statuses [200, 200, 200, 200]
+[speed-gumbel] wrote /home/desu/proj/the-bonsai-team/bench/results/speed-gumbel.json
+[speed-mtp2] ready in 4s, model bonsai2.5-27b-uncensored-caveman
+  1 agents rep0: 181.4 tok/s total, statuses [200]
+  1 agents rep1: 181.4 tok/s total, statuses [200]
+  4 agents rep0: 464.2 tok/s total, statuses [200, 200, 200, 200]
+  4 agents rep1: 464.6 tok/s total, statuses [200, 200, 200, 200]
+[speed-mtp2] wrote /home/desu/proj/the-bonsai-team/bench/results/speed-mtp2.json
+[speed-mtp4] ready in 4s, model bonsai2.5-27b-uncensored-caveman
+  1 agents rep0: 203.6 tok/s total, statuses [200]
+  1 agents rep1: 203.4 tok/s total, statuses [200]
+  4 agents rep0: 502.5 tok/s total, statuses [200, 200, 200, 200]
+  4 agents rep1: 503.1 tok/s total, statuses [200, 200, 200, 200]
+[speed-mtp4] wrote /home/desu/proj/the-bonsai-team/bench/results/speed-mtp4.json
+[speed-adaptive5] ready in 4s, model bonsai2.5-27b-uncensored-caveman
+  1 agents rep0: 201.8 tok/s total, statuses [200]
+  1 agents rep1: 190.7 tok/s total, statuses [200]
+  4 agents rep0: 487.3 tok/s total, statuses [200, 200, 200, 200]
+  4 agents rep1: 603.8 tok/s total, statuses [200, 200, 200, 200]
+[speed-adaptive5] wrote /home/desu/proj/the-bonsai-team/bench/results/speed-adaptive5.json
+[speed-lanes8] ready in 5s, model bonsai2.5-27b-uncensored-caveman
+  1 agents rep0: 171.1 tok/s total, statuses [200]
+  1 agents rep1: 170.1 tok/s total, statuses [200]
+  4 agents rep0: 404.6 tok/s total, statuses [200, 200, 200, 200]
+  4 agents rep1: 405.3 tok/s total, statuses [200, 200, 200, 200]
+  8 agents rep0: 717.1 tok/s total, statuses [200, 200, 200, 200, 200, 200, 200, 200]
+  8 agents rep1: 655.2 tok/s total, statuses [200, 200, 200, 200, 200, 200, 200, 200]
+[speed-lanes8] wrote /home/desu/proj/the-bonsai-team/bench/results/speed-lanes8.json
+[ppl-uncensored-rk4v4-yarn2] rc 0, guard min free 14587 MiB, wrote /home/desu/proj/the-bonsai-team/bench/results/ppl-uncensored-rk4v4-yarn2.json
+[longctx-yarn] ready in 5s, model bonsai2.5-27b-uncensored-caveman
+  depth 516096 + 65536-token answer exceeds max-context 524288: using 456704
+  456704: status 200, ttft 294.379628358, decode 119.15814873206797, codes 3/3
+[longctx-yarn] wrote /home/desu/proj/the-bonsai-team/bench/results/longctx-yarn.json
+[longctx-yarn-window] ready in 9s, model bonsai2.5-27b-uncensored-caveman
+  depth 516096 + 65536-token answer exceeds max-context 524288: using 456704
+  456704: status 200, ttft 289.528918828, decode 123.74145349579561, codes 3/3
+[longctx-yarn-window] wrote /home/desu/proj/the-bonsai-team/bench/results/longctx-yarn-window.json
+YaRN short-prompt cost > 0.1% (or unmeasured): running linear interpolation at 512K
+[longctx-linear] ready in 5s, model bonsai2.5-27b-uncensored-caveman
+  depth 516096 + 65536-token answer exceeds max-context 524288: using 456704
+[longctx-linear] wrote /home/desu/proj/the-bonsai-team/bench/results/longctx-linear.json
+Traceback (most recent call last):
+  File "/home/desu/proj/the-bonsai-team/bench/harness.py", line 737, in <module>
+    main()
+    ~~~~^^
+  File "/home/desu/proj/the-bonsai-team/bench/harness.py", line 706, in main
+    result["data"] = PHASES[args.phase](srv, model, args)
+                     ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "/home/desu/proj/the-bonsai-team/bench/harness.py", line 484, in phase_context
+    r = chat(model, [{"role": "user", "content": doc + NEEDLE_Q}], args.answer_tokens)
+  File "/home/desu/proj/the-bonsai-team/bench/harness.py", line 266, in chat
+    return post("/v1/chat/completions", body)
+  File "/home/desu/proj/the-bonsai-team/bench/harness.py", line 237, in post
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/nix/store/bya4ansy58az5133kryqp2cvrxbnz8qy-python3-3.14.10/lib/python3.14/urllib/request.py", line 187, in urlopen
+    return opener.open(url, data, timeout)
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/nix/store/bya4ansy58az5133kryqp2cvrxbnz8qy-python3-3.14.10/lib/python3.14/urllib/request.py", line 487, in open
+    response = self._open(req, data)
+  File "/nix/store/bya4ansy58az5133kryqp2cvrxbnz8qy-python3-3.14.10/lib/python3.14/urllib/request.py", line 504, in _open
+    result = self._call_chain(self.handle_open, protocol, protocol +
+                              '_open', req)
+  File "/nix/store/bya4ansy58az5133kryqp2cvrxbnz8qy-python3-3.14.10/lib/python3.14/urllib/request.py", line 464, in _call_chain
+    result = func(*args)
+  File "/nix/store/bya4ansy58az5133kryqp2cvrxbnz8qy-python3-3.14.10/lib/python3.14/urllib/request.py", line 1362, in http_open
+    return self.do_open(http.client.HTTPConnection, req)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/nix/store/bya4ansy58az5133kryqp2cvrxbnz8qy-python3-3.14.10/lib/python3.14/urllib/request.py", line 1337, in do_open
+    r = h.getresponse()
+  File "/nix/store/bya4ansy58az5133kryqp2cvrxbnz8qy-python3-3.14.10/lib/python3.14/http/client.py", line 1478, in getresponse
+    response.begin()
+    ~~~~~~~~~~~~~~^^
+  File "/nix/store/bya4ansy58az5133kryqp2cvrxbnz8qy-python3-3.14.10/lib/python3.14/http/client.py", line 343, in begin
+    version, status, reason = self._read_status()
+                              ~~~~~~~~~~~~~~~~~^^
+  File "/nix/store/bya4ansy58az5133kryqp2cvrxbnz8qy-python3-3.14.10/lib/python3.14/http/client.py", line 304, in _read_status
+    line = str(self.fp.readline(_MAXLINE + 1), "iso-8859-1")
+               ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "/nix/store/bya4ansy58az5133kryqp2cvrxbnz8qy-python3-3.14.10/lib/python3.14/socket.py", line 729, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+KeyboardInterrupt
+exit 130

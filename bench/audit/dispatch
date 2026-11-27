@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# The only command the Opus orchestrator may run: a JSON array of task strings on stdin, one
+# Bonsai subagent per task (at most 8 in parallel, at most 3 calls per run).
+exec /nix/store/bya4ansy58az5133kryqp2cvrxbnz8qy-python3-3.14.10/bin/python3 -I "$(dirname "$(readlink -f "$0")")/orchestra.py" dispatch
