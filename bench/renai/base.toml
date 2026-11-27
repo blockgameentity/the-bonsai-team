@@ -1,0 +1,23 @@
+# Shared renai settings for every arm of the renai ladder (scripts/bench-renai-ladder.sh).
+# Each arm file is this text plus the lines that arm varies; nothing else differs.
+version = 1
+
+[agent]
+# The only effort the operator uses.
+reasoning_effort = "xhigh"
+# Thinking may use 49,152 of the 65,536-token output ceiling, so every turn keeps 16K for
+# its answer; NInfer closes a longer think with the template's early-close guidance.
+reasoning_budget = 49152
+
+[context]
+reserve_output_tokens = 65536
+
+[swarm]
+# NInfer serves 8 requests at once (configs/bonsai2.5-agents.ini, max-concurrency 8).
+max_active_subagents = 8
+
+[local]
+# renai probes this engine, reads its /v1/models and registers it as `local-ninfer-8080`
+# with NInfer's extensions (the thinking_budget cap and the draft-session header).
+enabled = true
+endpoints = ["http://127.0.0.1:8080"]

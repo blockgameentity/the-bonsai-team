@@ -77,6 +77,15 @@ scripts/download-models.sh           stock PQ2_0 + DSpine drafter (pinned, sha25
 scripts/serve.sh                     run the server with a config, under the VRAM watchdog
 scripts/guarded-serve.py             the watchdog: stops the server if free VRAM falls below 1 GiB
 scripts/bench-final.sh               validation of THE config, then the audit benchmark
+scripts/overnight.sh                 the overnight run: renai ladder, AA-style evals, n-gram (last)
+scripts/bench-renai-ladder.sh        renai-bench ladder A-E (one change per arm)
+scripts/bench-terminal.sh            Terminal-Bench 4.1 / Science via Harbor on rootless Podman (unvalidated)
+scripts/bench-ngram.sh               n-gram copy drafting A/B
+scripts/install-renai-plugin.sh      install the bonsai-team plugin into ~/.renai/plugins
+renai-plugin/bonsai-team/            the renai plugin: fixed 8-worker fan-out, Bonsai models only
+bench/renai/                         renai settings for each ladder arm
+bench/aa/                            AA-style runners: fetch, run (single/team), judge, score
+bench/containers/                    project-local Podman image policy
 bench/harness.py                     black-box benchmark harness with the VRAM guard
 bench/report.py                      generates the measurement section of this README from bench/results/
 bench/audit/                         the orchestrator benchmark (code under audit, hidden tests, judge)
@@ -195,6 +204,77 @@ Running the GPU out of VRAM takes the whole Wayfire session down, so:
   so 16 jobs need at most 20 GiB even if all peak at once; 28 could run the desktop out of RAM.
 - The flake lives in `nix/` so evaluating it never copies `models/` into the Nix store.
 - `autoAddDriverRunpath` lets the binaries find NixOS's `libcuda.so.1`.
+
+## The Bonsai team in renai
+
+> [!NOTE]
+> **Set up, not yet measured.** Everything below is built and checked without the GPU (unit
+> tests, and real renai runs against a scripted stand-in engine). The measurements run with
+> `scripts/overnight.sh` when the GPU is free; until then no number here describes Bonsai.
+
+### What changed in renai (branch `bonsai-team`, one commit per change)
+
+| Commit | Change | Why |
+|---|---|---|
+| `9de4d3a9` | **Verify before done** (`agent.verify_before_done`, off by default) | A run that changed files and signs off, or calls `done()`, with no passing check after its last edit is asked once to run the project's own check. Order-aware: an edit after the check, or a failed check, reopens it |
+| `9d743e13` | **Plugins reach a run**, scoped by **`models`** patterns, with `[plugins.approve]` | Plugin tools were registered into a registry no turn used, and a plugin could call no kernel capability. Now user-installed plugins activate into each run's registry (no reference cycle; tested), only for matching models. Approvals are operator-only: a project file can't grant one |
+| `0bc05792` | **NInfer's extensions**: `thinking_budget` cap and `X-NInfer-Draft-Session` | renai's reasoning cap reached no local engine, and NInfer's draft archive never knew a renai conversation. Each agent and worker gets its own opaque session key |
+| `5dedbd0c` | **Runaway-thinking recovery** | Measured: 2 of 304 thinking requests at a 65,536-token cap ran out still thinking, both in long agentic work. The continuation now carries the thinking's last 1,500 bytes instead of only saying "answer now" |
+| `a498f151` | Luau-first runs **show plugin tools** | The CLI advertises only `luau_eval`, and no prompt documents a plugin, so its tools were never offered |
+| `28acf0b1` | Workers on a **keyless local engine** are admitted | The spawn preflight demanded an API key even for providers that need none |
+| `e144a3fe` | A cleanly finished worker reads **`done`** | Every worker reached its parent as `stopped_early` (all providers), and unpriced local models added "cost unknown" as unfinished work |
+| `cdb7167e`, `34ea36c4`, `8f3a2450` | Settings and `renai-bench` plumbing | Approvals aren't "unknown keys"; trials can install an experiment's plugins; a local Bonsai target |
+
+The last three fixes were found by driving a real renai swarm against a scripted engine.
+Without them the plugin would have spawned nothing, or its parent would have read every
+worker as failed.
+
+### The plugin: `renai-plugin/bonsai-team`
+
+- **Loads only for Bonsai:** `models = { "*bonsai*" }`.
+- **`team{task, mode}` decides the fan-out in code.** It spawns 8 workers at once and
+  returns their ids within the plugin's 5-second limit:
+  - `mode = "review"` uses 8 review lenses: correctness, security, concurrency, data and I/O,
+    numbers, contract, resources, regressions;
+  - `mode = "solve"` uses 8 independent solving strategies;
+  - `roles` replaces the set; `best_of = 2` runs every role twice (off until measured).
+- **The orchestrator only waits and merges.** It calls `swarm.subagent_await` once per worker
+  in one turn, then merges. This removes the 15–25K-token planning turns measured in the audit.
+- **Recursion guard.** Workers share the registry, so they're offered `team` too. A new team is
+  refused while the previous one is running (tested: 8 of 8 nested calls refused).
+- **Install:** `scripts/install-renai-plugin.sh --approve` copies it to `~/.renai/plugins` and
+  approves its permissions.
+
+### What the overnight run measures
+
+| Stage | What | Arms | Comparable to |
+|---|---|---|---|
+| **Ladder** | renai's own `dev-v1` corpus (8 tasks, hidden verifiers), one change per arm (renai's `AGENTS.md` §27) | A baseline → B +verify → C +team plugin → D best-of-2 → E +`--reasoning-loop conclude` | itself: each arm against the one before |
+| **AA-style** | [AA-Omniscience-Public v1.1](https://huggingface.co/datasets/ArtificialAnalysis/AA-Omniscience-Public-v1.1) (300) and [HLE-Diamond](https://huggingface.co/datasets/cais/hle-diamond) (1,000, gated), official prompts copied verbatim | single Bonsai vs Bonsai team (renai + plugin) | AA's published per-evaluation scores, with the caveats below |
+| **Terminal-Bench** | 4.1 (66) and Science 0.1 (70) via Harbor + mini-swe-agent (AA's harness) | single Bonsai (`scripts/bench-terminal.sh`) | AA's published scores |
+| **N-gram** (last) | copy drafting off / default / looser match, and the draft archive across turns | server flags | itself |
+
+**Why there's no single "AA Intelligence Index" number:** v5.0.2 weights nine evaluations, and
+more than half the weight is on private sets nobody outside Artificial Analysis can run
+(AA-Briefcase, AutomationBench-AA, FrontierCode-AA, CritPt v2, most of AA-Omniscience).
+What can be compared honestly is each public evaluation against AA's published per-eval
+score for Opus 5.5, GPT-6.2 Astra or Gemini 4 Neon, with these differences:
+
+- **Judge:** AA grades with GPT-5.6 Luna. Here Bonsai grades itself with the same official
+  prompts (no external model, your choice), a known lenient bias. Every verdict is kept.
+- **Subsets:** the team arm runs stratified subsets (60 and 30 questions by default), so its
+  intervals are wide; `score.py` prints 95% Wilson intervals.
+- **Harness:** the team arm is renai plus the plugin, a system rather than a bare model.
+- **Not set up:** GDP.pdf (gated, needs AA's LiteParse extraction) and the Terminal-Bench team
+  arm (renai inside each task container).
+
+### Run it
+
+```bash
+HF_TOKEN=hf_... nix shell nixpkgs#python3 -c python3 -I bench/aa/fetch.py --hle   # once; HLE-Diamond is gated
+scripts/overnight.sh                                 # ~8-9 h; STAGES="aa ngram" for a subset
+scripts/bench-terminal.sh oracle && scripts/bench-terminal.sh single             # separately, needs Harbor
+```
 
 ## Measurements
 

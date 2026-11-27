@@ -26,3 +26,8 @@ bench/audit/runs/*/judge-cwd/
 *.swp
 *~
 .DS_Store
+
+# AA-style evaluation data: downloaded by bench/aa/fetch.py (third-party; HLE-Diamond is gated)
+bench/aa/data/
+# Generated per run by scripts/bench-terminal.sh
+bench/containers/xdg/
