@@ -1,0 +1,38 @@
+{
+ "kv_capacity": 535680,
+ "free_after_start_mib": 1830,
+ "vision": {
+  "vision": true
+ },
+ "status": 200,
+ "answer": "Red",
+ "usage": {
+  "completion_tokens": 40,
+  "completion_tokens_details": {
+   "reasoning_tokens": 37
+  },
+  "prompt_tokens": 856,
+  "prompt_tokens_details": {
+   "cached_tokens": 0
+  },
+  "total_tokens": 896
+ },
+ "vision_overlay": {
+  "evict_seconds": 0.003237523,
+  "evicted_bytes": 77594624,
+  "exclusive_windows": 0,
+  "restore_seconds": 0.001443561,
+  "staged_bytes": 295719424,
+  "window_seconds": 0.024893283,
+  "windows": 1
+ },
+ "ttft_s": 0.210634031,
+ "vram_guard": {
+  "min_free_mib": 1602,
+  "tripped": null,
+  "server_vram_min_max_mib": [
+   7332,
+   19204
+  ]
+ }
+}

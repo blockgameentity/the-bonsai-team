@@ -14,3 +14,46 @@
   8 x 98304: statuses [200, 200, 200, 200, 200, 200, 200, 200] finish ['stop_token', 'stop_token', 'stop_token', 'stop_token', 'stop_token', 'stop_token', 'stop_token', 'stop_token'] codes [3, 3, 3, 3, 2, 3, 3, 3] wall 233s
 [final-stress] wrote /home/desu/proj/the-bonsai-team/bench/results/final-stress.json
 [final-soak] ready in 6s, model bonsai2.5-27b-uncensored-caveman
+[final-soak] wrote /home/desu/proj/the-bonsai-team/bench/results/final-soak.json
+[final-caveman] ready in 5s, model bonsai2.5-27b-uncensored-caveman
+  caveman=False 215: got 215 reasoning_tok 167 completion 176
+  caveman=False 403: got 403 reasoning_tok 78 completion 125
+  caveman=False 15: got 15 reasoning_tok 205 completion 290
+  caveman=False 50: got 50 reasoning_tok 68 completion 134
+  caveman=False 9368: got 9368 reasoning_tok 369 completion 682
+  caveman=False 4: got 4 reasoning_tok 210 completion 333
+  caveman=False 162: got 162 reasoning_tok 78 completion 184
+  caveman=False 3: got 3 reasoning_tok 138 completion 236
+  caveman=True 215: got 215 reasoning_tok 271 completion 289
+  caveman=True 403: got 403 reasoning_tok 96 completion 142
+  caveman=True 15: got 15 reasoning_tok 157 completion 235
+  caveman=True 50: got 50 reasoning_tok 75 completion 112
+  caveman=True 9368: got 9368 reasoning_tok 250 completion 391
+  caveman=True 4: got 4 reasoning_tok 111 completion 125
+  caveman=True 162: got 162 reasoning_tok 78 completion 135
+  caveman=True 3: got 3 reasoning_tok 111 completion 144
+[final-caveman] wrote /home/desu/proj/the-bonsai-team/bench/results/final-caveman.json
+== opus rep 1
+   tests: 12/12 bugs fixed, 7/7 regressions | judge: 12/12 found, 0 false positives
+== bonsai rep 1
+   tests: 8/12 bugs fixed, 6/7 regressions | judge: 11/12 found, 1 false positives
+== solo rep 1
+Traceback (most recent call last):
+  File "/home/desu/proj/the-bonsai-team/bench/audit/run_all.py", line 73, in <module>
+    main()
+    ~~~~^^
+  File "/home/desu/proj/the-bonsai-team/bench/audit/run_all.py", line 45, in main
+    p = subprocess.run([PY, "-I", str(AUDIT / "orchestra.py"), "run", "--arm", arm, "--rep", str(rep)],
+                       cwd=ROOT, capture_output=True, text=True)
+  File "/nix/store/bya4ansy58az5133kryqp2cvrxbnz8qy-python3-3.14.10/lib/python3.14/subprocess.py", line 557, in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+                     ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/nix/store/bya4ansy58az5133kryqp2cvrxbnz8qy-python3-3.14.10/lib/python3.14/subprocess.py", line 1221, in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+                     ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/nix/store/bya4ansy58az5133kryqp2cvrxbnz8qy-python3-3.14.10/lib/python3.14/subprocess.py", line 2153, in _communicate
+    ready = selector.select(timeout)
+  File "/nix/store/bya4ansy58az5133kryqp2cvrxbnz8qy-python3-3.14.10/lib/python3.14/selectors.py", line 398, in select
+    fd_event_list = self._selector.poll(timeout)
+KeyboardInterrupt
+exit 130

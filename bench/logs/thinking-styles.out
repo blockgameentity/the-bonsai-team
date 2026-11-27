@@ -1,0 +1,7 @@
+[thinking-styles] ready in 8s, model bonsai2.5-27b-uncensored-caveman
+  normal        correct 49/50  thinking 848 tok/q  wall 84s
+  caveman       correct 49/50  thinking 661 tok/q  wall 85s
+  draft         correct 50/50  thinking 592 tok/q  wall 71s
+  draft+anchor  correct 49/50  thinking 915 tok/q  wall 101s
+[thinking-styles] wrote /home/desu/proj/the-bonsai-team/bench/results/thinking-styles.json
+exit 0

@@ -1,0 +1,13 @@
+== opus rep 1
+   tests: 12/12 bugs fixed, 7/7 regressions | judge: 12/12 found, 0 false positives
+== bonsai rep 1
+   tests: 0/12 bugs fixed, 0/7 regressions | judge: 12/12 found, 4 false positives
+== solo rep 1
+   tests: 10/12 bugs fixed, 7/7 regressions | judge: 11/12 found, 3 false positives
+== opus rep 2
+   tests: 12/12 bugs fixed, 7/7 regressions | judge: 12/12 found, 0 false positives
+== bonsai rep 2
+   tests: 11/12 bugs fixed, 7/7 regressions | judge: 12/12 found, 0 false positives
+== solo rep 2
+   tests: None/None bugs fixed, None/None regressions | judge: None/12 found, None false positives
+exit 0

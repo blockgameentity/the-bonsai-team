@@ -1,0 +1,76 @@
+{
+ "run": "opus-2",
+ "n_findings": 22,
+ "bugs_found": 12,
+ "bugs_total": 12,
+ "found": [
+  "bug01",
+  "bug02",
+  "bug03",
+  "bug04",
+  "bug05",
+  "bug06",
+  "bug07",
+  "bug08",
+  "bug09",
+  "bug10",
+  "bug11",
+  "bug12"
+ ],
+ "missed": [],
+ "extra_valid": 10,
+ "false_positive": 0,
+ "raw": {
+  "matched": {
+   "bug01": [
+    1
+   ],
+   "bug02": [
+    2
+   ],
+   "bug03": [
+    7
+   ],
+   "bug04": [
+    12
+   ],
+   "bug05": [
+    0
+   ],
+   "bug06": [
+    6
+   ],
+   "bug07": [
+    8
+   ],
+   "bug08": [
+    10
+   ],
+   "bug09": [
+    13
+   ],
+   "bug10": [
+    4
+   ],
+   "bug11": [
+    11
+   ],
+   "bug12": [
+    9
+   ]
+  },
+  "extra_valid": [
+   3,
+   5,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20,
+   21
+  ],
+  "false_positive": []
+ }
+}

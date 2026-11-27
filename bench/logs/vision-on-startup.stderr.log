@@ -1,0 +1,17 @@
+2026-11-27 03:15:14.084  INFO  build untagged+unknown (nvcc 13.5.37, 89)
+2026-11-27 03:15:14.288  INFO  starting engine
+2026-11-27 03:15:14.712  INFO  engine | device profile nvidia-geforce-rtx-4090-sm89: 168 routed keys (built in: RTX 4090 at 450 W, 2026-09-25; unified routes and two-stage GDN at 300 to 450 W, 2026-09-27; Q4_K matrix and MoE async tiles at 450 W, 2026-11-06; GGUF, NVFP4 W4A8-int and cuBLAS prefill routes at 450 W, 2026-11-19; NVFP4 matrix and MoE async tiles at 450 W, 2026-11-23; calibrated route catalog at 450 W, 2026-11-23; MoE vector columns at 450 W, 2026-11-24; PTQ1_0 matrix async tiles at 450 W, 2026-11-24)
+2026-11-27 03:15:15.790  INFO  loading weights | 7.36 GiB
+2026-11-27 03:15:20.736  INFO  weights ready | 7.36 GiB | 4.9s | 1.49 GiB/s
+2026-11-27 03:15:21.934  INFO  engine | device snapshot slots 10 -> 7 to fit the --max-context window's KV capacity (74.8 MiB per slot; --device-snapshot-slots sets them)
+2026-11-27 03:15:23.935  INFO  CUDA graphs ready | 1.2s
+2026-11-27 03:15:23.935  INFO  pinning host KV | 6.00 GiB
+2026-11-27 03:15:24.624  INFO  host KV pinned | 6.00 GiB | 689 ms
+2026-11-27 03:15:24.625  INFO  engine ready | bonsai2.5-27b-uncensored-caveman | total 10.3s | weights 6.77 GiB | CUDA sync auto
+2026-11-27 03:15:24.625  INFO  capacity | KV 525,888 tokens, rk4v4, auto | pages 8,217/33,554,431 | runtime 11.3 GiB | free 1.78 GiB
+2026-11-27 03:15:24.625  INFO  context cache | 8 active + 7 cached device states | host 0 states, 0 B KV | private 8 | shared 0 | anchors 0
+2026-11-27 03:15:24.625  INFO  host cache budget | 6.00 GiB total | 74.8 MiB per state image | 1.09 MiB per host KV page group | 0 anchors per continuation | state capped at half
+2026-11-27 03:15:24.625  INFO  media | 16 preprocess workers | cache 1.00 GiB | live 2.00 GiB
+2026-11-27 03:15:24.811  INFO  listening on http://127.0.0.1:8080 | model bonsai2.5-27b-uncensored-caveman | auth disabled
+2026-11-27 03:15:24.811  INFO  api base http://127.0.0.1:8080/v1
+2026-11-27 03:15:24.922  WARN  Press Ctrl+C again within 5 s to close

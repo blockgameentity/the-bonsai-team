@@ -1,0 +1,32 @@
+{
+ "arm": "solo",
+ "rep": 2,
+ "wall_seconds": 294.04823446273804,
+ "turns": [
+  {
+   "finish": "length",
+   "usage": {
+    "completion_tokens": 65536,
+    "completion_tokens_details": {
+     "reasoning_tokens": 65536
+    },
+    "prompt_tokens": 3136,
+    "prompt_tokens_details": {
+     "cached_tokens": 768
+    },
+    "total_tokens": 68672
+   },
+   "seconds": 294.0481686592102,
+   "tool_calls": null,
+   "content_tail": ""
+  }
+ ],
+ "dispatch": {
+  "rounds": 0,
+  "calls": []
+ },
+ "subagent_calls": 0,
+ "findings_parsed": false,
+ "n_findings": 0,
+ "fixed_file_extracted": false
+}

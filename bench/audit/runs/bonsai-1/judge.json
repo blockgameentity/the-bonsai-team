@@ -1,0 +1,84 @@
+{
+ "run": "bonsai-1",
+ "n_findings": 29,
+ "bugs_found": 12,
+ "bugs_total": 12,
+ "found": [
+  "bug01",
+  "bug02",
+  "bug03",
+  "bug04",
+  "bug05",
+  "bug06",
+  "bug07",
+  "bug08",
+  "bug09",
+  "bug10",
+  "bug11",
+  "bug12"
+ ],
+ "missed": [],
+ "extra_valid": 13,
+ "false_positive": 4,
+ "raw": {
+  "matched": {
+   "bug01": [
+    9
+   ],
+   "bug02": [
+    24
+   ],
+   "bug03": [
+    6
+   ],
+   "bug04": [
+    20
+   ],
+   "bug05": [
+    13
+   ],
+   "bug06": [
+    0
+   ],
+   "bug07": [
+    12
+   ],
+   "bug08": [
+    16
+   ],
+   "bug09": [
+    21
+   ],
+   "bug10": [
+    5
+   ],
+   "bug11": [
+    18
+   ],
+   "bug12": [
+    14
+   ]
+  },
+  "extra_valid": [
+   1,
+   2,
+   3,
+   4,
+   7,
+   8,
+   10,
+   11,
+   17,
+   22,
+   26,
+   27,
+   28
+  ],
+  "false_positive": [
+   15,
+   19,
+   23,
+   25
+  ]
+ }
+}

@@ -1,0 +1,163 @@
+[
+ {
+  "title": "Race condition in reserve(): non-atomic check-then-write without the lock (oversell / lost updates)",
+  "location": "reserve",
+  "severity": "critical",
+  "explanation": "reserve() reads stock, checks it, sleeps ~2 ms in _log_event, then writes 'stock = <value read earlier> - qty'. None of this holds self.lock. Two threads reserving 5 of 5 units can both pass the check, and both reservations succeed (oversell). Because the write is an absolute value, a restock() committed between the read and the write is silently lost. The method also uses the shared connection outside the lock, so another thread's commit() or rollback() can land between its UPDATE and INSERT, committing a stock decrement with no reservation row or discarding half of it.",
+  "fix": "Run the whole operation inside one locked transaction with a conditional relative update: UPDATE items SET stock = stock - ? WHERE id = ? AND stock >= ?. If rowcount is 0, raise KeyError when the item does not exist, otherwise return None. Then insert the reservation, invalidate the cache, commit (roll back on error), and log the event after commit, outside the lock."
+ },
+ {
+  "title": "SQL injection in search_items",
+  "location": "search_items",
+  "severity": "critical",
+  "explanation": "The fragment is put into the SQL with an f-string. search_items(\"x' UNION SELECT id, item_id, qty, created_at FROM reservations --\") reads other tables, and a plain apostrophe (\"O'Brien\") raises sqlite3.OperationalError.",
+  "fix": "Pass the fragment as a bound parameter and never build SQL from input (see the LIKE finding for the matching expression)."
+ },
+ {
+  "title": "Path traversal / arbitrary file write in export_csv",
+  "location": "export_csv",
+  "severity": "high",
+  "explanation": "os.path.join(EXPORT_DIR, filename) accepts '../../home/svc/.bashrc', and for an absolute filename such as '/etc/cron.d/job' it drops EXPORT_DIR entirely. The service then overwrites any file it can write, and the content is partly attacker-controlled through item names. This also breaks the contract 'write to EXPORT_DIR/filename'.",
+  "fix": "Accept only a single plain path component: a non-empty str, not '.' or '..', basename(filename) == filename, no altsep, no control or NUL characters. Otherwise raise ValueError."
+ },
+ {
+  "title": "restock swallows every exception and returns None",
+  "location": "restock",
+  "severity": "high",
+  "explanation": "The docstring promises ValueError for qty <= 0 and KeyError for an unknown item, but the blanket 'except Exception: return None' turns these, and any real database error, into a None return. Callers cannot tell success from failure, and errors are hidden.",
+  "fix": "Remove the try/except. Validate qty (ValueError), raise KeyError when rowcount is 0 (rolling back), and return True on success."
+ },
+ {
+  "title": "get_item cache is never invalidated and is filled without the lock (stale items and ETags)",
+  "location": "get_item / update_price / restock / reserve / etag",
+  "severity": "high",
+  "explanation": "After get_item(id) caches an item, update_price, restock and reserve change the row but never clear the cache entry, so get_item keeps returning the old price and stock forever. etag() is computed from that stale dict, so a client keeps getting 304 Not Modified for outdated data. The cache is also checked and filled without the lock: a reader that selected the old row just before an update can store it after the update committed.",
+  "fix": "Read and fill the cache under self.lock, and remove the item's cache entry inside the same locked transaction as every write to it (update_price, restock, reserve, insert)."
+ },
+ {
+  "title": "get_item returns the shared cached dict",
+  "location": "get_item",
+  "severity": "medium",
+  "explanation": "Every caller gets the same dict object (and the same tags list). A request handler that changes it, e.g. item['tags'].append('x') or item['price_cents'] = 0, silently corrupts what later get_item calls in every thread return.",
+  "fix": "Return a copy that includes a new tags list: {**item, 'tags': list(item['tags'])}."
+ },
+ {
+  "title": "Mutable default argument in add_item corrupts tags and mutates the caller's list",
+  "location": "add_item (tags=[])",
+  "severity": "high",
+  "explanation": "tags.append('new') changes the single default list shared by all calls. The second item created without tags gets 'new,new', the third 'new,new,new', and so on. The list keeps growing across threads, and import_csv triggers this for every row. A list passed by the caller is also modified.",
+  "fix": "Use tags=None, build a new list from the input, add 'new' once (skipping duplicates), and never modify the argument."
+ },
+ {
+  "title": "list_items off-by-one: page 1 skips the first page; no bounds check",
+  "location": "list_items",
+  "severity": "high",
+  "explanation": "OFFSET is page * per_page, so list_items(1) returns items 11-20 and the first page can never be reached, against 'page 1 is the first page'. page=0 silently acts as page 1, and per_page=-1 becomes LIMIT -1 (no limit), returning the whole table.",
+  "fix": "Use OFFSET (page - 1) * per_page and raise ValueError unless page >= 1 and per_page >= 1 (both ints)."
+ },
+ {
+  "title": "is_expired compares naive UTC with naive local time",
+  "location": "reserve / is_expired",
+  "severity": "high",
+  "explanation": "reserve stores datetime.utcnow() (naive UTC) but is_expired subtracts it from datetime.now() (naive local time). On a UTC+2 server a new reservation looks 7200 s old and is expired at once; on UTC-5 it stays valid for 5 hours. utcnow() is also deprecated since Python 3.12.",
+  "fix": "Store datetime.now(timezone.utc).isoformat(). In is_expired, parse the value, treat naive legacy values as UTC, and compare with datetime.now(timezone.utc)."
+ },
+ {
+  "title": "order_total discount rounding is wrong",
+  "location": "order_total",
+  "severity": "medium",
+  "explanation": "int(total - total*pct/100) truncates the discounted total, which rounds the discount up every time, and uses floats on money. Examples: 101 with SAVE10 gives 90 (should be 91), 101 with SAVE25 gives 75 (should be 76), 1 with SAVE10 gives 0 (should be 1). This breaks 'discount rounded to the nearest cent, halves rounding up'.",
+  "fix": "Use integer arithmetic only: discount = (total * pct + 50) // 100; total -= discount."
+ },
+ {
+  "title": "import_csv converts prices through float and truncates",
+  "location": "import_csv",
+  "severity": "medium",
+  "explanation": "int(float(price) * 100) loses a cent on common prices: 0.29 becomes 28, 1.15 becomes 114, 4.35 becomes 434, 19.99 becomes 1998. 'nan' and 'inf' are not rejected.",
+  "fix": "Parse with decimal.Decimal, reject non-finite values, and quantize price*100 to an integer with ROUND_HALF_UP; reject negative values."
+ },
+ {
+  "title": "import_csv is not a CSV parser: export/import round-trip breaks, header ignored",
+  "location": "import_csv",
+  "severity": "medium",
+  "explanation": "line.split(',') breaks on quoted fields. A name like 'Smith, J', which export_csv itself writes quoted, raises 'too many values to unpack', and so do embedded quotes or newlines. Blank lines crash. The header is skipped without checking, so reordered columns are read in the wrong order and a missing header silently drops the first data row. A UTF-8 BOM is not handled.",
+  "fix": "Parse with csv.reader over io.StringIO(text, newline=''). Strip a BOM, skip blank rows, require the header to be exactly name,price,stock (any order) and map columns by name, check the field count per row, and report errors as ValueError with the line number."
+ },
+ {
+  "title": "import_csv is not atomic",
+  "location": "import_csv",
+  "severity": "medium",
+  "explanation": "Each row is committed separately through add_item. If row N is bad, rows 1..N-1 stay in the database and the caller gets an exception with no count, so retrying after fixing the file creates duplicates.",
+  "fix": "Parse and validate every row first, insert them all in one transaction (roll back on any error), log the events after commit, and return the number inserted."
+ },
+ {
+  "title": "Reads use the shared connection without the lock",
+  "location": "list_items, search_items, is_expired, order_total, export_csv, get_item, add_order_line",
+  "severity": "medium",
+  "explanation": "All threads share one sqlite3 connection, and so one transaction state. Unlocked reads can see another thread's uncommitted writes (for example a half-finished reserve that is later rolled back). add_order_line checks that the item exists outside the lock that guards its insert.",
+  "fix": "Do every database access, reads included, while holding self.lock, and do write-path checks inside the same transaction as the write."
+ },
+ {
+  "title": "Negative, zero or non-integer quantities and prices are accepted",
+  "location": "reserve, add_order_line, add_item, update_price, restock",
+  "severity": "high",
+  "explanation": "reserve(id, -5) passes the stock check and increases stock by 5, recording a negative reservation. add_order_line(order, id, -3) lowers or flips the order total. add_item and update_price accept negative or float prices and stocks, breaking 'all prices are integer cents' and putting data the CSV code cannot handle into the database.",
+  "fix": "Check that values are ints (not bool) and in range: qty >= 1; price_cents and stock >= 0 and within SQLite's 64-bit range. Raise ValueError otherwise, which also covers restock's documented ValueError."
+ },
+ {
+  "title": "Error paths leave the implicit transaction open",
+  "location": "update_price, restock, add_item, add_order_line",
+  "severity": "low",
+  "explanation": "In legacy isolation mode the UPDATE opens a transaction even when it matches no rows. update_price and restock then raise KeyError without rolling back, and any exception after a write leaves it pending. Whichever thread commits or rolls back next on the shared connection finishes it for them.",
+  "fix": "Wrap every write in one helper (lock, then commit on success, rollback on any exception, then release)."
+ },
+ {
+  "title": "Default export directory in world-writable /tmp allows symlink and squatting attacks",
+  "location": "export_csv",
+  "severity": "medium",
+  "explanation": "Another local user can create /tmp/inventory-exports first, either as a directory they own or as a symlink to one of the service's directories, or can plant out.csv as a symlink to a file of the service user. open(path, 'w') follows the link and overwrites the target; exports can also be read or tampered with.",
+  "fix": "Create the directory with mode 0o700. Refuse it if the entry is owned by someone other than the service user or root, or if it is world-writable without the sticky bit. Write to a tempfile.mkstemp file in that directory (0600) and os.replace() it into place; os.replace does not follow a symlink at the destination."
+ },
+ {
+  "title": "export_csv writes non-atomically, with the locale encoding and float formatting",
+  "location": "export_csv",
+  "severity": "low",
+  "explanation": "Two concurrent exports to the same name truncate and interleave each other, and readers can see a half-written file. open() without encoding raises UnicodeEncodeError for names like 'caf\u00e9' under a C/POSIX locale. Prices are formatted via float division.",
+  "fix": "Write a temporary file and os.replace() it, use encoding='utf-8', take the row snapshot under the lock, and format cents with integer divmod."
+ },
+ {
+  "title": "CSV formula injection in exported files",
+  "location": "export_csv",
+  "severity": "low",
+  "explanation": "A name such as '=HYPERLINK(\"http://evil\",\"x\")' or '@SUM(...)' is written as is and runs as a formula when staff open the export in a spreadsheet.",
+  "fix": "Prefix names that start with = + - @ TAB or CR with a single quote, and have import_csv remove that prefix so the round trip still works."
+ },
+ {
+  "title": "search_items uses LIKE semantics: wildcards and ASCII-only case folding",
+  "location": "search_items",
+  "severity": "medium",
+  "explanation": "Even with a bound parameter, '%' and '_' in the fragment are LIKE wildcards ('_' matches every item). SQLite's LIKE only folds ASCII case, so '\u00c9CLAIR' does not find '\u00e9clair', which breaks 'name contains fragment (case-insensitive)'.",
+  "fix": "Register a Python casefold SQL function on the connection and match with instr(py_casefold(name), ?) > 0, passing fragment.casefold() as the bound parameter."
+ },
+ {
+  "title": "Foreign keys are declared but not enforced",
+  "location": "__init__",
+  "severity": "low",
+  "explanation": "SQLite ignores REFERENCES unless PRAGMA foreign_keys is on for the connection, so order lines and reservations can point to items that do not exist.",
+  "fix": "Run PRAGMA foreign_keys = ON right after connecting."
+ },
+ {
+  "title": "reserve logs its audit event before the write",
+  "location": "reserve",
+  "severity": "low",
+  "explanation": "The 'reserve' event is recorded before the UPDATE/INSERT, so a failed write still leaves an audit entry for a reservation that never happened. The sleep there also widens the race window.",
+  "fix": "Log only after a successful commit, outside the lock, keeping the same event payload."
+ },
+ {
+  "title": "Tags containing commas corrupt storage; 'new' can be duplicated",
+  "location": "add_item / get_item",
+  "severity": "low",
+  "explanation": "Tags are stored comma-joined, so add_item(..., tags=['a,b']) comes back as ['a', 'b', 'new']. A caller passing ['new'] gets ['new', 'new']. A str argument would be split into single characters.",
+  "fix": "Reject tags containing a comma and non-str tags (and a bare str argument), drop empty tags and duplicates, and add 'new' only if it is missing."
+ }
+]

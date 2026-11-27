@@ -1,0 +1,128 @@
+[
+ {
+  "title": "SQL injection in search_items",
+  "location": "search_items",
+  "severity": "critical",
+  "explanation": "fragment is interpolated into the SQL string (f-string LIKE '%{fragment}%'), so a value like \"x' OR 1=1 --\" changes the query.",
+  "fix": "Use a bound parameter: LIKE ? with parameter f\"%{escaped}%\"."
+ },
+ {
+  "title": "Oversell race in reserve",
+  "location": "reserve",
+  "severity": "critical",
+  "explanation": "Reads stock, then updates it, with no lock. Two threads both see stock=10, both reserve 6, stock ends at 4 with 12 units reserved.",
+  "fix": "Perform the stock read, check, UPDATE, and INSERT of the reservation under self.lock in one transaction."
+ },
+ {
+  "title": "Stale cache in get_item",
+  "location": "get_item",
+  "severity": "high",
+  "explanation": "_cache is written by get_item but never invalidated by update_price, restock, or reserve, so callers get old price/stock.",
+  "fix": "self._cache.pop(item_id, None) inside the lock in update_price, restock, reserve."
+ },
+ {
+  "title": "Page offset off-by-one in list_items",
+  "location": "list_items",
+  "severity": "high",
+  "explanation": "OFFSET uses page * per_page, so page 1 skips the first per_page rows. With 15 items and page 1 per_page 10, it returns rows 11-15 instead of 1-10.",
+  "fix": "OFFSET (page - 1) * per_page."
+ },
+ {
+  "title": "restock swallows documented errors",
+  "location": "restock",
+  "severity": "high",
+  "explanation": "try/except Exception: return None hides the documented ValueError (qty <= 0) and KeyError (unknown id); a caller that checks the bool gets None.",
+  "fix": "Validate qty first, propagate ValueError/KeyError, return True on success."
+ },
+ {
+  "title": "Unlocked reads see uncommitted writes",
+  "location": "get_item, list_items, search_items, order_total, export_csv, is_expired",
+  "severity": "high",
+  "explanation": "All methods share one sqlite3 connection (check_same_thread=False). Reads outside self.lock can see another thread's uncommitted UPDATE/INSERT, or be committed by another thread's commit().",
+  "fix": "Run every DB access under self.lock."
+ },
+ {
+  "title": "Timezone mismatch in is_expired",
+  "location": "is_expired (and reserve)",
+  "severity": "high",
+  "explanation": "reserve stores datetime.datetime.utcnow() (naive UTC) but is_expired compares against datetime.datetime.now() (naive local). On a UTC+2 host a fresh reservation is already \"older\" than 60s; on UTC-8 it takes ~68h.",
+  "fix": "Store datetime.datetime.now(datetime.timezone.utc).isoformat() and compare against now(timezone.utc), treating naive stored values as UTC."
+ },
+ {
+  "title": "import_csv price truncation",
+  "location": "import_csv",
+  "severity": "high",
+  "explanation": "int(float(price) * 100) truncates: float('1.99')*100 = 198.99999... so 1.99 becomes 198 cents instead of 199.",
+  "fix": "Parse with Decimal: int(Decimal(price) * 100)."
+ },
+ {
+  "title": "Path traversal in export_csv",
+  "location": "export_csv",
+  "severity": "high",
+  "explanation": "os.path.join(EXPORT_DIR, filename) with filename '../../evil.csv' or an absolute path writes outside EXPORT_DIR.",
+  "fix": "Use os.path.basename(filename) before joining."
+ },
+ {
+  "title": "LIKE wildcards not escaped in search_items",
+  "location": "search_items",
+  "severity": "medium",
+  "explanation": "A literal '%' or '_' in fragment acts as a SQL LIKE wildcard, so search_items('%') matches all items.",
+  "fix": "Escape '\\', '%', '_' in the fragment and add ESCAPE '\\\\' to the LIKE clause."
+ },
+ {
+  "title": "add_item mutable default tags",
+  "location": "add_item",
+  "severity": "medium",
+  "explanation": "tags: list[str] = [] is shared across calls; tags.append('new') appends to the default list every call (tags accumulate as 'new,new') and mutates the caller's list.",
+  "fix": "tags = [*tags, 'new'] so the default is not mutated and 'new' is appended once per call."
+ },
+ {
+  "title": "get_item returns cached dict by reference",
+  "location": "get_item",
+  "severity": "medium",
+  "explanation": "The cached dict is returned directly; callers mutating the result (e.g. d['price_cents'] = 999 or d['tags'].append(...)) pollutes the cache for all threads.",
+  "fix": "Return a copy with a fresh tags list: {**item, 'tags': list(item['tags'])}."
+ },
+ {
+  "title": "order_total truncates discount",
+  "location": "order_total",
+  "severity": "medium",
+  "explanation": "int(total - total * pct / 100) floors the discount, but the docstring requires rounding to nearest, halves up. Example: total=13, SAVE10 gives 11 instead of 12; total=101 gives 90 instead of 91.",
+  "fix": "total = total - (total * pct + 50) // 100."
+ },
+ {
+  "title": "import_csv breaks on quoted CSV fields",
+  "location": "import_csv",
+  "severity": "medium",
+  "explanation": "line.split(',') cannot handle quoted fields containing commas or trailing blank lines; a name like 'a,b' fails to unpack.",
+  "fix": "Parse with csv.reader(io.StringIO(text)) and skip the header row."
+ },
+ {
+  "title": "import_csv partial import on failure",
+  "location": "import_csv",
+  "severity": "medium",
+  "explanation": "Each add_item commits immediately, so a malformed row after some valid rows leaves a partial import.",
+  "fix": "Insert all rows under one lock and commit once."
+ },
+ {
+  "title": "reserve qty not validated",
+  "location": "reserve",
+  "severity": "medium",
+  "explanation": "Negative qty makes stock increase (stock = stock - qty) and is stored as the reservation qty.",
+  "fix": "Raise ValueError for qty <= 0, matching restock."
+ },
+ {
+  "title": "add_order_line qty not validated",
+  "location": "add_order_line",
+  "severity": "medium",
+  "explanation": "Negative qty lines make order_total smaller than the actual goods.",
+  "fix": "Raise ValueError for qty <= 0."
+ },
+ {
+  "title": "Event ordering not tied to commits",
+  "location": "_log_event callers",
+  "severity": "low",
+  "explanation": "Events are appended and slept outside self.lock in some methods, so the events list order can diverge from commit order across threads.",
+  "fix": "Call _log_event inside the lock, after commit."
+ }
+]

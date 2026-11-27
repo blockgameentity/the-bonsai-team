@@ -1,0 +1,75 @@
+{
+ "run": "solo-1",
+ "n_findings": 20,
+ "bugs_found": 11,
+ "bugs_total": 12,
+ "found": [
+  "bug01",
+  "bug02",
+  "bug03",
+  "bug04",
+  "bug05",
+  "bug06",
+  "bug07",
+  "bug08",
+  "bug09",
+  "bug10",
+  "bug11"
+ ],
+ "missed": [
+  "bug12"
+ ],
+ "extra_valid": 6,
+ "false_positive": 3,
+ "raw": {
+  "matched": {
+   "bug01": [
+    7
+   ],
+   "bug02": [
+    13
+   ],
+   "bug03": [
+    5
+   ],
+   "bug04": [
+    17
+   ],
+   "bug05": [
+    10
+   ],
+   "bug06": [
+    0
+   ],
+   "bug07": [
+    9
+   ],
+   "bug08": [
+    11
+   ],
+   "bug09": [
+    16
+   ],
+   "bug10": [
+    2
+   ],
+   "bug11": [
+    12
+   ],
+   "bug12": []
+  },
+  "extra_valid": [
+   3,
+   4,
+   6,
+   8,
+   18,
+   19
+  ],
+  "false_positive": [
+   1,
+   14,
+   15
+  ]
+ }
+}

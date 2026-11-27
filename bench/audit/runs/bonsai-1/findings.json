@@ -1,0 +1,205 @@
+[
+ {
+  "title": "Mutable default tags list in add_item",
+  "location": "add_item",
+  "severity": "high",
+  "explanation": "tags defaults to [] and is appended to, so the default list is shared across calls and the caller's list is mutated. Repeated tag-less calls accumulate extra 'new' tags.",
+  "fix": "Use tags: list[str] | None = None; copy into a local list before appending 'new'."
+ },
+ {
+  "title": "Comma in a tag is lost",
+  "location": "add_item",
+  "severity": "medium",
+  "explanation": "Tags are joined with commas and split on commas in get_item, so a tag containing a comma becomes multiple tags.",
+  "fix": "Store tags as a JSON array and parse with json.loads in get_item."
+ },
+ {
+  "title": "get_item returns mutable cached dict",
+  "location": "get_item",
+  "severity": "medium",
+  "explanation": "get_item returns the cached dict object itself; callers can mutate fields or the tags list and corrupt later reads.",
+  "fix": "Return a copy of the dict and a copy of the tags list."
+ },
+ {
+  "title": "Unlocked read in get_item",
+  "location": "get_item",
+  "severity": "high",
+  "explanation": "The SELECT and cache write happen without self.lock, so a thread can read while another thread is inside an uncommitted write transaction.",
+  "fix": "Hold self.lock across the SELECT and cache insert."
+ },
+ {
+  "title": "ETag omits tags",
+  "location": "etag",
+  "severity": "medium",
+  "explanation": "The item representation includes tags, but the ETag payload only hashes id, name, price_cents, and stock. Tag changes do not change the ETag.",
+  "fix": "Include a stable tags value in the payload before hashing."
+ },
+ {
+  "title": "update_price leaves cache stale",
+  "location": "update_price",
+  "severity": "high",
+  "explanation": "The price is updated in SQLite but self._cache[item_id] is not cleared, so later get_item and etag return the old price.",
+  "fix": "Pop the cache entry after the commit."
+ },
+ {
+  "title": "list_items pagination offset skips first page",
+  "location": "list_items",
+  "severity": "high",
+  "explanation": "OFFSET is page * per_page, so page 1 starts at the (per_page+1)th item; the first per_page items are never returned on page 1.",
+  "fix": "Use (page - 1) * per_page as the OFFSET."
+ },
+ {
+  "title": "list_items accepts zero/negative page and per_page",
+  "location": "list_items",
+  "severity": "medium",
+  "explanation": "page or per_page can be zero or negative; SQLite treats negative LIMIT as unlimited, returning wrong or complete result sets.",
+  "fix": "Raise ValueError when page < 1 or per_page < 1."
+ },
+ {
+  "title": "Unlocked read in list_items",
+  "location": "list_items",
+  "severity": "high",
+  "explanation": "The SELECT runs without self.lock and can read while another thread is inside an uncommitted write transaction.",
+  "fix": "Hold self.lock around the SELECT and fetchall."
+ },
+ {
+  "title": "search_items LIKE allows SQL injection and wildcard matching",
+  "location": "search_items",
+  "severity": "critical",
+  "explanation": "fragment is interpolated directly into the SQL string, so a single quote changes the WHERE condition, and % and _ are treated as LIKE wildcards instead of literal text.",
+  "fix": "Escape backslash, %, and _ in fragment, bind it as %fragment%, and add an ESCAPE clause."
+ },
+ {
+  "title": "Unlocked read in search_items",
+  "location": "search_items",
+  "severity": "high",
+  "explanation": "The SELECT runs without self.lock and can read while another thread is inside an uncommitted write transaction.",
+  "fix": "Hold self.lock around the SELECT and fetchall."
+ },
+ {
+  "title": "search_items case-insensitivity is ASCII-only",
+  "location": "search_items",
+  "severity": "low",
+  "explanation": "SQLite LIKE is case-insensitive only for ASCII by default, so non-ASCII names may not match the documented case-insensitive behavior.",
+  "fix": "Add COLLATE NOCASE to the column in the LIKE query."
+ },
+ {
+  "title": "restock hides validation and unknown-item errors",
+  "location": "restock",
+  "severity": "high",
+  "explanation": "The docstring says it raises ValueError for qty <= 0 and KeyError for an unknown item, but the implementation catches all exceptions and returns None, violating the documented contract and return type.",
+  "fix": "Validate qty and check rowcount, then raise ValueError or KeyError; return True only after commit."
+ },
+ {
+  "title": "reserve reads stock then updates stock non-atomically",
+  "location": "reserve",
+  "severity": "critical",
+  "explanation": "The stock is selected without self.lock and then written back, so two threads can read the same stock and both write the same reduced value, leaving negative stock and inconsistent reservations.",
+  "fix": "Wrap the select, stock check, update, insert, and commit in self.lock so the read-then-update is atomic."
+ },
+ {
+  "title": "reserve accepts non-positive qty",
+  "location": "reserve",
+  "severity": "high",
+  "explanation": "qty is not validated before the stock check, so qty=0 reserves nothing and a negative qty increases stock and inserts a negative reservation.",
+  "fix": "Raise ValueError for qty <= 0 before reading stock."
+ },
+ {
+  "title": "reserve stores naive UTC created_at",
+  "location": "reserve",
+  "severity": "high",
+  "explanation": "created_at is built with datetime.datetime.utcnow().isoformat(), storing a naive UTC value with no timezone offset.",
+  "fix": "Store datetime.datetime.now(datetime.timezone.utc).isoformat() so the value is timezone-aware."
+ },
+ {
+  "title": "is_expired compares naive UTC with local now",
+  "location": "is_expired",
+  "severity": "high",
+  "explanation": "The method uses the local naive datetime.datetime.now() to age a reservation whose created_at is naive UTC, so the difference includes the server timezone offset and expiration timing can be wrong.",
+  "fix": "Treat a naive created_at as UTC and compare against datetime.datetime.now(datetime.timezone.utc)."
+ },
+ {
+  "title": "add_order_line accepts non-positive qty",
+  "location": "add_order_line",
+  "severity": "high",
+  "explanation": "qty is not validated before insert, so a negative or zero qty creates a line that inflates or nullifies the order total, inconsistent with the positive-qty semantics of restock and reserve.",
+  "fix": "Raise ValueError for qty <= 0 before inserting the order line."
+ },
+ {
+  "title": "order_total truncates coupon discount instead of rounding half up",
+  "location": "order_total",
+  "severity": "high",
+  "explanation": "The docstring requires the discount to be rounded to the nearest cent with halves rounding up, but int(total - total * pct / 100) truncates. For total=1 and SAVE10 it returns 0 instead of the correctly rounded 1.",
+  "fix": "Compute the discount with Decimal and ROUND_HALF_UP, then subtract it from the original total."
+ },
+ {
+  "title": "reservations and order_lines schema does not enforce positive qty",
+  "location": "reservations / order_lines schema",
+  "severity": "medium",
+  "explanation": "qty is defined as INTEGER NOT NULL with no CHECK constraint, so the schema allows zero or negative qty rows if reserve or add_order_line are bypassed, weakening the data contract.",
+  "fix": "Add CHECK (qty > 0) to the qty columns in both tables."
+ },
+ {
+  "title": "import_csv float-to-cents conversion",
+  "location": "import_csv",
+  "severity": "high",
+  "explanation": "int(float(price) * 100) parses price as a binary float and truncates; for 1.99, float('1.99') * 100 is 198.99999999999997, so int gives 198, off by one cent.",
+  "fix": "Parse with Decimal, multiply by 100, and quantize to cents with ROUND_HALF_UP before converting to int."
+ },
+ {
+  "title": "import_csv CSV field parsing",
+  "location": "import_csv",
+  "severity": "high",
+  "explanation": "line.split(',') does not use the CSV parser, so quoted fields containing commas are split incorrectly and a row like 'Smith, John',1.00,10 raises a ValueError from unpacking; quotes are also left in the stored name.",
+  "fix": "Use csv.reader on the text instead of splitting each line manually."
+ },
+ {
+  "title": "import_csv blank lines",
+  "location": "import_csv",
+  "severity": "medium",
+  "explanation": "text.strip().splitlines()[1:] keeps internal blank lines; a blank line splits into one empty field and raises a ValueError during unpacking, aborting the import.",
+  "fix": "Use csv.reader and skip empty rows."
+ },
+ {
+  "title": "import_csv header handling",
+  "location": "import_csv",
+  "severity": "medium",
+  "explanation": "The method always skips the first line without checking that it is the expected header, so an input without a header drops the first data row and a wrong header is silently treated as a header.",
+  "fix": "Read the first row and require it to equal ['name', 'price', 'stock']; raise ValueError otherwise."
+ },
+ {
+  "title": "export_csv filename path traversal",
+  "location": "export_csv",
+  "severity": "high",
+  "explanation": "os.path.join(EXPORT_DIR, filename) allows filenames with .. or absolute paths, so a filename like ../../etc/passwd can write outside EXPORT_DIR and overwrite files elsewhere.",
+  "fix": "Normalize the joined path and reject it if it does not start with the normalized EXPORT_DIR prefix."
+ },
+ {
+  "title": "export_csv price formatting",
+  "location": "export_csv",
+  "severity": "low",
+  "explanation": "The export formats price_cents / 100 using binary float, which can change the two-decimal rounding for large integer cent values and export a price that does not match the stored cents.",
+  "fix": "Format cents with integer arithmetic (cents // 100 and cents % 100) to keep the exported value equal to the stored cents."
+ },
+ {
+  "title": "export_csv missing explicit encoding",
+  "location": "export_csv",
+  "severity": "low",
+  "explanation": "open(path, 'w', newline='') uses the default locale encoding, so Unicode item names can be encoded differently across systems or raise UnicodeEncodeError.",
+  "fix": "Open the file with encoding='utf-8' and newline=''."
+ },
+ {
+  "title": "__init__ foreign keys disabled",
+  "location": "__init__",
+  "severity": "medium",
+  "explanation": "SQLite leaves foreign keys disabled by default, so the declared REFERENCES on reservations and order_lines do not enforce item_id integrity and can reference missing item ids.",
+  "fix": "Run PRAGMA foreign_keys = ON after connecting."
+ },
+ {
+  "title": "_log_event in-memory audit log",
+  "location": "_log_event",
+  "severity": "low",
+  "explanation": "The comment describes a durable audit write, but the method only appends to an in-memory list; if the process exits or crashes, previous events are lost.",
+  "fix": "Write each event to an append-only log or queue with fsync, or document it as an in-memory audit buffer."
+ }
+]

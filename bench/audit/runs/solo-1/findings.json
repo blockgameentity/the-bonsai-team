@@ -1,0 +1,142 @@
+[
+ {
+  "title": "Mutable default tags list is mutated",
+  "location": "add_item",
+  "severity": "high",
+  "explanation": "tags defaults to [] and tags.append('new') mutates the caller's list.",
+  "fix": "Copy the argument with tags = list(tags) before appending."
+ },
+ {
+  "title": "Duplicate new tag possible",
+  "location": "add_item",
+  "severity": "low",
+  "explanation": "If the caller already passes 'new', the item receives two 'new' tags.",
+  "fix": "Append 'new' only when it is absent from tags."
+ },
+ {
+  "title": "Item cache becomes stale",
+  "location": "get_item, update_price, restock, reserve",
+  "severity": "high",
+  "explanation": "get_item caches item dicts, but update_price, restock, and reserve change price or stock without updating the cache.",
+  "fix": "Refresh the cache after writes and return fresh copies from get_item."
+ },
+ {
+  "title": "get_item returns cached mutable dict",
+  "location": "get_item",
+  "severity": "medium",
+  "explanation": "Callers can mutate the returned dict or its tags list, corrupting the shared cache entry.",
+  "fix": "Return a copy of the cached item with a new tags list."
+ },
+ {
+  "title": "ETag omits tags",
+  "location": "etag",
+  "severity": "low",
+  "explanation": "The ETag payload covers id, name, price, and stock but not tags, which are part of the item representation.",
+  "fix": "Include the tags list in the hashed ETag payload."
+ },
+ {
+  "title": "list_items page offset is wrong",
+  "location": "list_items",
+  "severity": "critical",
+  "explanation": "OFFSET uses page * per_page, so page 1 skips the first per_page items.",
+  "fix": "Use (page - 1) * per_page for OFFSET."
+ },
+ {
+  "title": "list_items invalid page values are not normalized",
+  "location": "list_items",
+  "severity": "low",
+  "explanation": "page <= 0 can produce a negative offset, and per_page <= 0 can return empty or too many rows.",
+  "fix": "Normalize page to 1 and return [] when per_page <= 0."
+ },
+ {
+  "title": "search_items builds SQL with f-string",
+  "location": "search_items",
+  "severity": "critical",
+  "explanation": "fragment is interpolated into the LIKE pattern, allowing SQL/LIKE injection and changed matching.",
+  "fix": "Use a parameterized LIKE pattern."
+ },
+ {
+  "title": "search_items does not escape LIKE metacharacters",
+  "location": "search_items",
+  "severity": "medium",
+  "explanation": "A literal fragment containing % or _ is treated as a wildcard instead of literal text.",
+  "fix": "Escape backslashes, %, and _ in the fragment before wrapping it in %...%."
+ },
+ {
+  "title": "restock swallows exceptions and returns None",
+  "location": "restock",
+  "severity": "critical",
+  "explanation": "The docstring says ValueError for qty <= 0 and KeyError for an unknown item, but the broad except returns None for all errors.",
+  "fix": "Validate qty first, then raise ValueError or KeyError directly and return True on success."
+ },
+ {
+  "title": "reserve stock check and update are not atomic",
+  "location": "reserve",
+  "severity": "critical",
+  "explanation": "Two threads can read the same stock, both pass the short-stock check, and both decrement, over-reserving inventory.",
+  "fix": "Perform the stock read, check, update, and reservation insert under self.lock."
+ },
+ {
+  "title": "Reservation timestamps mix UTC and local time",
+  "location": "reserve, is_expired",
+  "severity": "medium",
+  "explanation": "reserve stores datetime.utcnow(), a naive UTC time, while is_expired compares with datetime.now(), naive local time.",
+  "fix": "Store and compare timezone-aware UTC datetimes."
+ },
+ {
+  "title": "order_total discount rounding is truncated",
+  "location": "order_total",
+  "severity": "high",
+  "explanation": "int(total - total * pct / 100) truncates the discounted total instead of rounding the discount to the nearest cent with halves up.",
+  "fix": "Compute the discount with Decimal and ROUND_HALF_UP, then subtract it from the total."
+ },
+ {
+  "title": "export_csv filename can escape EXPORT_DIR",
+  "location": "export_csv",
+  "severity": "high",
+  "explanation": "os.path.join(EXPORT_DIR, filename) uses the caller filename directly, so '../' can write outside the export directory.",
+  "fix": "Use os.path.basename(filename) and reject empty names."
+ },
+ {
+  "title": "export_csv writes price with float formatting",
+  "location": "export_csv",
+  "severity": "low",
+  "explanation": "The price is formatted as price_cents / 100 with :.2f, relying on float representation for integer cents.",
+  "fix": "Format cents using integer arithmetic to produce exact two-decimal dollar text."
+ },
+ {
+  "title": "export_csv does not specify file encoding",
+  "location": "export_csv",
+  "severity": "low",
+  "explanation": "open uses the locale default encoding, which can vary between environments.",
+  "fix": "Open the file with encoding='utf-8'."
+ },
+ {
+  "title": "import_csv splits on raw commas",
+  "location": "import_csv",
+  "severity": "high",
+  "explanation": "line.split(',') breaks when item names contain commas or when CSV fields are quoted.",
+  "fix": "Parse the text with csv.reader."
+ },
+ {
+  "title": "import_csv converts dollars to cents with float",
+  "location": "import_csv",
+  "severity": "high",
+  "explanation": "int(float(price) * 100) can turn 1.99 into 198 because of binary floating point.",
+  "fix": "Use Decimal to convert the price to integer cents."
+ },
+ {
+  "title": "import_csv mishandles blank or short rows",
+  "location": "import_csv",
+  "severity": "low",
+  "explanation": "Only the header is skipped, so blank or short rows can cause unrelated parsing errors.",
+  "fix": "Skip blank rows and rows with fewer than three fields."
+ },
+ {
+  "title": "DB reads are not serialized with writes",
+  "location": "get_item, list_items, search_items, order_total, export_csv",
+  "severity": "medium",
+  "explanation": "One SQLite connection is shared by many threads, but several methods execute queries without self.lock, allowing unserialized read/write interleaving.",
+  "fix": "Execute DB reads under self.lock."
+ }
+]

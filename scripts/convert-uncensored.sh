@@ -47,6 +47,8 @@ done
 [ "${1:-}" = --download-only ] && { echo "downloads done"; exit 0; }
 
 out=models/Ternary-Bonsai-2.5-27B-Uncensored-Caveman-Vision-PQ2_0-ninfer-v3.ninfer
+# The converter refuses to overwrite; a rebuild (e.g. after a template change) replaces the old output.
+rm -f -- "$out" "$out.conversion.json"
 nix build ./nix#ninfer-convert --no-link
 conv=$(nix path-info ./nix#ninfer-convert)/bin/ninfer-convert
 "$conv" \

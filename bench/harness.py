@@ -190,7 +190,7 @@ class Server:
 
     def stop(self):
         if self.proc.poll() is None:
-            os.killpg(self.proc.pid, signal.SIGINT)
+            os.killpg(self.proc.pid, signal.SIGTERM)  # SIGTERM stops at once; one SIGINT only prompts
             try:
                 self.proc.wait(timeout=120)
             except subprocess.TimeoutExpired:
@@ -634,7 +634,56 @@ def phase_soak(srv, model, args):
             "request_errors": len(srv.events("request_error")), "server_alive": srv.proc.poll() is None}
 
 
-PHASES = {"startup": phase_startup, "single": phase_single, "concurrency": phase_concurrency,
+THINK_VARIANTS = {
+    "normal": {"thinking_style": "normal"},
+    "caveman": {"thinking_style": "caveman"},
+    "draft": {"thinking_style": "draft"},
+    "draft+anchor": {"thinking_style": "draft", "thinking_anchor": True},
+}
+THINK_SUFFIX = "\n\nEnd your reply with a final line of the form: ANSWER: <integer>"
+
+
+def phase_thinking(srv, model, args):
+    """Thinking styles on 50 integer-answer problems (bench/thinking/questions.json), 8 at a time."""
+    qs = json.loads((ROOT / "bench" / "thinking" / "questions.json").read_text())
+    rows = []
+    for vname, kw in THINK_VARIANTS.items():
+        def one(q):
+            body_kw = {"chat_template_kwargs": {"enable_thinking": True, "caveman": True,
+                                                "reasoning_effort": "xhigh", **kw}}
+            r = chat(model, [{"role": "user", "content": q["question"] + THINK_SUFFIX}], args.answer_tokens,
+                     extra=body_kw)
+            row = {"variant": vname, "source": q["source"], "expected": q["answer"], "status": r["status"]}
+            if r["status"] == 200:
+                msg = r["body"]["choices"][0]["message"]
+                content = msg.get("content") or ""
+                m = re.findall(r"ANSWER:\s*\**\s*\$?\s*(-?[0-9][0-9,]*(?:\.0+)?)", content)
+                got = m[-1].replace(",", "").split(".")[0] if m else None
+                u = r["body"].get("usage", {})
+                row.update({"got": got, "correct": got == q["answer"],
+                            "finish": r["body"]["choices"][0].get("finish_reason"),
+                            "reasoning_tokens": (u.get("completion_tokens_details") or {}).get("reasoning_tokens"),
+                            "completion_tokens": u.get("completion_tokens"), "client_s": r["client_seconds"]})
+            return row
+        t0 = time.time()
+        with cf.ThreadPoolExecutor(max_workers=8) as ex:
+            vrows = list(ex.map(one, qs))
+        wall = time.time() - t0
+        for r in vrows:
+            r["variant_wall_s"] = wall
+        rows += vrows
+        ok = sum(bool(r.get("correct")) for r in vrows)
+        think = mean([r.get("reasoning_tokens") for r in vrows])
+        print(f"  {vname:13s} correct {ok}/{len(vrows)}  thinking {think:.0f} tok/q  wall {wall:.0f}s", flush=True)
+    return {"rows": rows, "n_questions": len(qs)}
+
+
+def mean(xs):
+    xs = [x for x in xs if x is not None]
+    return sum(xs) / len(xs) if xs else float("nan")
+
+
+PHASES = {"thinking": phase_thinking, "startup": phase_startup, "single": phase_single, "concurrency": phase_concurrency,
           "context": phase_context, "prefix": phase_prefix, "stress": phase_stress,
           "caveman": phase_caveman, "soak": phase_soak}
 

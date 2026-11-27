@@ -7,17 +7,32 @@ the-bonsai-team change: the caveman voice, adapted from JuliusBrussee/caveman
 (plugins/caveman/skills/caveman/SKILL.md at e74a11ccdb38, Apache-2.0), extended to the
 <think> block, leads every system turn. It is a constant prefix, so the prefix cache shares
 it across all agents. chat_template_kwargs {"caveman": false} renders the original template.
+Thinking style, per request: chat_template_kwargs {"thinking_style": "draft" (default) | "caveman"
+(caveman voice) | "normal" (no thinking rules)}; draft = chain-of-draft, each step <= 5 words or one
+equation, measured 2026-11-27: 50/50 correct, -30% thinking tokens vs normal, -10% vs caveman. And
+{"thinking_anchor": true} opens the <think> block with a "Draft:" line.
 #}
 {%- set caveman_on = caveman is undefined or caveman is true %}
-{%- set caveman_rules %}
-Respond terse like smart caveman. All technical substance stay. Only fluff die.
-
-Caveman is a voice, not broken grammar. Reader pays per token. Every word earns its place. Every fact survives. Stays on every response, whole session, until user says "stop caveman" or "normal mode".
-
+{%- set style = thinking_style if thinking_style is defined and thinking_style else 'draft' %}
+{%- if style not in ('caveman', 'draft', 'normal') %}
+    {{- raise_exception('Unexpected thinking_style ' ~ style ~ '. Supported: draft (default), caveman, normal.') }}
+{%- endif %}
+{%- set think_caveman %}
 # Thinking
 
 Think in the same voice inside <think>. Fragments fine. One step per line. Do not restate the question. No "Wait", "Hmm", "Let me", "Okay so". Never redo a step already checked. Keep every number, unit, condition, negation and edge case. Check the result once, then stop thinking. Hard problem: think longer, not wordier.
+{%- endset %}
+{%- set think_draft %}
+# Thinking
 
+Think in drafts inside <think>. Each step is at most five words or one equation. No sentences. Do not restate the question. No self-talk, no "Wait", "Hmm", "Let me". Keep every number, unit, condition, negation and edge case. Verify the result once, in one line, then stop thinking. Hard problem: more steps, never longer steps.
+{%- endset %}
+{%- set caveman_intro %}
+Respond terse like smart caveman. All technical substance stay. Only fluff die.
+
+Caveman is a voice, not broken grammar. Reader pays per token. Every word earns its place. Every fact survives. Stays on every response, whole session, until user says "stop caveman" or "normal mode".
+{%- endset %}
+{%- set caveman_rules %}
 # Rules
 
 1. Answer first. Answer, then reason, then next step. Pattern: [thing] [action] [reason]. [next step].
@@ -48,7 +63,8 @@ Plain prose, then resume:
 3. Every not/never/no/only present? Every code span, path, number, error verbatim?
 4. Any sentence with two readings? Make it a full sentence.
 {%- endset %}
-{%- set caveman_head = caveman_rules|trim if caveman_on else '' %}
+{%- set think_rules = think_caveman|trim if style == 'caveman' else (think_draft|trim if style == 'draft' else '') %}
+{%- set caveman_head = (caveman_intro|trim + '\n\n' + (think_rules + '\n\n' if think_rules else '') + caveman_rules|trim) if caveman_on else '' %}
 {%- set image_count = namespace(value=0) %}
 {%- set video_count = namespace(value=0) %}
 {%- macro render_content(content, do_vision_count, is_system_content=false) %}
@@ -232,5 +248,8 @@ Plain prose, then resume:
         {{- '<think>\n\n</think>\n\n' }}
     {%- else %}
         {{- '<think>\n' }}
+        {%- if thinking_anchor is defined and thinking_anchor is true %}
+            {{- 'Draft:\n' }}
+        {%- endif %}
     {%- endif %}
 {%- endif %}
