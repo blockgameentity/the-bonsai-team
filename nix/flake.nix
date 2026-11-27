@@ -33,8 +33,8 @@
       # Parallel compile jobs. Measured on this box (2026-11-26, -j6 build): the heaviest job peaked at
       # 1.25 GiB (cc1plus) and MemAvailable never fell below 24.2 GiB, so 16 jobs fit even if all
       # peak at once (20 GiB); 28 could OOM the desktop. The value is part of the derivation, so
-      # changing it rebuilds (~43 min at -j6): raise it to 16 together with the next ninfer-src bump.
-      buildJobs = 6;
+      # changing it rebuilds.
+      buildJobs = 16;
 
       # The FFmpeg and dav1d archives upstream's cmake/MediaSources.cmake pins (same hashes as its
       # flake.nix). The build compiles them and links them statically.

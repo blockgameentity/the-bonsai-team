@@ -52,7 +52,7 @@ The full tables, charts and method are in [Measurements](#measurements).
 
 ```bash
 scripts/convert-uncensored.sh  # downloads + converts the model (pinned, sha256-checked, CPU only, ~2.5 min)
-nix build ./nix                # compiles NInfer-all (~43 min at -j6 the first time; cached afterwards)
+nix build ./nix                # compiles NInfer-all (once, at -j16; cached afterwards)
 scripts/serve.sh               # serves configs/bonsai2.5-agents.ini under the VRAM watchdog (Ctrl+C twice stops it)
 ```
 
@@ -69,7 +69,7 @@ caveman voice with `"chat_template_kwargs": {"caveman": false}`, or pick another
 ## Repository
 
 ```
-nix/flake.nix                        NInfer-all for sm_89, CUDA 13.5 from the system's nixpkgs pin, GCC 13, -j6
+nix/flake.nix                        NInfer-all for sm_89, CUDA 13.5 from the system's nixpkgs pin, GCC 13, -j16
 configs/bonsai2.5-agents.ini         THE config (measured best; every line commented with its measurement)
 templates/qwen3_8-caveman.jinja      NInfer's Qwen3.8 template + caveman answers + chain-of-draft <think> (switchable)
 scripts/convert-uncensored.sh        GGUF + vision tower -> .ninfer with the template baked in (pinned, sha256, CPU)
@@ -191,9 +191,8 @@ Running the GPU out of VRAM takes the whole Wayfire session down, so:
   store. GCC 13 is the host compiler, since upstream validates on GCC 13 (nixpkgs would pick GCC 16).
 - cache.nixos.org and chaotic-nyx served every dependency they have. NInfer-all itself is in no binary
   cache and compiles locally.
-- Parallel jobs are capped at 6. The heaviest compile job measured 1.25 GiB and at least 24.2 GiB of
-  RAM stayed available, so 16 jobs would be safe too; changing the cap changes the derivation hash,
-  so raise it with the next NInfer-all revision bump.
+- Parallel jobs are capped at 16 of the 28 threads. The heaviest compile job measured 1.25 GiB at -j6,
+  so 16 jobs need at most 20 GiB even if all peak at once; 28 could run the desktop out of RAM.
 - The flake lives in `nix/` so evaluating it never copies `models/` into the Nix store.
 - `autoAddDriverRunpath` lets the binaries find NixOS's `libcuda.so.1`.
 

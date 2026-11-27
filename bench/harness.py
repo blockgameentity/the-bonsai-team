@@ -14,12 +14,14 @@ from __future__ import annotations
 
 import argparse
 import concurrent.futures as cf
+import difflib
 import json
 import os
 import re
 import signal
 import subprocess
 import sys
+import textwrap
 import threading
 import time
 import urllib.error
@@ -229,9 +231,9 @@ def proc_rss_mib(pid):
 # requests
 
 
-def post(path, body, timeout=3600):
+def post(path, body, timeout=3600, headers=None):
     data = json.dumps(body).encode()
-    req = urllib.request.Request(BASE + path, data=data, headers={"Content-Type": "application/json"})
+    req = urllib.request.Request(BASE + path, data=data, headers={"Content-Type": "application/json", **(headers or {})})
     t0 = time.time()
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:
@@ -245,7 +247,8 @@ def post(path, body, timeout=3600):
         return {"status": e.code, "body": payload, "client_seconds": time.time() - t0}
 
 
-def chat(model, messages, max_tokens, *, thinking=True, caveman=True, temperature=None, seed=None, extra=None):
+def chat(model, messages, max_tokens, *, thinking=True, caveman=True, temperature=None, seed=None, extra=None,
+         headers=None):
     """Defaults = how the agents run: thinking on at xhigh, the server's own sampling preset for
     thinking requests (Qwen3.8: temperature 1.0, top-p 0.95, top-k 20), caveman on. The seed is
     derived from the request text, so every drafter/config sees identical requests."""
@@ -263,7 +266,7 @@ def chat(model, messages, max_tokens, *, thinking=True, caveman=True, temperatur
         body["temperature"] = temperature
     if extra:
         body.update(extra)
-    return post("/v1/chat/completions", body)
+    return post("/v1/chat/completions", body, headers=headers)
 
 
 def tokenize(text):
@@ -678,12 +681,118 @@ def phase_thinking(srv, model, args):
     return {"rows": rows, "n_questions": len(qs)}
 
 
+NGRAM_FILE = ROOT / "bench" / "audit" / "target" / "inventory.py"
+NGRAM_EDITS = [
+    ("restock", "Change `restock` so that it raises ValueError for a quantity that is not positive and KeyError "
+                "for an unknown item, instead of returning False."),
+    ("ttl", "Make RESERVATION_TTL_SECONDS configurable through the environment variable "
+            "INVENTORY_RESERVATION_TTL (an integer, default 60), the same way EXPORT_DIR is configured."),
+    ("coupon", "In `order_total`, raise ValueError for an unknown coupon code instead of silently ignoring it."),
+]
+NGRAM_ASK = {
+    "file": "Return the complete updated inventory.py in one ```python block. Change nothing else.",
+    "method": "Return only the changed method or lines, in one ```python block.",
+}
+NGRAM_TOOLS = [{"type": "function", "function": {
+    "name": "read_file", "description": "Read a workspace file; returns it with line numbers.",
+    "parameters": {"type": "object", "properties": {"path": {"type": "string"}}, "required": ["path"]}}}]
+
+
+def ngram_messages(task, ask, file_text):
+    """An agent turn as Claude Code / Codex send it: the task, a read_file tool call, the numbered tool
+    result (cat -n style, the shape NInfer de-numbers into a copy source), then the model answers."""
+    numbered = "\n".join(f"{i:6d}\t{line}" for i, line in enumerate(file_text.splitlines(), 1))
+    return [
+        {"role": "user", "content": f"In inventory.py: {task} {ask} Do not call tools again."},
+        {"role": "assistant", "content": "", "tool_calls": [{"id": "call_1", "type": "function", "function": {
+            "name": "read_file", "arguments": json.dumps({"path": "inventory.py"})}}]},
+        {"role": "tool", "tool_call_id": "call_1", "content": numbered},
+    ]
+
+
+def ngram_one(srv, model, kind, name, messages, args, headers=None, original=None):
+    """One request, sequential, so its request_done record is the next one in the log."""
+    n_before = len(srv.events("request_done"))
+    r = chat(model, messages, args.answer_tokens, extra={"tools": NGRAM_TOOLS}, headers=headers)
+    evs = []
+    for _ in range(50):
+        evs = done_events_since(srv, n_before)
+        if evs:
+            break
+        time.sleep(0.1)
+    ev = evs[-1] if evs else {}
+    spec = ev.get("speculative") or {}
+    row = {"kind": kind, "name": name, "status": r["status"], "client_s": r["client_seconds"],
+           **(summarize_done(ev) if ev else {}),
+           **{k: spec.get(k) for k in ("ngram_rounds", "ngram_drafted_tokens", "ngram_accepted_tokens",
+                                       "ngram_archive_rounds", "ngram_archive_drafted_tokens",
+                                       "ngram_archive_accepted_tokens")}}
+    content = ""
+    if r["status"] == 200:
+        msg = r["body"]["choices"][0]["message"]
+        content = msg.get("content") or ""
+        u = r["body"].get("usage", {})
+        row["reasoning_tokens"] = (u.get("completion_tokens_details") or {}).get("reasoning_tokens")
+        blocks = re.findall(r"```python\s*\n(.*?)```", content, re.S)
+        code = max(blocks, key=len) if blocks else None
+        row["has_code"] = code is not None
+        if code is not None:
+            try:
+                compile(textwrap.dedent(code), "<answer>", "exec")
+                row["compiles"] = True
+            except SyntaxError:
+                row["compiles"] = False
+            if original is not None:
+                row["similarity_to_original"] = difflib.SequenceMatcher(None, original, code, autojunk=False).ratio()
+        m = re.findall(r"ANSWER:\s*\**\s*\$?\s*(-?[0-9][0-9,]*(?:\.0+)?)", content)
+        row["got"] = m[-1].replace(",", "").split(".")[0] if m else None
+    acc = row.get("ngram_accepted_tokens")
+    print(f"  {kind:7s} {name:8s} {row.get('completion_tokens')} tok ({row.get('reasoning_tokens')} thinking) "
+          f"{(row.get('decode_tok_s') or 0):.0f} tok/s, copy accepted {acc}/{row.get('ngram_drafted_tokens')}, "
+          f"archive {row.get('ngram_archive_accepted_tokens')}, compiles {row.get('compiles')}", flush=True)
+    return row, content
+
+
+def phase_ngram(srv, model, args):
+    """Copy drafting on agent-shaped turns (docs/ngram.md, Evaluate): whole-file and changed-method edits of
+    the audit's real 206-line file from a numbered tool result, and non-copy reasoning as the control.
+    Sequential, xhigh, same requests and seeds in every arm. --ngram-archive adds a 3-turn session run with
+    and without X-NInfer-Draft-Session, the only way retention engages for a client NInfer doesn't know."""
+    original = NGRAM_FILE.read_text()
+    rows = []
+    for name, task in NGRAM_EDITS:
+        for kind in ("file", "method"):
+            row, _ = ngram_one(srv, model, kind, name, ngram_messages(task, NGRAM_ASK[kind], original), args,
+                               original=original if kind == "file" else None)
+            rows.append(row)
+    qs = json.loads((ROOT / "bench" / "thinking" / "questions.json").read_text())
+    for q in (qs[0], qs[-1]):
+        row, _ = ngram_one(srv, model, "reason", q["source"], [{"role": "user", "content": q["question"] + THINK_SUFFIX}],
+                           args)
+        row["correct"] = row.get("got") == q["answer"]
+        rows.append(row)
+    sessions = []
+    if args.ngram_archive:
+        for arm in ("no-session", "session"):
+            headers = {"X-NInfer-Draft-Session": f"bench-ngram-{int(time.time())}"} if arm == "session" else None
+            messages = ngram_messages(NGRAM_EDITS[0][1], NGRAM_ASK["file"], original)
+            for turn, (name, task) in enumerate(NGRAM_EDITS, 1):
+                if turn > 1:
+                    messages = messages + [{"role": "user", "content": f"Now also: {task} {NGRAM_ASK['file']}"}]
+                row, content = ngram_one(srv, model, f"turn{turn}", f"{arm}", messages, args, headers=headers,
+                                         original=original)
+                row["arm"], row["turn"] = arm, turn
+                sessions.append(row)
+                messages = messages + [{"role": "assistant", "content": content}]
+    return {"rows": rows, "sessions": sessions}
+
+
 def mean(xs):
     xs = [x for x in xs if x is not None]
     return sum(xs) / len(xs) if xs else float("nan")
 
 
-PHASES = {"thinking": phase_thinking, "startup": phase_startup, "single": phase_single, "concurrency": phase_concurrency,
+PHASES = {"ngram": phase_ngram, "thinking": phase_thinking, "startup": phase_startup, "single": phase_single, "concurrency": phase_concurrency,
           "context": phase_context, "prefix": phase_prefix, "stress": phase_stress,
           "caveman": phase_caveman, "soak": phase_soak}
 
@@ -708,6 +817,7 @@ def main():
     ap.add_argument("--answer-tokens", type=int, default=65536,
                     help="output cap for answers: 65536. Qwen benchmarks agents at 32,768; users report ~60K xhigh thinking per agent turn")
     ap.add_argument("--caveman-modes", default="on", choices=["on", "both"], help="single phase")
+    ap.add_argument("--ngram-archive", action="store_true", help="ngram phase: also run the 3-turn session test")
     args = ap.parse_args()
 
     label = args.label or f"{args.phase}-{Path(args.config).stem}"
