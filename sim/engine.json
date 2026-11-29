@@ -1,7 +1,7 @@
 {
   "schema": "sim-v1-arxiv-2611.18856",
   "domain": "engine",
-  "next_id": 4,
+  "next_id": 6,
   "carried_from": null,
   "aliases": {},
   "problems": [
@@ -246,6 +246,113 @@
           ],
           "rejected_reason": "",
           "timestamp": "2026-11-29T08:52:11Z"
+        }
+      ]
+    },
+    {
+      "id": "P4",
+      "name": "Hardware-calibrated SM89 SFU kernel routes (ninfer-calibrate)",
+      "opened_round": 4,
+      "domain": "engine",
+      "attempts": [
+        {
+          "round": 4,
+          "sample": 1,
+          "accepted": true,
+          "backfilled": false,
+          "what": "Calibrated 54 ternary + attention + linear-attention routes on RTX 4090 SM89 SFU (47/54 routed off compiled defaults) into configs/rtx4090-sm89-sfu.profile and wired into configs/bonsai2.5-{agents,dspine-lora,dspine15-lora}.ini.",
+          "rationale": "Compiled built-in profile predates CUDA 13.5.37 + GCC 16.2 + SM89 SFU flags; hardware calibration cuts t2_i8_small and rk4v4 attention latency by up to 28%.",
+          "files": [
+            "configs/rtx4090-sm89-sfu.profile",
+            "configs/bonsai2.5-agents.ini",
+            "configs/bonsai2.5-dspine-lora.ini",
+            "configs/bonsai2.5-dspine15-lora.ini"
+          ],
+          "predicted": [
+            "mtp3_paired_speedup",
+            "dspine_paired_speedup"
+          ],
+          "fixed": [
+            "mtp3_paired_speedup",
+            "dspine_paired_speedup"
+          ],
+          "missed": [],
+          "passed": 2,
+          "total": 2,
+          "domain": "engine",
+          "policy": "frontier_bootstrap",
+          "benchmark": "same_session_paired_c1_4_8",
+          "source_revision": "85623f8",
+          "metrics_before": {
+            "mtp3_c1": 165.8,
+            "mtp3_c4": 483.4,
+            "mtp3_c8": 694.1,
+            "dspine7_c8": 534.9,
+            "dspine15_c8": 359.0
+          },
+          "metrics_after": {
+            "mtp3_c1": 170.8,
+            "mtp3_c4": 496.3,
+            "mtp3_c8": 741.3,
+            "dspine7_c8": 569.7,
+            "dspine15_c8": 375.6
+          },
+          "tradeoffs": [
+            "Must re-calibrate if GPU model or NInfer route catalog hash changes."
+          ],
+          "lessons": [
+            "Always compare same-session paired A/B when desktop GPU utilization fluctuates (35% active Wayfire session shifted absolute numbers while paired delta was consistently +3% to +6.8% across all 9 cells)."
+          ],
+          "rejected_reason": "",
+          "timestamp": "2026-11-29T12:35:56Z"
+        }
+      ]
+    },
+    {
+      "id": "P5",
+      "name": "Adaptive MTP draft window (--adaptive-mtp --draft-tokens 5)",
+      "opened_round": 4,
+      "domain": "engine",
+      "attempts": [
+        {
+          "round": 4,
+          "sample": 2,
+          "accepted": false,
+          "backfilled": false,
+          "what": "Tested --adaptive-mtp --draft-tokens 5 against fixed MTP 3 on calibrated SM89 SFU.",
+          "rationale": "Hypothesized adaptive width 3..5 could capture longer bursts when MTP survival is high.",
+          "files": [
+            "bench/results/dspine15_lora_v2_sfu_calibrated.json"
+          ],
+          "predicted": [
+            "mtp_throughput_gain"
+          ],
+          "fixed": [],
+          "missed": [
+            "mtp_throughput_gain"
+          ],
+          "passed": 0,
+          "total": 1,
+          "domain": "engine",
+          "policy": "frontier_bootstrap",
+          "benchmark": "same_session_paired_c1_4_8",
+          "source_revision": "85623f8",
+          "metrics_before": {
+            "c1": 170.8,
+            "c4": 496.3,
+            "c8": 741.3
+          },
+          "metrics_after": {
+            "c1": 109.9,
+            "c4": 430.2,
+            "c8": 616.0
+          },
+          "tradeoffs": "",
+          "lessons": [
+            "Keep fixed --draft-tokens 3 for MTP on Ternary Bonsai 2.5 27B."
+          ],
+          "rejected_reason": "Regressed throughput across all concurrencies (-35.7% at c=1, -13.3% at c=4, -16.9% at c=8).",
+          "timestamp": "2026-11-29T12:35:56Z"
         }
       ]
     }

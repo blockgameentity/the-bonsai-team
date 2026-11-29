@@ -625,7 +625,8 @@ def evaluate(
     total_blocks = 0
     k = block_size - 1
     correct_at = torch.zeros(k, dtype=torch.long)
-    exact_prefix_sum = 0.0
+    exact_prefix_k7_sum = 0.0
+    exact_prefix_k15_sum = 0.0
 
     for seq in val_seqs:
         feats = seq["features_u16"].view(torch.bfloat16).unsqueeze(0).to(device, non_blocking=True)
@@ -654,16 +655,19 @@ def evaluate(
         match = (preds == targets_gpu).cpu()  # [B, k] bool
         correct_at += match.sum(dim=0)
 
-        # Greedy exact accepted prefix length (first 7 draft positions, matching --draft-tokens=7)
         m7 = match[:, :7].cumprod(dim=1)
-        exact_prefix_sum += float(m7.sum(dim=1).float().sum().item())
+        exact_prefix_k7_sum += float(m7.sum(dim=1).float().sum().item())
+        m15 = match[:, :15].cumprod(dim=1)
+        exact_prefix_k15_sum += float(m15.sum(dim=1).float().sum().item())
         total_blocks += len(anchor_ids)
 
     acc = (correct_at.float() / max(1, total_blocks)).tolist()
     return {
         "val_loss": round(total_loss / max(1, total_blocks), 4),
         "acc_pos1_7": [round(x, 4) for x in acc[:7]],
-        "mean_greedy_accepted_k7": round(exact_prefix_sum / max(1, total_blocks), 3),
+        "acc_pos8_15": [round(x, 4) for x in acc[7:15]],
+        "mean_greedy_accepted_k7": round(exact_prefix_k7_sum / max(1, total_blocks), 3),
+        "mean_greedy_accepted_k15": round(exact_prefix_k15_sum / max(1, total_blocks), 3),
         "n_blocks": total_blocks,
     }
 
@@ -845,6 +849,7 @@ def main() -> int:
             f"val={val_metrics['val_loss']:.4f} "
             f"acc@1..3={val_metrics['acc_pos1_7'][:3]} "
             f"E[acc@7]={val_metrics['mean_greedy_accepted_k7']:.3f} "
+            f"E[acc@15]={val_metrics['mean_greedy_accepted_k15']:.3f} "
             f"lr={cur_lr:.2e} ({rec['elapsed_s']:.0f}s){marker}",
             flush=True,
         )

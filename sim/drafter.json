@@ -1,7 +1,7 @@
 {
   "schema": "sim-v1-arxiv-2611.18856",
   "domain": "drafter",
-  "next_id": 3,
+  "next_id": 4,
   "carried_from": null,
   "aliases": {},
   "problems": [
@@ -156,6 +156,70 @@
           ],
           "rejected_reason": "",
           "timestamp": "2026-11-29T08:40:22Z"
+        }
+      ]
+    },
+    {
+      "id": "P3",
+      "name": "Bonsai-LoRA v2 DSpine-15 (r=32, alpha=64, gamma=0.93, 120 trajectories)",
+      "opened_round": 3,
+      "domain": "drafter",
+      "attempts": [
+        {
+          "round": 3,
+          "sample": 1,
+          "accepted": true,
+          "backfilled": false,
+          "what": "Scaled DSpine LoRA training to 120 on-policy trajectories (219,891 tok), r=32/alpha=64 (18.74M params), gamma=0.93 for positions 8..15, 14 epochs (159s, 7.55 GiB peak VRAM), converted to models/Bonsai2.5-27B-DSpine15-LoRA-b16-ninfer-v3.ninfer.",
+          "rationale": "v1 used only 40 trajectories, r=16, and gamma=0.85 which under-weighted positions 8..15.",
+          "files": [
+            "drafter/collect_corpus_v2.py",
+            "drafter/train_dspine_lora.py",
+            "drafter/bench_dspine15_and_sfu.py",
+            "configs/bonsai2.5-dspine-lora.ini",
+            "configs/bonsai2.5-dspine15-lora.ini"
+          ],
+          "predicted": [
+            "val_loss_drop",
+            "k15_acceptance_gain",
+            "lossless_temp0_match"
+          ],
+          "fixed": [
+            "val_loss_drop",
+            "k15_acceptance_gain",
+            "lossless_temp0_match"
+          ],
+          "missed": [],
+          "passed": 3,
+          "total": 3,
+          "domain": "drafter",
+          "policy": "frontier_bootstrap",
+          "benchmark": "dspine15_lora_v2_sfu_calibrated",
+          "source_revision": "85623f8",
+          "metrics_before": {
+            "val_loss": 4.8273,
+            "acc_pos1": 0.614,
+            "E_acc15": 2.239,
+            "cli_k15_acc_pct": 9.44,
+            "cli_k15_tok_per_round": 2.389
+          },
+          "metrics_after": {
+            "val_loss": 3.7633,
+            "acc_pos1": 0.7463,
+            "E_acc15": 2.908,
+            "cli_k15_acc_pct": 13.69,
+            "cli_k15_tok_per_round": 3.009,
+            "train_peak_vram_gib": 7.55,
+            "train_wall_s": 159.0
+          },
+          "tradeoffs": [
+            "At runtime, draft-tokens=15 achieves highest accepted length (3.009 tok/round) while draft-tokens=7 with the same v2 weights maximizes c=1 tok/s (190.1 vs 158.1 at k=15 and 170.8 for MTP 3) and draft-tokens=5 maximizes DSpine c=8 tok/s (615.7)."
+          ],
+          "lessons": [
+            "Training with gamma=0.93 + r=32 + 120 trajectories improved every single draft position (1..15) and pushed E[acc@15] by +30.0% in validation and +26.0% live tok/round."
+          ],
+          "rejected_reason": "",
+          "timestamp": "2026-11-29T12:35:56Z"
         }
       ]
     }

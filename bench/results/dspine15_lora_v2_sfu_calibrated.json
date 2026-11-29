@@ -1,0 +1,210 @@
+{
+  "cli": {
+    "mtp3": {
+      "rounds": 448,
+      "drafted": 1362,
+      "accepted": 571,
+      "acceptance_rate_pct": 41.92,
+      "tokens_per_round": 2.275,
+      "accepted_by_pos": [
+        285,
+        168,
+        106
+      ],
+      "sample_out_prefix": ""
+    },
+    "dspine15_upstream": {
+      "rounds": 427,
+      "drafted": 6285,
+      "accepted": 593,
+      "acceptance_rate_pct": 9.44,
+      "tokens_per_round": 2.389,
+      "accepted_by_pos": [
+        230,
+        116,
+        75,
+        49,
+        33,
+        21,
+        16,
+        12,
+        9,
+        8,
+        7,
+        6,
+        4,
+        4,
+        3
+      ],
+      "sample_out_prefix": ""
+    },
+    "dspine15_lora_v1": {
+      "rounds": 351,
+      "drafted": 5149,
+      "accepted": 669,
+      "acceptance_rate_pct": 12.99,
+      "tokens_per_round": 2.906,
+      "accepted_by_pos": [
+        228,
+        146,
+        98,
+        61,
+        37,
+        26,
+        19,
+        14,
+        11,
+        9,
+        6,
+        4,
+        4,
+        3,
+        3
+      ],
+      "sample_out_prefix": ""
+    },
+    "dspine15_lora_v2": {
+      "rounds": 339,
+      "drafted": 4973,
+      "accepted": 681,
+      "acceptance_rate_pct": 13.69,
+      "tokens_per_round": 3.009,
+      "accepted_by_pos": [
+        228,
+        142,
+        95,
+        64,
+        41,
+        28,
+        19,
+        15,
+        12,
+        9,
+        6,
+        6,
+        6,
+        6,
+        4
+      ],
+      "sample_out_prefix": ""
+    }
+  },
+  "serve": {
+    "sfu_cal_mtp3": {
+      "capacity": "KV 499,648 tokens, rk4v4, auto | pages 7,807/33,554,431 | runtime 11.2 GiB | free 2.71 GiB",
+      "concurrency": {
+        "1": {
+          "tokens": 384,
+          "wall_s": 2.25,
+          "agg_tok_s": 170.78,
+          "per_stream_tok_s": 170.78
+        },
+        "4": {
+          "tokens": 1536,
+          "wall_s": 3.09,
+          "agg_tok_s": 496.29,
+          "per_stream_tok_s": 124.07
+        },
+        "8": {
+          "tokens": 3072,
+          "wall_s": 4.14,
+          "agg_tok_s": 741.32,
+          "per_stream_tok_s": 92.67
+        }
+      }
+    },
+    "sfu_cal_adaptive_mtp5": {
+      "capacity": "KV 499,648 tokens, rk4v4, auto | pages 7,807/33,554,431 | runtime 11.2 GiB | free 2.58 GiB",
+      "concurrency": {
+        "1": {
+          "tokens": 384,
+          "wall_s": 3.49,
+          "agg_tok_s": 109.92,
+          "per_stream_tok_s": 109.92
+        },
+        "4": {
+          "tokens": 1536,
+          "wall_s": 3.57,
+          "agg_tok_s": 430.18,
+          "per_stream_tok_s": 107.55
+        },
+        "8": {
+          "tokens": 3072,
+          "wall_s": 4.99,
+          "agg_tok_s": 616.0,
+          "per_stream_tok_s": 77.0
+        }
+      }
+    },
+    "sfu_cal_dspine15_up": {
+      "capacity": "KV 273,216 tokens, rk4v4, auto | pages 4,269/33,554,431 | runtime 9.29 GiB | free 2.43 GiB",
+      "concurrency": {
+        "1": {
+          "tokens": 384,
+          "wall_s": 2.45,
+          "agg_tok_s": 156.95,
+          "per_stream_tok_s": 156.95
+        },
+        "4": {
+          "tokens": 1536,
+          "wall_s": 6.2,
+          "agg_tok_s": 247.85,
+          "per_stream_tok_s": 61.96
+        },
+        "8": {
+          "tokens": 3072,
+          "wall_s": 11.19,
+          "agg_tok_s": 274.58,
+          "per_stream_tok_s": 34.32
+        }
+      }
+    },
+    "sfu_cal_dspine15_v2": {
+      "capacity": "KV 273,216 tokens, rk4v4, auto | pages 4,269/33,554,431 | runtime 9.29 GiB | free 2.43 GiB",
+      "concurrency": {
+        "1": {
+          "tokens": 384,
+          "wall_s": 2.43,
+          "agg_tok_s": 158.13,
+          "per_stream_tok_s": 158.13
+        },
+        "4": {
+          "tokens": 1536,
+          "wall_s": 5.58,
+          "agg_tok_s": 275.28,
+          "per_stream_tok_s": 68.82
+        },
+        "8": {
+          "tokens": 3072,
+          "wall_s": 8.18,
+          "agg_tok_s": 375.57,
+          "per_stream_tok_s": 46.95
+        }
+      }
+    },
+    "sfu_cal_dspine7_v2": {
+      "capacity": "KV 269,632 tokens, rk4v4, auto | pages 4,213/33,554,431 | runtime 9.29 GiB | free 2.47 GiB",
+      "concurrency": {
+        "1": {
+          "tokens": 384,
+          "wall_s": 2.02,
+          "agg_tok_s": 190.06,
+          "per_stream_tok_s": 190.06
+        },
+        "4": {
+          "tokens": 1536,
+          "wall_s": 3.61,
+          "agg_tok_s": 425.18,
+          "per_stream_tok_s": 106.3
+        },
+        "8": {
+          "tokens": 3072,
+          "wall_s": 5.39,
+          "agg_tok_s": 569.73,
+          "per_stream_tok_s": 71.22
+        }
+      }
+    }
+  },
+  "exact_distribution_match_temp0": true
+}

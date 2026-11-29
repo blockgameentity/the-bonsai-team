@@ -1,0 +1,94 @@
+{
+  "sfu_builtin_mtp3": {
+    "capacity": "KV 499,648 tokens, rk4v4, auto | pages 7,807/33,554,431 | runtime 11.2 GiB | free 2.71 GiB",
+    "concurrency": {
+      "1": {
+        "tokens": 384,
+        "wall_s": 2.32,
+        "agg_tok_s": 165.84,
+        "per_stream_tok_s": 165.84
+      },
+      "4": {
+        "tokens": 1536,
+        "wall_s": 3.18,
+        "agg_tok_s": 483.42,
+        "per_stream_tok_s": 120.86
+      },
+      "8": {
+        "tokens": 3072,
+        "wall_s": 4.43,
+        "agg_tok_s": 694.08,
+        "per_stream_tok_s": 86.76
+      }
+    }
+  },
+  "sfu_builtin_dspine15_v2": {
+    "capacity": "KV 273,216 tokens, rk4v4, auto | pages 4,269/33,554,431 | runtime 9.29 GiB | free 2.43 GiB",
+    "concurrency": {
+      "1": {
+        "tokens": 384,
+        "wall_s": 2.51,
+        "agg_tok_s": 152.69,
+        "per_stream_tok_s": 152.69
+      },
+      "4": {
+        "tokens": 1536,
+        "wall_s": 5.81,
+        "agg_tok_s": 264.37,
+        "per_stream_tok_s": 66.09
+      },
+      "8": {
+        "tokens": 3072,
+        "wall_s": 8.56,
+        "agg_tok_s": 358.99,
+        "per_stream_tok_s": 44.87
+      }
+    }
+  },
+  "sfu_builtin_dspine7_v2": {
+    "capacity": "KV 269,632 tokens, rk4v4, auto | pages 4,213/33,554,431 | runtime 9.29 GiB | free 2.47 GiB",
+    "concurrency": {
+      "1": {
+        "tokens": 384,
+        "wall_s": 2.03,
+        "agg_tok_s": 189.38,
+        "per_stream_tok_s": 189.38
+      },
+      "4": {
+        "tokens": 1536,
+        "wall_s": 3.74,
+        "agg_tok_s": 411.07,
+        "per_stream_tok_s": 102.77
+      },
+      "8": {
+        "tokens": 3072,
+        "wall_s": 5.74,
+        "agg_tok_s": 534.87,
+        "per_stream_tok_s": 66.86
+      }
+    }
+  },
+  "sfu_builtin_dspine5_v2": {
+    "capacity": "KV 272,192 tokens, rk4v4, auto | pages 4,253/33,554,431 | runtime 9.29 GiB | free 2.54 GiB",
+    "concurrency": {
+      "1": {
+        "tokens": 384,
+        "wall_s": 2.23,
+        "agg_tok_s": 172.22,
+        "per_stream_tok_s": 172.22
+      },
+      "4": {
+        "tokens": 1536,
+        "wall_s": 3.75,
+        "agg_tok_s": 410.06,
+        "per_stream_tok_s": 102.52
+      },
+      "8": {
+        "tokens": 3072,
+        "wall_s": 4.99,
+        "agg_tok_s": 615.68,
+        "per_stream_tok_s": 76.96
+      }
+    }
+  }
+}
