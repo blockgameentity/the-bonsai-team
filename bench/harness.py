@@ -802,6 +802,7 @@ def main():
     ap.add_argument("phase", choices=[*PHASES, "perplexity"])
     ap.add_argument("--kv-dtype", default="rk8v4", help="perplexity only")
     ap.add_argument("--config", required=True)
+    ap.add_argument("--bindir", default=None, help="directory containing ninfer-* binaries (default: ./result/bin or nix path-info)")
     ap.add_argument("--label", default=None)
     ap.add_argument("--server-arg", action="append", default=[],
                     help="extra server flag, e.g. --server-arg=--spec=none (split on the first '=')")
@@ -821,8 +822,13 @@ def main():
     args = ap.parse_args()
 
     label = args.label or f"{args.phase}-{Path(args.config).stem}"
-    bindir = subprocess.run(["nix", "path-info", "./nix#default"], cwd=ROOT, capture_output=True, text=True,
-                            check=True).stdout.strip() + "/bin"
+    if args.bindir:
+        bindir = str(Path(args.bindir).resolve())
+    elif (ROOT / "result" / "bin" / "ninfer-serve").exists():
+        bindir = str((ROOT / "result" / "bin").resolve())
+    else:
+        bindir = subprocess.run(["nix", "path-info", "./nix#default"], cwd=ROOT, capture_output=True, text=True,
+                                check=True).stdout.strip() + "/bin"
     extra = []
     for a in args.server_arg:
         flag, sep, val = a.partition("=")

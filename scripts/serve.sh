@@ -11,6 +11,13 @@ if [ $# -gt 0 ] && [ "${1#--}" = "$1" ]; then config=$1; shift; fi
 # Pinned host memory (prefix cache, mapped embedding, vision tower) prefers an unlimited memlock limit;
 # CUDA's own pinning works without it.
 ulimit -l unlimited 2>/dev/null || true
-serve="$(nix build ./nix --no-link --print-out-paths)/bin/ninfer-serve"
+serve="${NINFER_SERVE_BIN:-}"
+if [ -z "$serve" ]; then
+  if [ -x /home/desu/proj/ninfer-all/build-sm89-gcc16/apps/ninfer-serve ]; then
+    serve=/home/desu/proj/ninfer-all/build-sm89-gcc16/apps/ninfer-serve
+  else
+    serve="$(nix build ./nix --no-link --print-out-paths)/bin/ninfer-serve"
+  fi
+fi
 exec /nix/store/bya4ansy58az5133kryqp2cvrxbnz8qy-python3-3.14.10/bin/python3 -I scripts/guarded-serve.py \
   "$serve" --config "$config" "$@"

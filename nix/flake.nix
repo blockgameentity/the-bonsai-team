@@ -25,10 +25,9 @@
 
       cudaPackages = pkgs.cudaPackages_13_5;
       cuda = cudaPackages.cudatoolkit;
-      # Host compiler: GCC 13, the one upstream validates on Linux (docs/build-linux.md), and inside
-      # nvcc 13.5's supported range. nixpkgs' default for CUDA 13.5 here would be GCC 16, which this
-      # tree has not been validated with.
-      stdenv = pkgs.gcc13Stdenv;
+      # Host compiler: GCC 16.2.0 (per issue #1), paired with CUDA 13.5.37 and Raptor Lake host
+      # optimization flags (-O3 -march=raptorlake -mtune=raptorlake).
+      stdenv = pkgs.gcc16Stdenv;
 
       # Parallel compile jobs. Measured on this box (2026-11-26, -j6 build): the heaviest job peaked at
       # 1.25 GiB (cc1plus) and MemAvailable never fell below 24.2 GiB, so 16 jobs fit even if all
@@ -57,6 +56,15 @@
               "https://distfiles.gentoo.org/distfiles/8b/dav1d-1.5.4.tar.xz"
             ];
             sha256 = "686616b7c69eb88d44459391ab25cac13b6647a3b288835c5784e71c1514a5c5";
+          };
+        }
+        {
+          name = "mbedtls-4.3.0.tar.bz2";
+          path = pkgs.fetchurl {
+            urls = [
+              "https://github.com/Mbed-TLS/mbedtls/releases/download/mbedtls-4.3.0/mbedtls-4.3.0.tar.bz2"
+            ];
+            sha256 = "1c87cba094cb40f097ebe0eba440a74939b71dab4e1d0d566bc90749ff381d18";
           };
         }
       ];
@@ -89,12 +97,15 @@
           dontUseMesonConfigure = true;
 
           cmakeFlags = [
-            # Native Ada build: what the RTX 4090 rows in docs/performance.md measure.
+            # Native Ada build (RTX 4090 sm_89) + Raptor Lake (i7-14700K) host flags with GCC 16.2.
             "-DCMAKE_CUDA_ARCHITECTURES=89"
             "-DCMAKE_CUDA_COMPILER=${cuda}/bin/nvcc"
             "-DCMAKE_CUDA_HOST_COMPILER=${stdenv.cc}/bin/c++"
             "-DCUDAToolkit_ROOT=${cuda}"
             "-DCMAKE_BUILD_TYPE=Release"
+            "-DCMAKE_C_FLAGS_RELEASE=-O3 -march=raptorlake -mtune=raptorlake -DNDEBUG"
+            "-DCMAKE_CXX_FLAGS_RELEASE=-O3 -march=raptorlake -mtune=raptorlake -DNDEBUG"
+            "-DCMAKE_CUDA_FLAGS_RELEASE=-O3 -Xcompiler=-O3,-march=raptorlake,-mtune=raptorlake -DNDEBUG"
             "-DNINFER_BUILD_APPS=ON"
             "-DBUILD_TESTING=OFF"
             "-DNINFER_BUILD_BENCHMARKS=OFF"
@@ -162,8 +173,30 @@
         };
       };
 
-      devShells.${system}.default = pkgs.mkShell {
-        packages = [ ninfer pkgs.jq pkgs.curl ];
+      devShells.${system} = {
+        default = pkgs.mkShell {
+          packages = [ ninfer pkgs.jq pkgs.curl ];
+        };
+        engine-build = (pkgs.mkShell.override { inherit stdenv; }) {
+          packages = [
+            pkgs.cmake
+            pkgs.ninja
+            pkgs.meson
+            pkgs.nasm
+            pkgs.pkg-config
+            cuda
+            pkgs.zlib
+            pkgs.curl
+            pkgs.python3
+            pkgs.jq
+            pkgs.git
+          ];
+          NINFER_MEDIA_SOURCES_DIR = "${mediaSources}";
+          CUDA_ROOT = "${cuda}";
+          shellHook = ''
+            export NIX_LDFLAGS="-rpath /run/opengl-driver/lib ''${NIX_LDFLAGS:-}"
+          '';
+        };
       };
     };
 }
