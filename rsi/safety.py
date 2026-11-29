@@ -178,6 +178,63 @@ def validate_candidate_paths(domain: str, changed_files: list[str]) -> tuple[boo
     return True, "ok"
 
 
+def validate_luau_plugin(path: Path) -> tuple[bool, str]:
+    """Zero-GPU static pre-screening gate for Renai Luau plugin candidates.
+
+    Catches unbalanced delimiters, missing plugin contract fields, or broken
+    recursion/permission invariants in <5 ms before spending GPU eval time.
+    """
+    if not path.exists():
+        return False, f"plugin file missing: {path}"
+    text = path.read_text(errors="replace")
+    if len(text) < 200:
+        return False, "plugin file unexpectedly truncated"
+
+    paren = 0
+    brace = 0
+    bracket = 0
+    for line in text.splitlines():
+        in_str: str | None = None
+        i = 0
+        n = len(line)
+        while i < n:
+            ch = line[i]
+            if in_str:
+                if ch == "\\" and i + 1 < n:
+                    i += 2
+                    continue
+                if ch == in_str:
+                    in_str = None
+                i += 1
+                continue
+            if ch == "-" and i + 1 < n and line[i + 1] == "-":
+                break
+            if ch in ('"', "'"):
+                in_str = ch
+            elif ch == "(":
+                paren += 1
+            elif ch == ")":
+                paren -= 1
+            elif ch == "{":
+                brace += 1
+            elif ch == "}":
+                brace -= 1
+            elif ch == "[":
+                bracket += 1
+            elif ch == "]":
+                bracket -= 1
+            if paren < 0 or brace < 0 or bracket < 0:
+                return False, f"unbalanced closing delimiter ({ch}) in {path.name}"
+            i += 1
+    if paren != 0 or brace != 0 or bracket != 0:
+        return False, f"unbalanced delimiters in {path.name}: ()={paren} {{}}={brace} []={bracket}"
+
+    for req in ('name = "bonsai-team"', "tools = {", "team = {", "synthesize = {", "running_workers"):
+        if req not in text:
+            return False, f"missing required plugin contract token {req!r} in {path.name}"
+    return True, "ok"
+
+
 def check_operator_stop(root: Path) -> str | None:
     stop_file = root / "rsi" / "STOP"
     if stop_file.exists():

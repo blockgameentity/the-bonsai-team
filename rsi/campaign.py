@@ -26,6 +26,7 @@ from rsi.safety import (  # noqa: E402
     check_hardware_safe,
     check_operator_stop,
     validate_candidate_paths,
+    validate_luau_plugin,
 )
 from rsi.sim import AttemptRecord, SelfImprovementMemory  # noqa: E402
 from rsi.worktree import (  # noqa: E402
@@ -130,11 +131,16 @@ def run_harness_round(
                 cand_rec["screened_out"] = True
                 cand_rec["reject_reason"] = path_msg
             else:
-                ev = evaluate_harness(wt.path, split="evolve", arm="team", base_url=base_url, max_tasks=max_tasks)
-                cand_rec["eval"] = ev
-                if not ev.get("ok"):
+                ok_luau, luau_msg = validate_luau_plugin(wt.path / "renai-plugin" / "bonsai-team" / "init.luau")
+                if not ok_luau:
                     cand_rec["screened_out"] = True
-                    cand_rec["reject_reason"] = str(ev.get("error") or "evaluation failed")
+                    cand_rec["reject_reason"] = f"static Luau gate: {luau_msg}"
+                else:
+                    ev = evaluate_harness(wt.path, split="evolve", arm="team", base_url=base_url, max_tasks=max_tasks)
+                    cand_rec["eval"] = ev
+                    if not ev.get("ok"):
+                        cand_rec["screened_out"] = True
+                        cand_rec["reject_reason"] = str(ev.get("error") or "evaluation failed")
         except Exception as exc:  # noqa: BLE001
             cand_rec["screened_out"] = True
             cand_rec["reject_reason"] = f"patch/eval error: {exc}"

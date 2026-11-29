@@ -2,12 +2,25 @@
 # Start ninfer-serve with a config (default: configs/bonsai2.5-agents.ini) under the VRAM watchdog
 # (scripts/guarded-serve.py: the server is stopped if free VRAM falls below 1 GiB, so the Wayfire
 # session never runs out). Extra args override the config.
-#   scripts/serve.sh                                   # configs/bonsai2.5-agents.ini (measured best)
+#   scripts/serve.sh                                   # configs/bonsai2.5-agents.ini (8-agent MTP 3)
+#   scripts/serve.sh --mode team                       # 8-agent MTP 3 (512K KV, max c=8 tok/s)
+#   scripts/serve.sh --mode fast                       # c=1 Bonsai-LoRA DSpine (max c=1 tok/s)
+#   scripts/serve.sh --mode dspine15                   # full 15-draft-token Bonsai-LoRA DSpine
 #   scripts/serve.sh configs/bonsai2.5-agents.ini --max-concurrency 4
 set -euo pipefail
 cd "$(dirname "$0")/.."
 config=configs/bonsai2.5-agents.ini
-if [ $# -gt 0 ] && [ "${1#--}" = "$1" ]; then config=$1; shift; fi
+if [ $# -ge 2 ] && [ "$1" = "--mode" ]; then
+  case "$2" in
+    team)     config=configs/bonsai2.5-agents.ini ;;
+    fast)     config=configs/bonsai2.5-dspine-lora.ini ;;
+    dspine15) config=configs/bonsai2.5-dspine15-lora.ini ;;
+    *) echo "Unknown --mode '$2' (expected team|fast|dspine15)" >&2; exit 2 ;;
+  esac
+  shift 2
+elif [ $# -gt 0 ] && [ "${1#--}" = "$1" ]; then
+  config=$1; shift
+fi
 # Pinned host memory (prefix cache, mapped embedding, vision tower) prefers an unlimited memlock limit;
 # CUDA's own pinning works without it.
 ulimit -l unlimited 2>/dev/null || true

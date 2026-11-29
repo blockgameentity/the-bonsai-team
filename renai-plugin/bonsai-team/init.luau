@@ -100,6 +100,12 @@ local MODE_BUDGETS: { [string]: number } = {
 	verify = 100000,
 }
 
+local COMPLEXITY_MULT: { [string]: number } = {
+	low = 0.55,
+	medium = 1.0,
+	high = 1.35,
+}
+
 local DEFAULT_BEST_OF = 1
 local MAX_WORKERS = 16
 
@@ -219,7 +225,11 @@ local function team(args: any, ctx: any): any
 	if total > MAX_WORKERS then
 		return { error = ("%d workers requested; maximum is %d."):format(total, MAX_WORKERS) }
 	end
-	local budget = tonumber(args.budget_tokens) or MODE_BUDGETS[mode] or 160000
+	local base_budget = tonumber(args.budget_tokens) or MODE_BUDGETS[mode] or 160000
+	local c_mult = if type(args.complexity) == "string" and COMPLEXITY_MULT[args.complexity] ~= nil
+		then COMPLEXITY_MULT[args.complexity]
+		else 1.0
+	local budget = math.max(8000, math.floor(base_budget * c_mult))
 	local workers = {}
 	local role_map = {}
 	for copy = 1, copies do
@@ -251,7 +261,7 @@ local function team(args: any, ctx: any): any
 		worker_count = total,
 		budget_tokens = budget,
 		workers = workers,
-		next = "Wait for all workers in ONE turn: call swarm.subagent_await once per id with timeout_ms = 900000. "
+		next = "Wait and synthesize in ONE tool call via `bonsai-team.await_and_synthesize{}` (or await individually with swarm.subagent_await then call `bonsai-team.synthesize`). "
 			.. merge_guidance,
 	}
 end
@@ -276,15 +286,33 @@ local function parse_solve_output(text: string): (string?, string?, boolean)
 		or (lower:find("substitut", 1, true) ~= nil)
 		or (lower:find("edge case", 1, true) ~= nil)
 		or (lower:find("contradict", 1, true) ~= nil)
+		or (lower:find("qed", 1, true) ~= nil)
 	return answer, confidence, has_proof
 end
 
+-- Normalize answers so markdown/LaTeX formatting (`42`, **42**, $42$, \boxed{42}) cluster cleanly.
 local function normalize_answer(ans: string): string
-	return trim(ans:lower():gsub("%s+", " "):gsub("[%.]+$", ""))
+	local s = trim(ans)
+	local boxed = s:match("\\boxed%{(.-)%}")
+	if boxed ~= nil and #boxed > 0 then
+		s = boxed
+	end
+	s = s:gsub("`", ""):gsub("%*%*", ""):gsub("%$", "")
+	return trim(s:lower():gsub("%s+", " "):gsub("[%.]+$", ""))
 end
 
--- Extract structured `- FINDING ...` items from review/debug/implement/perf/reverse summaries.
-local function parse_findings(text: string, role: string): { { location: string, severity: string, summary: string, has_evidence: boolean, role: string } }
+-- Bucket file:line locations into 10-line windows so two lenses flagging lines 142 & 146 corroborate.
+local function location_bucket_key(loc: string): string
+	local file, line_str = loc:match("^(.+):(%d+)")
+	if file ~= nil and line_str ~= nil then
+		local line_num = tonumber(line_str) or 0
+		return ("%s:b%d"):format(file:lower(), math.floor(line_num / 10))
+	end
+	return loc:lower()
+end
+
+-- Extract structured `- FINDING ...` items + compact evidence/fix snippets.
+local function parse_findings(text: string, role: string): { { location: string, severity: string, summary: string, has_evidence: boolean, evidence: string, fix: string, role: string } }
 	local out = {}
 	if trim(text) == "NONE" then
 		return out
@@ -297,10 +325,17 @@ local function parse_findings(text: string, role: string): { { location: string,
 		local sev, loc, desc = line:match("FINDING%s*%[severity=([^%]]+)%]%s*%[location=([^%]]+)%]%s*:%s*(.+)")
 		if sev ~= nil and loc ~= nil and desc ~= nil then
 			local has_ev = false
-			for j = i + 1, math.min(#lines, i + 4) do
-				if lines[j]:match("EVIDENCE:") or lines[j]:match("COUNTEREXAMPLE:") then
+			local ev_snippet = ""
+			local fix_snippet = ""
+			for j = i + 1, math.min(#lines, i + 5) do
+				local ev = lines[j]:match("EVIDENCE:%s*(.+)") or lines[j]:match("COUNTEREXAMPLE:%s*(.+)")
+				if ev ~= nil then
 					has_ev = true
-					break
+					ev_snippet = trim(ev):sub(1, 220)
+				end
+				local fx = lines[j]:match("FIX:%s*(.+)")
+				if fx ~= nil then
+					fix_snippet = trim(fx):sub(1, 220)
 				end
 			end
 			table.insert(out, {
@@ -308,6 +343,8 @@ local function parse_findings(text: string, role: string): { { location: string,
 				severity = trim(sev):lower(),
 				summary = trim(desc),
 				has_evidence = has_ev,
+				evidence = ev_snippet,
+				fix = fix_snippet,
 				role = role,
 			})
 		end
@@ -349,7 +386,7 @@ local function synthesize(args: any, ctx: any): any
 	end
 
 	if mode == "solve" then
-		local clusters: { [string]: { canonical: string, count: number, roles: { string }, high_conf: number, proof_backed: number } } = {}
+		local clusters: { [string]: { canonical: string, count: number, roles: { string }, high_conf: number, proof_backed: number, evidence_score: number } } = {}
 		local order = {}
 		local unparsed = {}
 		for _, w in ipairs(worker_rows) do
@@ -358,7 +395,7 @@ local function synthesize(args: any, ctx: any): any
 				local key = normalize_answer(ans)
 				local bucket = clusters[key]
 				if bucket == nil then
-					bucket = { canonical = ans, count = 0, roles = {}, high_conf = 0, proof_backed = 0 }
+					bucket = { canonical = ans, count = 0, roles = {}, high_conf = 0, proof_backed = 0, evidence_score = 0 }
 					clusters[key] = bucket
 					table.insert(order, key)
 				end
@@ -375,8 +412,16 @@ local function synthesize(args: any, ctx: any): any
 			end
 		end
 
+		for _, key in ipairs(order) do
+			local b = clusters[key]
+			b.evidence_score = b.count + 1.5 * b.proof_backed + 0.5 * b.high_conf
+		end
 		table.sort(order, function(a, b)
-			return clusters[a].count > clusters[b].count
+			local ca, cb = clusters[a], clusters[b]
+			if ca.evidence_score ~= cb.evidence_score then
+				return ca.evidence_score > cb.evidence_score
+			end
+			return ca.count > cb.count
 		end)
 
 		local ranked = {}
@@ -415,8 +460,40 @@ local function synthesize(args: any, ctx: any): any
 		}
 	end
 
-	-- Non-solve modes: cluster findings by location, separating corroborated vs high-evidence minority.
-	local by_loc: { [string]: { location: string, count: number, max_severity: string, roles: { string }, summaries: { string }, evidence_count: number } } = {}
+	if mode == "verify" then
+		local verdicts: { [number]: { claim_index: number, falsifier: string, verifier: string, summary_falsifier: string, summary_verifier: string } } = {}
+		for _, w in ipairs(worker_rows) do
+			local kind, idx_s = w.role:match("^(%a+)%-(%d+)$")
+			local idx = tonumber(idx_s) or 1
+			if verdicts[idx] == nil then
+				verdicts[idx] = { claim_index = idx, falsifier = "UNKNOWN", verifier = "UNKNOWN", summary_falsifier = "", summary_verifier = "" }
+			end
+			local v = w.summary:match("VERDICT:%s*([A-Z]+)") or "UNKNOWN"
+			if kind == "falsify" then
+				verdicts[idx].falsifier = v
+				verdicts[idx].summary_falsifier = w.summary:sub(1, 280)
+			else
+				verdicts[idx].verifier = v
+				verdicts[idx].summary_verifier = w.summary:sub(1, 280)
+			end
+		end
+		local list = {}
+		for _, v in pairs(verdicts) do
+			table.insert(list, v)
+		end
+		table.sort(list, function(a, b) return a.claim_index < b.claim_index end)
+		return {
+			mode = "verify",
+			completed = completed,
+			pending = pending,
+			failed = failed,
+			claim_verdicts = list,
+			recommendation = "Prefer claims with falsifier=SURVIVED and verifier=CONFIRMED; discard claims with falsifier=REFUTED.",
+		}
+	end
+
+	-- Non-solve modes: cluster findings by 10-line location bucket, separating corroborated vs high-evidence minority.
+	local by_loc: { [string]: { location: string, count: number, max_severity: string, roles: { string }, summaries: { string }, evidence: { string }, fixes: { string }, evidence_count: number } } = {}
 	local loc_order = {}
 	local sev_rank: { [string]: number } = { critical = 4, high = 3, medium = 2, low = 1 }
 	local unstructured_roles = {}
@@ -427,7 +504,7 @@ local function synthesize(args: any, ctx: any): any
 			table.insert(unstructured_roles, w.role)
 		end
 		for _, f in ipairs(found) do
-			local key = f.location:lower()
+			local key = location_bucket_key(f.location)
 			local bucket = by_loc[key]
 			if bucket == nil then
 				bucket = {
@@ -436,6 +513,8 @@ local function synthesize(args: any, ctx: any): any
 					max_severity = f.severity,
 					roles = {},
 					summaries = {},
+					evidence = {},
+					fixes = {},
 					evidence_count = 0,
 				}
 				by_loc[key] = bucket
@@ -444,6 +523,12 @@ local function synthesize(args: any, ctx: any): any
 			bucket.count += 1
 			table.insert(bucket.roles, f.role)
 			table.insert(bucket.summaries, f.summary)
+			if #f.evidence > 0 then
+				table.insert(bucket.evidence, f.evidence)
+			end
+			if #f.fix > 0 then
+				table.insert(bucket.fixes, f.fix)
+			end
 			if f.has_evidence then
 				bucket.evidence_count += 1
 			end
@@ -547,6 +632,20 @@ local function verify_claims(args: any, ctx: any): any
 	}
 end
 
+local function await_and_synthesize(args: any, ctx: any): any
+	local ids = args.ids
+	if type(ids) ~= "table" or #ids == 0 then
+		ids = ctx.state:get("active_team") or {}
+	end
+	local timeout_ms = tonumber(args.timeout_ms) or 900000
+	for _, id in ipairs(ids) do
+		pcall(function()
+			swarm:subagent_await({ id = id, wait = true, timeout_ms = timeout_ms })
+		end)
+	end
+	return synthesize({ ids = ids, mode = args.mode }, ctx)
+end
+
 local function collect(args: any, ctx: any): any
 	local rows = {}
 	local ids = args.ids
@@ -567,9 +666,9 @@ end
 
 return {
 	name = "bonsai-team",
-	version = "0.2.0",
+	version = "0.3.0",
 	api = 1,
-	description = "Deterministic 8-worker collective-intelligence fan-out, evidence-based synthesis with minority preservation, and adversarial disagreement verification for Bonsai models.",
+	description = "Deterministic 8-worker collective-intelligence fan-out, evidence-weighted synthesis with minority preservation, single-call await_and_synthesize, and adversarial disagreement verification for Bonsai models.",
 	models = { "*bonsai*" },
 	permissions = { "swarm_spawn", "swarm_message", "workspace_read", "git_read", "state_read", "state_write" },
 	tools = {
@@ -579,12 +678,13 @@ return {
 				.. "(no planning turn needed). Modes: `review` (8 audit lenses), `solve` (8 diverse reasoning strategies), "
 				.. "`implement` (4 competing patch designs + 4 adversarial/contract/test auditors), `debug` (8 root-cause lenses), "
 				.. "`reverse` (8 authorized reverse-engineering lenses), `perf` (8 CUDA/systems/numerical lenses). "
-				.. "Pass `task` verbatim. Wait for all returned ids in ONE turn with swarm.subagent_await, then call `synthesize`.",
+				.. "Pass `task` verbatim and optional `complexity` (low|medium|high). Then call `await_and_synthesize{}`.",
 			parameters = {
 				type = "object",
 				properties = {
 					task = { type = "string", description = "The user's task, verbatim." },
 					mode = { type = "string", enum = { "review", "solve", "implement", "debug", "reverse", "perf" } },
+					complexity = { type = "string", enum = { "low", "medium", "high" } },
 					roles = {
 						type = "array",
 						items = {
@@ -600,15 +700,29 @@ return {
 			},
 			run = team,
 		},
-		synthesize = {
-			summary = "Deterministically cluster worker results and flag high-evidence minority solutions",
-			description = "Reads finished worker summaries in code, clusters answers/findings, and explicitly surfaces "
-				.. "high-evidence minority solutions and counterexamples so you never blindly trust majority voting.",
+		await_and_synthesize = {
+			summary = "Wait for all active team workers and run deterministic evidence-weighted synthesis in ONE tool call",
+			description = "Blocks until all active workers finish (default timeout 900s), then runs `synthesize` to cluster "
+				.. "answers/findings, rank by evidence_score (not raw majority vote), and surface minority alerts or verification verdicts.",
 			parameters = {
 				type = "object",
 				properties = {
 					ids = { type = "array", items = { type = "string" } },
-					mode = { type = "string", enum = { "review", "solve", "implement", "debug", "reverse", "perf" } },
+					mode = { type = "string", enum = { "review", "solve", "implement", "debug", "reverse", "perf", "verify" } },
+					timeout_ms = { type = "integer", minimum = 1000 },
+				},
+			},
+			run = await_and_synthesize,
+		},
+		synthesize = {
+			summary = "Deterministically cluster worker results and flag high-evidence minority solutions",
+			description = "Reads finished worker summaries in code, clusters answers/findings by normalized answer or 10-line "
+				.. "location bucket, ranks by evidence_score, and surfaces high-evidence minority solutions and counterexamples.",
+			parameters = {
+				type = "object",
+				properties = {
+					ids = { type = "array", items = { type = "string" } },
+					mode = { type = "string", enum = { "review", "solve", "implement", "debug", "reverse", "perf", "verify" } },
 				},
 			},
 			run = synthesize,
