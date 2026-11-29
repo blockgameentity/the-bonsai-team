@@ -1,7 +1,7 @@
 {
   "schema": "sim-v1-arxiv-2611.18856",
   "domain": "drafter",
-  "next_id": 5,
+  "next_id": 6,
   "carried_from": null,
   "aliases": {},
   "problems": [
@@ -269,6 +269,55 @@
           ],
           "rejected_reason": "Regressed live out-of-distribution CLI acceptance vs v2 (2.784 vs 3.009 tok/round, 12.50% vs 13.69%) despite strong in-distribution val (5.045).",
           "timestamp": "2026-11-29T13:20:19Z"
+        }
+      ]
+    },
+    {
+      "id": "P5",
+      "name": "DSpine-15 LoRA v4 (clean 3x data with 240 repo-mined prompts, frozen norms, r=48)",
+      "opened_round": 5,
+      "domain": "drafter",
+      "attempts": [
+        {
+          "round": 5,
+          "sample": 1,
+          "accepted": false,
+          "backfilled": false,
+          "what": "Trained DSpine-15 LoRA v4 on 337 train seqs (501K tok) with v2's clean lossless recipe (frozen norms, no LS, no bridge TF, r=48, gamma=0.93) evaluated on strictly OOD val_v2.",
+          "rationale": "Isolated 3x data scaling from v3's norm/LS changes to test if 337 seqs beats v2 (3.009 tok/round) live.",
+          "files": [
+            "bench/results/dspine15_lora_v4_sfu_spin.json"
+          ],
+          "predicted": [
+            "live_k15_beats_v2"
+          ],
+          "fixed": [],
+          "missed": [
+            "live_k15_beats_v2"
+          ],
+          "passed": 0,
+          "total": 1,
+          "domain": "drafter",
+          "policy": "frontier_bootstrap",
+          "benchmark": "dspine15_lora_v4_sfu_spin",
+          "source_revision": "a1dc5a9",
+          "metrics_before": {
+            "val_v2_loss": 3.7633,
+            "cli_k15_acc_pct": 13.69,
+            "cli_k15_tok_per_round": 3.009
+          },
+          "metrics_after": {
+            "val_v2_loss": 3.4373,
+            "cli_k15_acc_pct": 11.72,
+            "cli_k15_tok_per_round": 2.698
+          },
+          "tradeoffs": "",
+          "lessons": [
+            "Root cause isolated: 70% of train_v3 sequences had long pasted code prompts and build_blocks_for_seq sampled anchors across prompt+assistant tokens alike, biasing LoRA toward prompt text instead of Bonsai assistant generation.",
+            "Future DSpine LoRA v5 MUST restrict anchor sampling strictly to assistant-generated tokens (after <|im_start|>assistant) and keep v2 (3.009 tok/round, +45% rel over upstream) as champion until beaten live."
+          ],
+          "rejected_reason": "Regressed live CLI k=15 acceptance vs v2 (2.698 vs 3.009 tok/round) despite lower val_v2 loss (3.437 vs 3.763).",
+          "timestamp": "2026-11-29T15:41:02Z"
         }
       ]
     }

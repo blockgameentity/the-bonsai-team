@@ -23,14 +23,14 @@ TARGET = AUDIT / "target" / "inventory.py"
 RUNS = AUDIT / "runs"
 MODEL_ID = os.environ.get("BONSAI_MODEL", "bonsai2.5-27b-uncensored-caveman")
 RENAI_BIN = Path(os.environ.get("RENAI_BIN", "/home/desu/proj/renai/target/debug/renai"))
-PYTHON = "/nix/store/bya4ansy58az5133kryqp2cvrxbnz8qy-python3-3.14.10/bin/python3"
+PYTHON = str(ROOT / ".venv-train" / "bin" / "python")
 
 AUDIT_PROMPT = """\
 You are the lead engineer on a code audit of `inventory.py` in this workspace.
 One `Inventory` object is shared by many request threads in production.
 
 1. Call `bonsai-team.team{task = ..., mode = "review"}` first to run 8 parallel specialist reviewers.
-2. Wait for all 8 workers in ONE turn using `swarm.subagent_await`, then call `bonsai-team.synthesize{ids = ..., mode = "review"}`.
+2. Wait and aggregate in ONE turn using `bonsai-team.await_and_synthesize{mode = "review"}`.
 3. Inspect every corroborated finding AND every high-evidence minority finding directly in `inventory.py`.
 4. Edit `inventory.py` in place to fix EVERY real defect (correctness, security, concurrency, data/I/O, numbers, API contract, resources) while preserving the exact public API (class Inventory, method names, parameters, return values, module constants, stdlib only).
 5. Run `python3 -m py_compile inventory.py` and verify your changes before finishing.
@@ -43,7 +43,7 @@ def prepare_renai_home(home: Path, settings_src: Path) -> None:
     shutil.copy2(ROOT / "renai-plugin" / "bonsai-team" / "init.luau", home / "plugins" / "bonsai-team" / "init.luau")
 
 
-def run_renai_audit(rep: int, *, arm: str = "renai-team", settings_name: str = "arm-c-team.toml") -> dict:
+def run_renai_audit(rep: int, *, arm: str = "renai-team", settings_name: str = "configs/renai-audit-team.toml") -> dict:
     if not RENAI_BIN.exists():
         raise SystemExit(f"RENAI_BIN not found: {RENAI_BIN}")
     run_dir = RUNS / f"{arm}-{rep}"
@@ -56,12 +56,15 @@ def run_renai_audit(rep: int, *, arm: str = "renai-team", settings_name: str = "
     shutil.copy2(TARGET, work / "inventory.py")
 
     home = run_dir / "renai-home"
-    prepare_renai_home(home, ROOT / "bench" / "renai" / settings_name)
+    settings_path = Path(settings_name)
+    if not settings_path.is_absolute():
+        settings_path = ROOT / settings_name if (ROOT / settings_name).exists() else (ROOT / "bench" / "renai" / settings_name)
+    prepare_renai_home(home, settings_path)
 
     cmd = [
         str(RENAI_BIN),
         "--home", str(home),
-        "run", "--json",
+        "run", "--json", "--allow", "all",
         "--model", f"local-ninfer-8080/{MODEL_ID}",
         AUDIT_PROMPT,
     ]
@@ -110,7 +113,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--rep", type=int, default=1)
     ap.add_argument("--arm", default="renai-team")
-    ap.add_argument("--settings", default="arm-c-team.toml")
+    ap.add_argument("--settings", default="configs/renai-audit-team.toml")
     args = ap.parse_args()
     meta = run_renai_audit(args.rep, arm=args.arm, settings_name=args.settings)
     print(json.dumps(meta, indent=2))

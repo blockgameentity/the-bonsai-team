@@ -1,7 +1,7 @@
 {
   "schema": "sim-v1-arxiv-2611.18856",
   "domain": "harness",
-  "next_id": 5,
+  "next_id": 6,
   "carried_from": null,
   "aliases": {},
   "problems": [
@@ -270,6 +270,64 @@
           "lessons": "A unanimous-solve synthesize shortcut is plausible but must target stable synthesize anchors and preserve minority-alert coverage; stale search blocks can reject otherwise safe optimizations before measurement.",
           "rejected_reason": "patch/eval error: search block not found in renai-plugin/bonsai-team/init.luau",
           "timestamp": "2026-11-29T07:55:30Z"
+        }
+      ]
+    },
+    {
+      "id": "P5",
+      "name": "Expanded 24-task hard eval suite & thinking_budget / UNPARSED cluster fix",
+      "opened_round": 3,
+      "domain": "harness",
+      "attempts": [
+        {
+          "round": 3,
+          "sample": 1,
+          "accepted": true,
+          "backfilled": false,
+          "what": "Expanded evolve and heldout to 12 tasks each (24 total); fixed missing thinking_budget (6144/8192 workers, 9216/12288 orchestrator) and UNPARSED cluster exclusion + evidence-weighted ranking in rsi/evaluator.py.",
+          "rationale": "6-task suites were saturated at 100%; on harder tasks, missing thinking_budget caused xhigh reasoning to exhaust max_tokens with empty answers (got=None) and UNPARSED outvoted valid answers.",
+          "files": [
+            "bench/eval/evolve/tasks.json",
+            "bench/eval/heldout/tasks.json",
+            "rsi/evaluator.py",
+            "bench/results/eval-single-vs-team.json",
+            "bench/results/eval12-evolve-team-fixed.json"
+          ],
+          "predicted": [
+            "team_beats_single_heldout",
+            "fix_evolve_team_truncations"
+          ],
+          "fixed": [
+            "team_beats_single_heldout",
+            "fix_evolve_team_truncations"
+          ],
+          "missed": [],
+          "passed": 2,
+          "total": 2,
+          "domain": "harness",
+          "policy": "frontier_bootstrap",
+          "benchmark": "eval_24task_hard",
+          "source_revision": "da87698",
+          "metrics_before": {
+            "evolve_team_pct": 75.0,
+            "evolve_team_wall_s": 594.5,
+            "heldout_single_pct": 83.3
+          },
+          "metrics_after": {
+            "evolve_team_pct": 91.7,
+            "evolve_team_wall_s": 518.3,
+            "heldout_team_pct": 100.0,
+            "combined_team_pct": 95.8,
+            "combined_single_pct": 87.5
+          },
+          "tradeoffs": [
+            "Team uses ~5x more tokens than Single; justified on hard tasks (+8.3% combined, +16.7% heldout)."
+          ],
+          "lessons": [
+            "Always set explicit thinking_budget < max_tokens under xhigh reasoning so workers and orchestrator never truncate before emitting final answers; never let UNPARSED workers form a voting cluster."
+          ],
+          "rejected_reason": "",
+          "timestamp": "2026-11-29T15:41:02Z"
         }
       ]
     }

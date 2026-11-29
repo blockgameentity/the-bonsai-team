@@ -40,5 +40,47 @@
     "mode": "solve",
     "prompt": "An RTX 4090 has 1008 GB/s memory bandwidth (use 1 GB = 10^9 bytes). A ternary 27B model has 7.4 GB of active weights read once per decode step. Ignoring KV cache and launch overhead, what is the theoretical ceiling in decode steps per second, rounded to the nearest integer? End with one line: ANSWER: <integer>",
     "verifier": {"type": "exact_int", "expected": 136}
+  },
+  {
+    "id": "held-hard-derangements",
+    "category": "mathematics",
+    "mode": "solve",
+    "prompt": "How many derangements (permutations with NO fixed points, i.e., p(i) != i for all i) exist for the set {1, 2, 3, 4, 5, 6}? End with one line: ANSWER: <integer>",
+    "verifier": {"type": "exact_int", "expected": 265}
+  },
+  {
+    "id": "held-hard-crc8",
+    "category": "reverse_engineering",
+    "mode": "solve",
+    "prompt": "Compute standard CRC-8 (polynomial 0x07, initial value 0x00, MSB-first, no input/output reflection, no final XOR) over the 3 bytes [0x42, 0x4F, 0x4E] (ASCII 'BON'). Output the resulting 8-bit CRC in decimal (0..255). End with one line: ANSWER: <integer>",
+    "verifier": {"type": "exact_int", "expected": 37}
+  },
+  {
+    "id": "held-hard-dp-grid",
+    "category": "coding",
+    "mode": "solve",
+    "prompt": "How many shortest paths go from (0, 0) to (5, 5) on a grid moving only right (+0, +1) or down (+1, +0), if cells (2, 2) and (3, 4) are blocked and cannot be entered? End with one line: ANSWER: <integer>",
+    "verifier": {"type": "exact_int", "expected": 81}
+  },
+  {
+    "id": "held-hard-cuda-bank",
+    "category": "cuda_perf",
+    "mode": "solve",
+    "prompt": "CUDA shared memory has 32 banks of 4-byte words (word index w maps to bank w % 32). All 32 threads (t = 0..31) in a warp simultaneously read 4-byte word index `12 * t`. What is the N-way bank conflict degree (the maximum number of threads accessing the same bank simultaneously)? End with one line: ANSWER: <integer>",
+    "verifier": {"type": "exact_int", "expected": 4}
+  },
+  {
+    "id": "held-hard-divisors",
+    "category": "mathematics",
+    "mode": "solve",
+    "prompt": "Find the sum of all positive divisors of 360 that are multiples of 6. End with one line: ANSWER: <integer>",
+    "verifier": {"type": "exact_int", "expected": 1008}
+  },
+  {
+    "id": "held-hard-stack-vm",
+    "category": "reverse_engineering",
+    "mode": "solve",
+    "prompt": "A stack VM starts with stack [7, 3, 5] (5 is top of stack). Execute these 7 instructions in order: DUP (push copy of top), MUL (pop b, pop a, push a*b), SWAP (swap top two), SUB (pop b, pop a, push a-b), OVER (push copy of second-from-top), ADD (pop b, pop a, push a+b), MUL (pop b, pop a, push a*b). What single integer remains on the stack? End with one line: ANSWER: <integer>",
+    "verifier": {"type": "exact_int", "expected": 203}
   }
 ]

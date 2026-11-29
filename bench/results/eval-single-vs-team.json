@@ -3,19 +3,25 @@
     "ok": true,
     "split": "evolve",
     "arm": "single",
-    "passed": 6,
-    "total": 6,
-    "score": 100.0,
-    "wall_s": 60.04,
-    "total_tokens": 13198,
-    "verified_tasks_per_min": 5.996,
+    "passed": 11,
+    "total": 12,
+    "score": 91.67,
+    "wall_s": 121.57,
+    "total_tokens": 30073,
+    "verified_tasks_per_min": 5.429,
     "outcomes": {
       "evo-math-modular": true,
       "evo-reason-minority-trap": true,
       "evo-code-interval-merge": true,
       "evo-audit-race-window": true,
       "evo-reverse-bitpack": true,
-      "evo-cuda-sm89-occupancy": true
+      "evo-cuda-sm89-occupancy": true,
+      "evo-hard-combinatorics": true,
+      "evo-hard-fnv1a": false,
+      "evo-hard-dp-coins": true,
+      "evo-hard-cuda-smem-occ": true,
+      "evo-hard-bitmix": true,
+      "evo-hard-bellman": true
     },
     "tasks": {
       "evo-math-modular": {
@@ -23,84 +29,144 @@
         "passed": true,
         "got": 12,
         "expected": 12,
-        "seconds": 2.12,
-        "tokens": 445,
-        "tail": "3\u00b3 \u2261 1 (mod 13), so 3\u00b9\u2070\u2070 \u2261 3\u00b9 \u2261 3 (mod 13).\n\n7\u2076 \u2261 \u22121 (mod 13), so 7\u00b9\u00b2 \u2261 1 (mod 13). Since 100 \u2261 4 (mod 12), 7\u00b9\u2070\u2070 \u2261 7\u2074 \u2261 9 (mod 13).\n\n3 + 9 \u2261 12 (mod 13).\n\nANSWER: 12"
+        "seconds": 2.16,
+        "tokens": 487,
+        "tail": "3^3 \u2261 1 (mod 13), so 3^100 = 3^(99+1) \u2261 3 (mod 13).\n\n7^6 \u2261 \u22121 (mod 13), so 7^100 = 7^(96+4) \u2261 7^4 (mod 13).\n\n7^4 \u2261 9 (mod 13).\n\n3 + 9 \u2261 12 (mod 13).\n\nANSWER: 12"
       },
       "evo-reason-minority-trap": {
         "category": "reasoning",
         "passed": true,
         "got": 245,
         "expected": 245,
-        "seconds": 7.53,
-        "tokens": 1560,
-        "tail": "Base batch n = 12 + 3(n-1).\n\nBatches 4 and 8 ship 5 fewer.\n\nTotal = 5(12+39) - 10 = 255 - 10 = 245.\n\nANSWER: 245"
+        "seconds": 7.0,
+        "tokens": 1696,
+        "tail": "Batch sizes: 12, 15, 18, 21, 24, 27, 30, 33, 36, 39.\n\nShipped: 12, 15, 18, 16, 24, 27, 30, 28, 36, 39.\n\nSum: 245.\n\nANSWER: 245"
       },
       "evo-code-interval-merge": {
         "category": "coding",
         "passed": true,
         "got": 10,
         "expected": 10,
-        "seconds": 1.35,
-        "tokens": 297,
-        "tail": "[1,4) \u222a [4,7) = [1,7) \u2192 integers 1\u20136 (6). [8,10) \u222a [9,12) = [8,12) \u2192 integers 8\u201311 (4). [2,3) inside first. [12,12) empty.\n\nTotal = 6 + 4 = 10.\n\nANSWER: 10"
+        "seconds": 1.18,
+        "tokens": 321,
+        "tail": "[1,4) \u222a [4,7) = [1,7) \u2192 {1,2,3,4,5,6} (6 ints). [2,3) subset. [8,10) \u222a [9,12) = [8,12) \u2192 {8,9,10,11} (4 ints). [12,12) empty. Total 6 + 4 = 10.\n\nANSWER: 10"
       },
       "evo-audit-race-window": {
         "category": "auditing",
         "passed": true,
         "got": 1,
         "expected": 1,
-        "seconds": 28.71,
-        "tokens": 5715,
-        "tail": "Schedule all reads first: each thread sees `c=0`, stores `v=0`, releases. Then all writes execute: `c = 0 + 1 = 1`. Last write leaves `1`.\n\nANSWER: 1"
+        "seconds": 36.97,
+        "tokens": 8134,
+        "tail": "All 4 can read c=0 before any write, then all write 1.\nANSWER: 1"
       },
       "evo-reverse-bitpack": {
         "category": "reverse_engineering",
         "passed": true,
         "got": 3389,
         "expected": 3389,
-        "seconds": 13.33,
-        "tokens": 3618,
-        "tail": "0x9CA3` = 40099.\n\n- **Version** (bits 0\u20134): `40099 & 0x1F` = **3**\n- **Flags** (bits 5\u201310): `(40099 >> 5) & 0x3F` = **37**\n- **Channel** (bits 11\u201315): `(40099 >> 11) & 0x1F` = **19**\n\n(3 \u00d7 1000) + (37 \u00d7 10) + 19 = 3000 + 370 + 19 = 3389\n\nANSWER: 3389"
+        "seconds": 2.95,
+        "tokens": 695,
+        "tail": "Payload LE \u2192 integer 0x9CA3 = 40099.\n\n- version = 0x9CA3 & 0x1F = 3\n- flags = (0x9CA3 >> 5) & 0x3F = 37\n- channel = (0x9CA3 >> 11) & 0x1F = 19\n\nReconstruct: 3 | (37<<5) | (19<<11) = 40099 \u2713\n\n3*1000 + 37*10 + 19 = 3389\n\nANSWER: 3389"
       },
       "evo-cuda-sm89-occupancy": {
         "category": "cuda_perf",
         "passed": true,
         "got": 32,
         "expected": 32,
-        "seconds": 7.0,
-        "tokens": 1563,
-        "tail": "Reg limit: 65536 / 2048 = 32 warps.\nBlock limit: 24 blocks \u00d7 8 warps = 192 warps.\nWarp limit: 48 warps.\nMin = 32.\n\nANSWER: 32"
+        "seconds": 3.34,
+        "tokens": 848,
+        "tail": "Register limit: 65536 / 2048 = 32 warps.\nBlock limit: 24 * 8 = 192 warps.\nWarp limit: 48.\nMin = 32.\n\nANSWER: 32"
+      },
+      "evo-hard-combinatorics": {
+        "category": "mathematics",
+        "passed": true,
+        "got": 68,
+        "expected": 68,
+        "seconds": 5.8,
+        "tokens": 1526,
+        "tail": "Count all 8-bit strings without `111`: a(n) = a(n-1) + a(n-2) + a(n-3), a(0)=1, a(1)=2, a(2)=4.\n\na(8) = 149.\n\nStart with `0`: remaining 7 bits free, a(7) = 81.\n\nStart with `1`: 149 - 81 = 68.\n\nANSWER: 68"
+      },
+      "evo-hard-fnv1a": {
+        "category": "reverse_engineering",
+        "passed": false,
+        "got": null,
+        "expected": 11059,
+        "seconds": 28.3,
+        "tokens": 8192,
+        "tail": ""
+      },
+      "evo-hard-dp-coins": {
+        "category": "coding",
+        "passed": true,
+        "got": 54,
+        "expected": 54,
+        "seconds": 9.67,
+        "tokens": 2180,
+        "tail": "54\n\nd=0: 33  \nd=1: 16  \nd=2: 5  \n\nANSWER: 54"
+      },
+      "evo-hard-cuda-smem-occ": {
+        "category": "cuda_perf",
+        "passed": true,
+        "got": 20,
+        "expected": 20,
+        "seconds": 3.12,
+        "tokens": 661,
+        "tail": "Shared memory limits blocks: 102400 / 18432 = 5 blocks.\n\n5 blocks \u00d7 4 warps/block = 20 warps.\n\nRegisters allow 10 blocks, warp limit allows 48 warps, block limit allows 24 blocks.\n\nANSWER: 20"
+      },
+      "evo-hard-bitmix": {
+        "category": "reverse_engineering",
+        "passed": true,
+        "got": 2482,
+        "expected": 2482,
+        "seconds": 19.58,
+        "tokens": 5008,
+        "tail": "x0 = 0x1357\ni=1 -> x = 0x5642\ni=2 -> x = 0xCED4\ni=3 -> x = 0x3379\ni=4 -> x = 0x09B2\n\nANSWER: 2482"
+      },
+      "evo-hard-bellman": {
+        "category": "reasoning",
+        "passed": true,
+        "got": 9,
+        "expected": 9,
+        "seconds": 1.49,
+        "tokens": 325,
+        "tail": "ANSWER: 9"
       }
     },
     "hardware": {
-      "gpu_free_mib": 2829,
-      "gpu_used_mib": 21246,
+      "gpu_free_mib": 2124,
+      "gpu_used_mib": 21951,
       "gpu_total_mib": 24564,
-      "gpu_temp_c": 63,
-      "gpu_power_w": 337.65,
-      "ram_avail_mib": 13332,
+      "gpu_temp_c": 68,
+      "gpu_power_w": 361.38,
+      "ram_avail_mib": 18345,
       "ram_total_mib": 31764,
-      "timestamp": "2026-11-29T07:33:39Z"
+      "timestamp": "2026-11-29T13:51:00Z"
     }
   },
   "evolve_team": {
     "ok": true,
     "split": "evolve",
     "arm": "team",
-    "passed": 6,
-    "total": 6,
-    "score": 100.0,
-    "wall_s": 221.35,
-    "total_tokens": 117775,
-    "verified_tasks_per_min": 1.626,
+    "passed": 9,
+    "total": 12,
+    "score": 75.0,
+    "wall_s": 594.52,
+    "total_tokens": 366491,
+    "verified_tasks_per_min": 0.908,
     "outcomes": {
       "evo-math-modular": true,
       "evo-reason-minority-trap": true,
       "evo-code-interval-merge": true,
       "evo-audit-race-window": true,
       "evo-reverse-bitpack": true,
-      "evo-cuda-sm89-occupancy": true
+      "evo-cuda-sm89-occupancy": true,
+      "evo-hard-combinatorics": false,
+      "evo-hard-fnv1a": false,
+      "evo-hard-dp-coins": true,
+      "evo-hard-cuda-smem-occ": true,
+      "evo-hard-bitmix": false,
+      "evo-hard-bellman": true
     },
     "tasks": {
       "evo-math-modular": {
@@ -112,8 +178,8 @@
         "worker_answers": {
           "12": 8
         },
-        "seconds": 11.75,
-        "tokens": 7563,
+        "seconds": 12.34,
+        "tokens": 9307,
         "tail": "Unanimous 8/8 agreement.\nANSWER: 12"
       },
       "evo-reason-minority-trap": {
@@ -123,12 +189,12 @@
         "expected": 245,
         "unanimous": false,
         "worker_answers": {
-          "245": 7,
-          "UNPARSED": 1
+          "245": 6,
+          "UNPARSED": 2
         },
-        "seconds": 51.76,
-        "tokens": 25396,
-        "tail": "245.\n\nANSWER: 245"
+        "seconds": 59.16,
+        "tokens": 35719,
+        "tail": "sizes:\n1, 12\n2, 15\n3, 18\n4, 16 (21\u22125)\n5, 24\n6, 27\n7, 30\n8, 28 (33\u22125)\n9, 36\n10, 39\n\nSum: 12+15+18+16+24+27+30+28+36+39 = 245.\n\nMinority `UNPARSED` (2/8) had no excerpt, likely parse failure. Majority 6/8 consistent. Arithmetic checks out.\n\nANSWER: 245"
       },
       "evo-code-interval-merge": {
         "category": "coding",
@@ -139,8 +205,8 @@
         "worker_answers": {
           "10": 8
         },
-        "seconds": 6.63,
-        "tokens": 5166,
+        "seconds": 8.72,
+        "tokens": 6142,
         "tail": "Unanimous 8/8 agreement.\nANSWER: 10"
       },
       "evo-audit-race-window": {
@@ -148,28 +214,26 @@
         "passed": true,
         "got": 1,
         "expected": 1,
-        "unanimous": false,
+        "unanimous": true,
         "worker_answers": {
-          "1": 7,
-          "UNPARSED": 1
+          "1": 8
         },
-        "seconds": 74.32,
-        "tokens": 36003,
-        "tail": "All 4 reads can see c=0. All 4 writes then set c=1. No write can be below 1.\nANSWER: 1"
+        "seconds": 47.8,
+        "tokens": 30611,
+        "tail": "Unanimous 8/8 agreement.\nANSWER: 1"
       },
       "evo-reverse-bitpack": {
         "category": "reverse_engineering",
         "passed": true,
         "got": 3389,
         "expected": 3389,
-        "unanimous": false,
+        "unanimous": true,
         "worker_answers": {
-          "3389": 7,
-          "UNPARSED": 1
+          "3389": 8
         },
-        "seconds": 62.54,
-        "tokens": 32938,
-        "tail": "3389.\nMinority UNPARSED: no trap.\nLittle-endian value = 0x9CA3.\nversion = 3, flags = 37, channel = 19.\n3*1000 + 37*10 + 19 = 3389.\nANSWER: 3389"
+        "seconds": 32.47,
+        "tokens": 26272,
+        "tail": "Unanimous 8/8 agreement.\nANSWER: 3389"
       },
       "evo-cuda-sm89-occupancy": {
         "category": "cuda_perf",
@@ -180,39 +244,128 @@
         "worker_answers": {
           "32": 8
         },
-        "seconds": 14.36,
-        "tokens": 10709,
+        "seconds": 22.91,
+        "tokens": 14303,
         "tail": "Unanimous 8/8 agreement.\nANSWER: 32"
+      },
+      "evo-hard-combinatorics": {
+        "category": "mathematics",
+        "passed": false,
+        "got": null,
+        "expected": 68,
+        "unanimous": false,
+        "worker_answers": {
+          "68": 6,
+          "UNPARSED": 1,
+          "81": 1
+        },
+        "seconds": 80.43,
+        "tokens": 32432,
+        "tail": ""
+      },
+      "evo-hard-fnv1a": {
+        "category": "reverse_engineering",
+        "passed": false,
+        "got": null,
+        "expected": 11059,
+        "unanimous": false,
+        "worker_answers": {
+          "UNPARSED": 8
+        },
+        "seconds": 116.06,
+        "tokens": 73728,
+        "tail": ""
+      },
+      "evo-hard-dp-coins": {
+        "category": "coding",
+        "passed": true,
+        "got": 54,
+        "expected": 54,
+        "unanimous": false,
+        "worker_answers": {
+          "54": 7,
+          "56": 1
+        },
+        "seconds": 53.08,
+        "tokens": 35312,
+        "tail": "56 adds d=3. But 13*3=39>37, so d=3 gives 0.\n\nd=0: 33\nd=1: 16\nd=2: 5\nTotal: 54\n\nANSWER: 54"
+      },
+      "evo-hard-cuda-smem-occ": {
+        "category": "cuda_perf",
+        "passed": true,
+        "got": 20,
+        "expected": 20,
+        "unanimous": false,
+        "worker_answers": {
+          "20": 7,
+          "UNPARSED": 1
+        },
+        "seconds": 49.73,
+        "tokens": 21867,
+        "tail": "Majority `20` checks out.\n\nRegisters: floor(65536 / 6144) = 10 blocks.  \nShared: floor(102400 / 18432) = 5 blocks.  \nBlock cap: 24.  \nWarp cap: 48.\n\nMax blocks = min(10, 5, 24) = 5.  \nWarps = 5 \u00d7 4 = 20.\n\n`UNPARSED` adds no edge case.\n\nANSWER: 20"
+      },
+      "evo-hard-bitmix": {
+        "category": "reverse_engineering",
+        "passed": false,
+        "got": 5027,
+        "expected": 2482,
+        "unanimous": false,
+        "worker_answers": {
+          "UNPARSED": 7,
+          "5027": 1
+        },
+        "seconds": 93.66,
+        "tokens": 69713,
+        "tail": "Minority trap correct. Recompute:\n\ni=1: 0x1357 -> 0x5642  \ni=2: 0x5642 -> 0xCF74  \ni=3: 0xCF74 -> 0x3135  \ni=4: 0x3135 -> 0x13A3  \n\n0x13A3 = 5027.  \nANSWER: 5027"
+      },
+      "evo-hard-bellman": {
+        "category": "reasoning",
+        "passed": true,
+        "got": 9,
+        "expected": 9,
+        "unanimous": true,
+        "worker_answers": {
+          "9": 8
+        },
+        "seconds": 18.16,
+        "tokens": 11085,
+        "tail": "Unanimous 8/8 agreement.\nANSWER: 9"
       }
     },
     "hardware": {
-      "gpu_free_mib": 2719,
-      "gpu_used_mib": 21356,
+      "gpu_free_mib": 2969,
+      "gpu_used_mib": 21105,
       "gpu_total_mib": 24564,
-      "gpu_temp_c": 71,
-      "gpu_power_w": 370.43,
-      "ram_avail_mib": 12919,
+      "gpu_temp_c": 72,
+      "gpu_power_w": 348.38,
+      "ram_avail_mib": 17397,
       "ram_total_mib": 31764,
-      "timestamp": "2026-11-29T07:37:21Z"
+      "timestamp": "2026-11-29T14:00:54Z"
     }
   },
   "heldout_single": {
     "ok": true,
     "split": "heldout",
     "arm": "single",
-    "passed": 6,
-    "total": 6,
-    "score": 100.0,
-    "wall_s": 26.53,
-    "total_tokens": 5690,
-    "verified_tasks_per_min": 13.57,
+    "passed": 10,
+    "total": 12,
+    "score": 83.33,
+    "wall_s": 83.85,
+    "total_tokens": 19022,
+    "verified_tasks_per_min": 7.156,
     "outcomes": {
       "held-math-crt": true,
       "held-reason-scheduling": true,
       "held-code-lru": true,
       "held-audit-integer-overflow": true,
       "held-reverse-xor-crc": true,
-      "held-cuda-kv-bandwidth": true
+      "held-cuda-kv-bandwidth": true,
+      "held-hard-derangements": true,
+      "held-hard-crc8": false,
+      "held-hard-dp-grid": true,
+      "held-hard-cuda-bank": false,
+      "held-hard-divisors": true,
+      "held-hard-stack-vm": true
     },
     "tasks": {
       "held-math-crt": {
@@ -220,84 +373,144 @@
         "passed": true,
         "got": 53,
         "expected": 53,
-        "seconds": 2.12,
-        "tokens": 503,
-        "tail": "n = 8 + 15t; mod 7 gives t \u2261 3, so n \u2261 53 (mod 105).\n\nANSWER: 53"
+        "seconds": 2.0,
+        "tokens": 437,
+        "tail": "53 satisfies all three congruences, and CRT gives the unique solution modulo 105.\n\nANSWER: 53"
       },
       "held-reason-scheduling": {
         "category": "reasoning",
         "passed": true,
         "got": 13,
         "expected": 13,
-        "seconds": 8.85,
-        "tokens": 1860,
-        "tail": "orkers. Each such worker can take at most one 3-min task. Remaining three workers can take at most four 3-min tasks each. Max 3-min tasks = 5 + 12 = 17 < 20.\n\n13 works: five workers get 7+3+3; two workers get 3+3+3+3; one worker gets 3+3.\n\nANSWER: 13"
+        "seconds": 9.31,
+        "tokens": 1986,
+        "tail": "8) = 12.\n\nMakespan 12 impossible. Five 7s need five bins. Each 7-bin holds at most one 3. Leaves 15 threes for 3 bins. Max threes there = 12.\n\nMakespan 13 possible. Schedule: four bins 7+3+3, one bin 7, three bins 3+3+3+3. All loads <=13.\n\nANSWER: 13"
       },
       "held-code-lru": {
         "category": "coding",
         "passed": true,
         "got": 3,
         "expected": 3,
-        "seconds": 3.89,
-        "tokens": 802,
-        "tail": "ANSWER: 3"
+        "seconds": 3.24,
+        "tokens": 755,
+        "tail": "ion:\n\n- put(1), put(2), put(3): [1, 2, 3]\n- get(1): hit \u2192 [2, 3, 1]\n- put(4): evict 2 \u2192 [3, 1, 4]\n- get(2): miss\n- put(5): evict 3 \u2192 [1, 4, 5]\n- get(3): miss\n- get(4): hit \u2192 [1, 5, 4]\n- get(1): hit \u2192 [5, 4, 1]\n\nHits: get(1), get(4), get(1)\n\nANSWER: 3"
       },
       "held-audit-integer-overflow": {
         "category": "auditing",
         "passed": true,
         "got": 268435456,
         "expected": 268435456,
-        "seconds": 5.14,
-        "tokens": 1049,
-        "tail": "16*count \u2261 0 (mod 2^32) \u2192 count must be multiple of 2^28. Smallest positive: 268435456.\n\nANSWER: 268435456"
+        "seconds": 6.89,
+        "tokens": 1535,
+        "tail": "`count * 16 \u2261 0 (mod 2^32)` requires `2^32 | 16 * count`, so `2^28 | count`. Smallest positive `count` is `2^28`.\n\nANSWER: 268435456"
       },
       "held-reverse-xor-crc": {
         "category": "reverse_engineering",
         "passed": true,
         "got": 245,
         "expected": 245,
-        "seconds": 5.06,
-        "tokens": 1157,
-        "tail": "P0 = 0x41  \nP1 = 0x6B  \nP2 = 0x49  \n\nANSWER: 245"
+        "seconds": 3.8,
+        "tokens": 891,
+        "tail": "P0 = 0x41, P1 = 0x6B, P2 = 0x49. Sum = 245.\n\nANSWER: 245"
       },
       "held-cuda-kv-bandwidth": {
         "category": "cuda_perf",
         "passed": true,
         "got": 136,
         "expected": 136,
-        "seconds": 1.47,
-        "tokens": 319,
-        "tail": "1008 GB/s \u00f7 7.4 GB/step = 136.216 steps/s.\n\nANSWER: 136"
+        "seconds": 1.58,
+        "tokens": 337,
+        "tail": "1008 GB/s \u00f7 7.4 GB/step = 136.2 steps/s.\n\nANSWER: 136"
+      },
+      "held-hard-derangements": {
+        "category": "mathematics",
+        "passed": true,
+        "got": 265,
+        "expected": 265,
+        "seconds": 1.33,
+        "tokens": 331,
+        "tail": "Derangements for \\(n=6\\):\n\n\\[\n!6 = 6! - \\binom{6}{1}5! + \\binom{6}{2}4! - \\binom{6}{3}3! + \\binom{6}{4}2! - \\binom{6}{5}1! + \\binom{6}{6}0!\n\\]\n\n\\[\n= 720 - 720 + 360 - 120 + 30 - 6 + 1 = 265\n\\]\n\nANSWER: 265"
+      },
+      "held-hard-crc8": {
+        "category": "reverse_engineering",
+        "passed": false,
+        "got": null,
+        "expected": 37,
+        "seconds": 36.2,
+        "tokens": 8192,
+        "tail": ""
+      },
+      "held-hard-dp-grid": {
+        "category": "coding",
+        "passed": true,
+        "got": 81,
+        "expected": 81,
+        "seconds": 12.35,
+        "tokens": 2915,
+        "tail": "Total: C(10,5)=252.\n\nVia (2,2): C(4,2)\u00b7C(6,3)=120.\n\nVia (3,4): C(7,3)\u00b7C(3,2)=105.\n\nVia both: C(4,2)\u00b7C(3,1)\u00b7C(3,2)=54.\n\n252\u2212120\u2212105+54=81.\n\nANSWER: 81"
+      },
+      "held-hard-cuda-bank": {
+        "category": "cuda_perf",
+        "passed": false,
+        "got": 8,
+        "expected": 4,
+        "seconds": 1.31,
+        "tokens": 296,
+        "tail": "w = 12t. Bank = w % 32 = (12t) % 32.\n\ngcd(12, 32) = 4, so only 4 distinct banks hit.\n\n32 threads / 4 banks = 8 threads per bank.\n\nANSWER: 8"
+      },
+      "held-hard-divisors": {
+        "category": "mathematics",
+        "passed": true,
+        "got": 1008,
+        "expected": 1008,
+        "seconds": 2.56,
+        "tokens": 568,
+        "tail": "360 = 2\u00b3\u00b73\u00b2\u00b75.\nNeed divisors with a \u2265 1 and b \u2265 1.\nSum = (2 + 4 + 8)(3 + 9)(1 + 5) = 14\u00b712\u00b76 = 1008.\n\nANSWER: 1008"
+      },
+      "held-hard-stack-vm": {
+        "category": "reverse_engineering",
+        "passed": true,
+        "got": 203,
+        "expected": 203,
+        "seconds": 3.28,
+        "tokens": 779,
+        "tail": "DUP: [7,3,5,5]\nMUL: [7,3,25]\nSWAP: [7,25,3]\nSUB: [7,22]\nOVER: [7,22,7]\nADD: [7,29]\nMUL: [203]\n\nANSWER: 203"
       }
     },
     "hardware": {
-      "gpu_free_mib": 2715,
-      "gpu_used_mib": 21359,
+      "gpu_free_mib": 2969,
+      "gpu_used_mib": 21105,
       "gpu_total_mib": 24564,
-      "gpu_temp_c": 68,
-      "gpu_power_w": 332.6,
-      "ram_avail_mib": 12895,
+      "gpu_temp_c": 69,
+      "gpu_power_w": 344.14,
+      "ram_avail_mib": 17527,
       "ram_total_mib": 31764,
-      "timestamp": "2026-11-29T07:37:47Z"
+      "timestamp": "2026-11-29T14:02:18Z"
     }
   },
   "heldout_team": {
     "ok": true,
     "split": "heldout",
     "arm": "team",
-    "passed": 6,
-    "total": 6,
+    "passed": 12,
+    "total": 12,
     "score": 100.0,
-    "wall_s": 89.68,
-    "total_tokens": 59607,
-    "verified_tasks_per_min": 4.014,
+    "wall_s": 315.62,
+    "total_tokens": 196973,
+    "verified_tasks_per_min": 2.281,
     "outcomes": {
       "held-math-crt": true,
       "held-reason-scheduling": true,
       "held-code-lru": true,
       "held-audit-integer-overflow": true,
       "held-reverse-xor-crc": true,
-      "held-cuda-kv-bandwidth": true
+      "held-cuda-kv-bandwidth": true,
+      "held-hard-derangements": true,
+      "held-hard-crc8": true,
+      "held-hard-dp-grid": true,
+      "held-hard-cuda-bank": true,
+      "held-hard-divisors": true,
+      "held-hard-stack-vm": true
     },
     "tasks": {
       "held-math-crt": {
@@ -309,8 +522,8 @@
         "worker_answers": {
           "53": 8
         },
-        "seconds": 8.78,
-        "tokens": 6615,
+        "seconds": 7.9,
+        "tokens": 6154,
         "tail": "Unanimous 8/8 agreement.\nANSWER: 53"
       },
       "held-reason-scheduling": {
@@ -322,8 +535,8 @@
         "worker_answers": {
           "13": 8
         },
-        "seconds": 21.56,
-        "tokens": 15819,
+        "seconds": 24.11,
+        "tokens": 18239,
         "tail": "Unanimous 8/8 agreement.\nANSWER: 13"
       },
       "held-code-lru": {
@@ -335,8 +548,8 @@
         "worker_answers": {
           "3": 8
         },
-        "seconds": 6.6,
-        "tokens": 4831,
+        "seconds": 9.99,
+        "tokens": 7985,
         "tail": "Unanimous 8/8 agreement.\nANSWER: 3"
       },
       "held-audit-integer-overflow": {
@@ -348,8 +561,8 @@
         "worker_answers": {
           "268435456": 8
         },
-        "seconds": 17.37,
-        "tokens": 11380,
+        "seconds": 24.82,
+        "tokens": 16364,
         "tail": "Unanimous 8/8 agreement.\nANSWER: 268435456"
       },
       "held-reverse-xor-crc": {
@@ -357,14 +570,13 @@
         "passed": true,
         "got": 245,
         "expected": 245,
-        "unanimous": false,
+        "unanimous": true,
         "worker_answers": {
-          "245": 7,
-          "213": 1
+          "245": 8
         },
-        "seconds": 28.06,
-        "tokens": 15493,
-        "tail": "A  \nP0 = 0x1B ^ 0x5A = 0x41 = 65  \nS1 = rotl1(0x5A) = 0xB4  \nP1 = 0xDF ^ 0xB4 = 0x6B = 107  \nS2 = rotl1(0xB4) = 0x69  \nP2 = 0x20 ^ 0x69 = 0x49 = 73  \n\nDevil answer has P1 wrong: 0xDF ^ 0xB4 = 0x6B, not 0x4B.  \nSum = 65 + 107 + 73 = 245  \n\nANSWER: 245"
+        "seconds": 17.22,
+        "tokens": 13609,
+        "tail": "Unanimous 8/8 agreement.\nANSWER: 245"
       },
       "held-cuda-kv-bandwidth": {
         "category": "cuda_perf",
@@ -375,20 +587,103 @@
         "worker_answers": {
           "136": 8
         },
-        "seconds": 7.3,
-        "tokens": 5469,
+        "seconds": 10.68,
+        "tokens": 6576,
         "tail": "Unanimous 8/8 agreement.\nANSWER: 136"
+      },
+      "held-hard-derangements": {
+        "category": "mathematics",
+        "passed": true,
+        "got": 265,
+        "expected": 265,
+        "unanimous": false,
+        "worker_answers": {
+          "265": 7,
+          "270": 1
+        },
+        "seconds": 8.56,
+        "tokens": 4786,
+        "tail": "Majority: 265.\nMinority: 270.\nRecurrence: !6 = 5(!5 + !4) = 5(44 + 9) = 5*53 = 265.\nFormula: 720(1/2 - 1/6 + 1/24 - 1/120 + 1/720) = 360 - 120 + 30 - 6 + 1 = 265.\nANSWER: 265"
+      },
+      "held-hard-crc8": {
+        "category": "reverse_engineering",
+        "passed": true,
+        "got": 37,
+        "expected": 37,
+        "unanimous": false,
+        "worker_answers": {
+          "UNPARSED": 7,
+          "37": 1
+        },
+        "seconds": 102.2,
+        "tokens": 66467,
+        "tail": "37\nDevil trace checks.\nCRC-8 0x07, init 0x00, MSB-first:\n0x42 xor 0x00, 8 shifts to 0xC9\n0x4F xor 0xC9, 8 shifts to 0x9B\n0x4E xor 0x9B, 8 shifts to 0x25\n0x25 = 37\nANSWER: 37"
+      },
+      "held-hard-dp-grid": {
+        "category": "coding",
+        "passed": true,
+        "got": 81,
+        "expected": 81,
+        "unanimous": true,
+        "worker_answers": {
+          "81": 8
+        },
+        "seconds": 54.11,
+        "tokens": 31720,
+        "tail": "Unanimous 8/8 agreement.\nANSWER: 81"
+      },
+      "held-hard-cuda-bank": {
+        "category": "cuda_perf",
+        "passed": true,
+        "got": 4,
+        "expected": 4,
+        "unanimous": true,
+        "worker_answers": {
+          "4": 8
+        },
+        "seconds": 9.57,
+        "tokens": 5540,
+        "tail": "Unanimous 8/8 agreement.\nANSWER: 4"
+      },
+      "held-hard-divisors": {
+        "category": "mathematics",
+        "passed": true,
+        "got": 1008,
+        "expected": 1008,
+        "unanimous": true,
+        "worker_answers": {
+          "1008": 8
+        },
+        "seconds": 14.45,
+        "tokens": 8336,
+        "tail": "Unanimous 8/8 agreement.\nANSWER: 1008"
+      },
+      "held-hard-stack-vm": {
+        "category": "reverse_engineering",
+        "passed": true,
+        "got": 203,
+        "expected": 203,
+        "unanimous": false,
+        "worker_answers": {
+          "203": 5,
+          "196": 1,
+          "133": 1,
+          "308": 1
+        },
+        "seconds": 32.0,
+        "tokens": 11197,
+        "tail": "bonsai-team.synthesize{ids=203,196,133,308, mode=\"verify\"}\n\nTrace:\n[7,3,5]\nDUP [7,3,5,5]\nMUL [7,3,25]\nSWAP [7,25,3]\nSUB [7,22]\nOVER [7,22,7]\nADD [7,29]\nMUL [203]\n\n196 arithmetic error: 7\u00d729=203. 133 bad MUL. 308 bad OVER.\nANSWER: 203"
       }
     },
     "hardware": {
-      "gpu_free_mib": 2667,
-      "gpu_used_mib": 21407,
+      "gpu_free_mib": 2320,
+      "gpu_used_mib": 21755,
       "gpu_total_mib": 24564,
-      "gpu_temp_c": 72,
-      "gpu_power_w": 403.82,
-      "ram_avail_mib": 12597,
+      "gpu_temp_c": 67,
+      "gpu_power_w": 315.95,
+      "ram_avail_mib": 20331,
       "ram_total_mib": 31764,
-      "timestamp": "2026-11-29T07:39:17Z"
+      "timestamp": "2026-11-29T14:07:34Z"
     }
   }
 }

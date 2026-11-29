@@ -1,0 +1,23 @@
+# Renai settings for live bonsai-team v0.3.0 audit benchmark (8 parallel workers + orchestrator).
+version = 1
+
+[agent]
+reasoning_effort = "xhigh"
+reasoning_budget = 8192
+verify_before_done = true
+
+[context]
+reserve_output_tokens = 12288
+
+[swarm]
+max_active_subagents = 8
+
+[local]
+enabled = true
+endpoints = ["http://127.0.0.1:8080"]
+
+[plugins]
+autoload = true
+
+[plugins.approve]
+bonsai-team = ["swarm_spawn", "swarm_message", "workspace_read", "git_read", "state_read", "state_write"]

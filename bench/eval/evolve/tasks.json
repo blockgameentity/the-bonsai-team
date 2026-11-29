@@ -40,5 +40,47 @@
     "mode": "solve",
     "prompt": "An RTX 4090 (SM89, Ada Lovelace) SM has 65536 32-bit registers, max 48 warps (1536 threads) per SM, and max 24 blocks per SM. A CUDA kernel uses 256 threads per block (8 warps/block), 0 dynamic shared memory, and 64 registers per thread (allocated in blocks of 256 registers per warp, so 64*32=2048 regs/warp = 16384 regs/block). What is the maximum number of resident warps per SM for this kernel? End with one line: ANSWER: <integer>",
     "verifier": {"type": "exact_int", "expected": 32}
+  },
+  {
+    "id": "evo-hard-combinatorics",
+    "category": "mathematics",
+    "mode": "solve",
+    "prompt": "How many 8-bit binary strings start with '1' and do NOT contain three consecutive '1's ('111')? End with one line: ANSWER: <integer>",
+    "verifier": {"type": "exact_int", "expected": 68}
+  },
+  {
+    "id": "evo-hard-fnv1a",
+    "category": "reverse_engineering",
+    "mode": "solve",
+    "prompt": "Compute the 32-bit FNV-1a hash of the 6-byte ASCII string \"BONSAI\" (bytes 0x42, 0x4F, 0x4E, 0x53, 0x41, 0x49) using offset basis 0x811c9dc5 and prime 0x01000193: for each byte b, do h = ((h ^ b) * 0x01000193) mod 2^32. Output h mod 100000 in decimal. End with one line: ANSWER: <integer>",
+    "verifier": {"type": "exact_int", "expected": 11059}
+  },
+  {
+    "id": "evo-hard-dp-coins",
+    "category": "coding",
+    "mode": "solve",
+    "prompt": "In how many distinct ways (order of coins does NOT matter) can you make exact change for 37 using unlimited coins of denominations {1, 4, 7, 13}? End with one line: ANSWER: <integer>",
+    "verifier": {"type": "exact_int", "expected": 54}
+  },
+  {
+    "id": "evo-hard-cuda-smem-occ",
+    "category": "cuda_perf",
+    "mode": "solve",
+    "prompt": "An RTX 4090 (SM89) SM has 100 KB (102400 bytes) max shared memory per SM, 65536 32-bit registers, max 48 warps, and max 24 blocks per SM. A kernel launches 128 threads/block (4 warps/block), 48 registers/thread (6144 regs/block), and 18432 bytes of shared memory per block (1024-byte aligned). What is the maximum number of resident warps per SM? End with one line: ANSWER: <integer>",
+    "verifier": {"type": "exact_int", "expected": 20}
+  },
+  {
+    "id": "evo-hard-bitmix",
+    "category": "reverse_engineering",
+    "mode": "solve",
+    "prompt": "Trace this 16-bit unsigned bit-mixer starting with x = 0x1357 (4951 decimal): for i = 1, 2, 3, 4 in order, update x = (((x ^ (x >> 3)) * 5) + i * 17) & 0xFFFF. What is the final value of x in decimal? End with one line: ANSWER: <integer>",
+    "verifier": {"type": "exact_int", "expected": 2482}
+  },
+  {
+    "id": "evo-hard-bellman",
+    "category": "reasoning",
+    "mode": "solve",
+    "prompt": "Find the shortest path distance from node 0 to node 5 in the directed weighted graph with edges (u->v, weight): (0->1, 4), (0->2, 5), (1->3, 6), (2->1, -3), (2->4, 4), (3->5, 2), (4->3, -2), (4->5, 5). Note there are negative edges but no negative cycles. End with one line: ANSWER: <integer>",
+    "verifier": {"type": "exact_int", "expected": 9}
   }
 ]

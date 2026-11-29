@@ -1,0 +1,206 @@
+{
+  "ok": true,
+  "split": "evolve",
+  "arm": "team",
+  "passed": 11,
+  "total": 12,
+  "score": 91.67,
+  "wall_s": 518.29,
+  "total_tokens": 342366,
+  "verified_tasks_per_min": 1.273,
+  "outcomes": {
+    "evo-math-modular": true,
+    "evo-reason-minority-trap": true,
+    "evo-code-interval-merge": true,
+    "evo-audit-race-window": true,
+    "evo-reverse-bitpack": true,
+    "evo-cuda-sm89-occupancy": true,
+    "evo-hard-combinatorics": true,
+    "evo-hard-fnv1a": false,
+    "evo-hard-dp-coins": true,
+    "evo-hard-cuda-smem-occ": true,
+    "evo-hard-bitmix": true,
+    "evo-hard-bellman": true
+  },
+  "tasks": {
+    "evo-math-modular": {
+      "category": "mathematics",
+      "passed": true,
+      "got": 12,
+      "expected": 12,
+      "unanimous": true,
+      "worker_answers": {
+        "12": 8
+      },
+      "seconds": 12.04,
+      "tokens": 7629,
+      "tail": "Unanimous 8/8 parsed agreement.\nANSWER: 12"
+    },
+    "evo-reason-minority-trap": {
+      "category": "reasoning",
+      "passed": true,
+      "got": 245,
+      "expected": 245,
+      "unanimous": true,
+      "worker_answers": {
+        "245": 8
+      },
+      "seconds": 48.79,
+      "tokens": 31074,
+      "tail": "Unanimous 8/8 parsed agreement.\nANSWER: 245"
+    },
+    "evo-code-interval-merge": {
+      "category": "coding",
+      "passed": true,
+      "got": 10,
+      "expected": 10,
+      "unanimous": true,
+      "worker_answers": {
+        "10": 8
+      },
+      "seconds": 11.49,
+      "tokens": 7411,
+      "tail": "Unanimous 8/8 parsed agreement.\nANSWER: 10"
+    },
+    "evo-audit-race-window": {
+      "category": "auditing",
+      "passed": true,
+      "got": 1,
+      "expected": 1,
+      "unanimous": true,
+      "worker_answers": {
+        "1": 8
+      },
+      "seconds": 54.02,
+      "tokens": 32667,
+      "tail": "Unanimous 8/8 parsed agreement.\nANSWER: 1"
+    },
+    "evo-reverse-bitpack": {
+      "category": "reverse_engineering",
+      "passed": true,
+      "got": 3389,
+      "expected": 3389,
+      "unanimous": true,
+      "worker_answers": {
+        "3389": 8
+      },
+      "seconds": 37.15,
+      "tokens": 27349,
+      "tail": "Unanimous 8/8 parsed agreement.\nANSWER: 3389"
+    },
+    "evo-cuda-sm89-occupancy": {
+      "category": "cuda_perf",
+      "passed": true,
+      "got": 32,
+      "expected": 32,
+      "unanimous": true,
+      "worker_answers": {
+        "32": 8
+      },
+      "seconds": 20.61,
+      "tokens": 13252,
+      "tail": "Unanimous 8/8 parsed agreement.\nANSWER: 32"
+    },
+    "evo-hard-combinatorics": {
+      "category": "mathematics",
+      "passed": true,
+      "got": 68,
+      "expected": 68,
+      "unanimous": true,
+      "worker_answers": {
+        "68": 7
+      },
+      "seconds": 49.77,
+      "tokens": 34196,
+      "tail": "Unanimous 7/8 parsed agreement.\nANSWER: 68"
+    },
+    "evo-hard-fnv1a": {
+      "category": "reverse_engineering",
+      "passed": false,
+      "got": 56613,
+      "expected": 11059,
+      "unanimous": false,
+      "worker_answers": {
+        "43085": 1,
+        "56613": 1,
+        "25883": 1,
+        "1025": 1,
+        "6001": 1,
+        "20568": 1,
+        "27124": 1,
+        "55743": 1
+      },
+      "seconds": 99.39,
+      "tokens": 59127,
+      "tail": "ANSWER: 56613"
+    },
+    "evo-hard-dp-coins": {
+      "category": "coding",
+      "passed": true,
+      "got": 54,
+      "expected": 54,
+      "unanimous": true,
+      "worker_answers": {
+        "54": 8
+      },
+      "seconds": 48.88,
+      "tokens": 38573,
+      "tail": "Unanimous 8/8 parsed agreement.\nANSWER: 54"
+    },
+    "evo-hard-cuda-smem-occ": {
+      "category": "cuda_perf",
+      "passed": true,
+      "got": 20,
+      "expected": 20,
+      "unanimous": true,
+      "worker_answers": {
+        "20": 8
+      },
+      "seconds": 41.7,
+      "tokens": 25666,
+      "tail": "Unanimous 8/8 parsed agreement.\nANSWER: 20"
+    },
+    "evo-hard-bitmix": {
+      "category": "reverse_engineering",
+      "passed": true,
+      "got": 2482,
+      "expected": 2482,
+      "unanimous": false,
+      "worker_answers": {
+        "2482": 2,
+        "30716": 1,
+        "567": 1,
+        "46067": 1,
+        "13361": 1,
+        "28992": 1,
+        "65057": 1
+      },
+      "seconds": 79.88,
+      "tokens": 55870,
+      "tail": "2482\n\nx0=0x1357\ni=1: x^(x>>3)=0x113D; (0x113D*5+17)&0xFFFF=0x5642\ni=2: x^(x>>3)=0x5C8A; (0x5C8A*5+34)&0xFFFF=0xCED4\ni=3: x^(x>>3)=0xD70E; (0xD70E*5+51)&0xFFFF=0x3379\ni=4: x^(x>>3)=0x3516; (0x3516*5+68)&0xFFFF=0x09B2\n\nANSWER: 2482"
+    },
+    "evo-hard-bellman": {
+      "category": "reasoning",
+      "passed": true,
+      "got": 9,
+      "expected": 9,
+      "unanimous": true,
+      "worker_answers": {
+        "9": 8
+      },
+      "seconds": 14.56,
+      "tokens": 9552,
+      "tail": "Unanimous 8/8 parsed agreement.\nANSWER: 9"
+    }
+  },
+  "hardware": {
+    "gpu_free_mib": 2451,
+    "gpu_used_mib": 21624,
+    "gpu_total_mib": 24564,
+    "gpu_temp_c": 73,
+    "gpu_power_w": 363.92,
+    "ram_avail_mib": 18102,
+    "ram_total_mib": 31764,
+    "timestamp": "2026-11-29T14:52:05Z"
+  }
+}

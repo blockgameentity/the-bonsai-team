@@ -89,10 +89,11 @@ def _chat_bonsai(
     base_url: str = "http://127.0.0.1:8080",
     model: str = "bonsai2.5-27b-uncensored-caveman",
     max_tokens: int = 8192,
+    thinking_budget: int | None = 6144,
     temperature: float = 0.6,
     seed: int = 42,
 ) -> dict[str, Any]:
-    body = {
+    body: dict[str, Any] = {
         "model": model,
         "messages": messages,
         "max_tokens": max_tokens,
@@ -105,6 +106,8 @@ def _chat_bonsai(
             "thinking_style": "draft",
         },
     }
+    if thinking_budget is not None:
+        body["thinking_budget"] = thinking_budget
     req = urllib.request.Request(
         f"{base_url}/v1/chat/completions",
         data=json.dumps(body).encode(),
@@ -200,26 +203,42 @@ def evaluate_harness(
             wt0 = time.time()
             with cf.ThreadPoolExecutor(max_workers=len(strategies)) as pool:
                 w_out = list(pool.map(lambda p: run_worker(*p), enumerate(strategies)))
-            # Deterministic synthesis mirror (same logic as bonsai-team.synthesize in init.luau)
+            # Deterministic synthesis mirror (matches bonsai-team v0.3.0: evidence-weighted,
+            # excludes UNPARSED from candidate clusters so truncated workers never outvote valid ones).
+            high_ev_roles = {"verify", "trap", "devil", "cases"}
             clusters: dict[str, list[dict[str, Any]]] = {}
+            unparsed_roles: list[str] = []
             for w in w_out:
-                key = str(w["got"]) if w["got"] is not None else "UNPARSED"
-                clusters.setdefault(key, []).append(w)
-            sorted_clusters = sorted(clusters.items(), key=lambda kv: len(kv[1]), reverse=True)
-            unanimous = len(sorted_clusters) == 1 and sorted_clusters[0][0] != "UNPARSED"
+                if w["got"] is None:
+                    unparsed_roles.append(w["role"])
+                    continue
+                clusters.setdefault(str(w["got"]), []).append(w)
 
-            # Orchestrator synthesis turn (only skipped if all 8 parsed workers agree unanimously)
+            def _cluster_score(members: list[dict[str, Any]]) -> float:
+                proof_cnt = sum(
+                    1
+                    for m in members
+                    if m["role"] in high_ev_roles
+                    or any(k in m["content"].lower() for k in ("counterexample", "verif", "substitut", "edge case"))
+                )
+                return len(members) + 1.5 * proof_cnt
+
+            sorted_clusters = sorted(clusters.items(), key=lambda kv: (_cluster_score(kv[1]), len(kv[1])), reverse=True)
+            unanimous = len(sorted_clusters) == 1 and len(sorted_clusters[0][1]) >= 2
+
+            # Orchestrator synthesis turn (skipped when all parsed workers agree unanimously)
             if unanimous:
-                final_text = f"Unanimous 8/8 agreement.\nANSWER: {sorted_clusters[0][0]}"
+                final_text = f"Unanimous {len(sorted_clusters[0][1])}/{len(w_out)} parsed agreement.\nANSWER: {sorted_clusters[0][0]}"
                 orch_toks = 0
             else:
-                digest_lines = [f"Merge guidance: {merge_hint}", "", "Worker clusters:"]
+                digest_lines = [f"Merge guidance: {merge_hint}", "", "Parsed worker clusters (ranked by evidence score):"]
                 for ans_key, members in sorted_clusters:
                     roles = [m["role"] for m in members]
-                    digest_lines.append(f"- Answer `{ans_key}` ({len(members)}/8 workers: {', '.join(roles)})")
-                    # Include compact proof excerpt from the highest-evidence member of each cluster
-                    rep = members[0]["content"][-450:]
-                    digest_lines.append(f"  Excerpt ({members[0]['role']}): {rep}")
+                    digest_lines.append(f"- Answer `{ans_key}` ({len(members)}/{len(w_out)} workers: {', '.join(roles)})")
+                    rep_m = next((m for m in members if m["role"] in high_ev_roles), members[0])
+                    digest_lines.append(f"  Excerpt ({rep_m['role']}): {rep_m['content'][-450:]}")
+                if unparsed_roles:
+                    digest_lines.append(f"- Unparsed/truncated workers ({len(unparsed_roles)}): {', '.join(unparsed_roles)}")
                 orch_prompt = (
                     "You are the lead orchestrator synthesizing 8 parallel worker reports.\n"
                     "Do NOT blindly trust majority vote: independently check any minority answer that "
@@ -228,7 +247,14 @@ def evaluate_harness(
                     + "\n".join(digest_lines)
                     + "\n\nVerify carefully and end with one line: ANSWER: <integer>"
                 )
-                orch = _chat_bonsai([{"role": "user", "content": orch_prompt}], base_url=base_url, seed=5000 + idx)
+                orch = _chat_bonsai(
+                    [{"role": "user", "content": orch_prompt}],
+                    base_url=base_url,
+                    max_tokens=12288,
+                    thinking_budget=9216,
+                    temperature=0.2,
+                    seed=5000 + idx,
+                )
                 final_text = orch["content"]
                 orch_toks = int(orch["usage"].get("completion_tokens") or 0)
 

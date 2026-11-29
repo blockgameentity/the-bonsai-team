@@ -1,0 +1,187 @@
+{
+  "cli": {
+    "mtp3": {
+      "rounds": 448,
+      "drafted": 1362,
+      "accepted": 571,
+      "acceptance_rate_pct": 41.92,
+      "tokens_per_round": 2.275,
+      "accepted_by_pos": [
+        285,
+        168,
+        106
+      ],
+      "sample_out_prefix": ""
+    },
+    "dspine15_upstream": {
+      "rounds": 427,
+      "drafted": 6285,
+      "accepted": 593,
+      "acceptance_rate_pct": 9.44,
+      "tokens_per_round": 2.389,
+      "accepted_by_pos": [
+        230,
+        116,
+        75,
+        49,
+        33,
+        21,
+        16,
+        12,
+        9,
+        8,
+        7,
+        6,
+        4,
+        4,
+        3
+      ],
+      "sample_out_prefix": ""
+    },
+    "dspine15_lora_v2": {
+      "rounds": 339,
+      "drafted": 4973,
+      "accepted": 681,
+      "acceptance_rate_pct": 13.69,
+      "tokens_per_round": 3.009,
+      "accepted_by_pos": [
+        228,
+        142,
+        95,
+        64,
+        41,
+        28,
+        19,
+        15,
+        12,
+        9,
+        6,
+        6,
+        6,
+        6,
+        4
+      ],
+      "sample_out_prefix": ""
+    },
+    "dspine15_lora_v4": {
+      "rounds": 378,
+      "drafted": 5480,
+      "accepted": 642,
+      "acceptance_rate_pct": 11.72,
+      "tokens_per_round": 2.698,
+      "accepted_by_pos": [
+        229,
+        135,
+        97,
+        52,
+        33,
+        22,
+        18,
+        16,
+        8,
+        6,
+        6,
+        6,
+        5,
+        5,
+        4
+      ],
+      "sample_out_prefix": ""
+    }
+  },
+  "serve": {
+    "sfu_spin_mtp3": {
+      "capacity": "KV 462,336 tokens, rk4v4, auto | pages 7,224/33,554,431 | runtime 10.5 GiB | free 2.71 GiB",
+      "concurrency": {
+        "1": {
+          "tokens": 384,
+          "wall_s": 2.27,
+          "agg_tok_s": 169.4,
+          "per_stream_tok_s": 169.4
+        },
+        "4": {
+          "tokens": 1536,
+          "wall_s": 3.2,
+          "agg_tok_s": 479.49,
+          "per_stream_tok_s": 119.87
+        },
+        "8": {
+          "tokens": 3072,
+          "wall_s": 4.18,
+          "agg_tok_s": 735.27,
+          "per_stream_tok_s": 91.91
+        }
+      }
+    },
+    "sfu_spin_v4_k15": {
+      "capacity": "KV 274,816 tokens, rk4v4, auto | pages 4,294/33,554,431 | runtime 8.63 GiB | free 2.43 GiB",
+      "concurrency": {
+        "1": {
+          "tokens": 384,
+          "wall_s": 2.48,
+          "agg_tok_s": 154.81,
+          "per_stream_tok_s": 154.81
+        },
+        "4": {
+          "tokens": 1536,
+          "wall_s": 6.53,
+          "agg_tok_s": 235.14,
+          "per_stream_tok_s": 58.78
+        },
+        "8": {
+          "tokens": 3072,
+          "wall_s": 9.91,
+          "agg_tok_s": 310.0,
+          "per_stream_tok_s": 38.75
+        }
+      }
+    },
+    "sfu_spin_v4_k7": {
+      "capacity": "KV 271,232 tokens, rk4v4, auto | pages 4,238/33,554,431 | runtime 8.63 GiB | free 2.47 GiB",
+      "concurrency": {
+        "1": {
+          "tokens": 384,
+          "wall_s": 2.39,
+          "agg_tok_s": 160.92,
+          "per_stream_tok_s": 160.92
+        },
+        "4": {
+          "tokens": 1536,
+          "wall_s": 4.29,
+          "agg_tok_s": 358.18,
+          "per_stream_tok_s": 89.55
+        },
+        "8": {
+          "tokens": 3072,
+          "wall_s": 6.1,
+          "agg_tok_s": 503.85,
+          "per_stream_tok_s": 62.98
+        }
+      }
+    },
+    "sfu_spin_v4_k6": {
+      "capacity": "KV 272,512 tokens, rk4v4, auto | pages 4,258/33,554,431 | runtime 8.63 GiB | free 2.52 GiB",
+      "concurrency": {
+        "1": {
+          "tokens": 384,
+          "wall_s": 2.71,
+          "agg_tok_s": 141.5,
+          "per_stream_tok_s": 141.5
+        },
+        "4": {
+          "tokens": 1536,
+          "wall_s": 3.88,
+          "agg_tok_s": 395.9,
+          "per_stream_tok_s": 98.97
+        },
+        "8": {
+          "tokens": 3072,
+          "wall_s": 6.02,
+          "agg_tok_s": 510.71,
+          "per_stream_tok_s": 63.84
+        }
+      }
+    }
+  },
+  "exact_distribution_match_temp0": true
+}
