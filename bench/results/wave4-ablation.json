@@ -1,0 +1,200 @@
+[
+  {
+    "name": "nospec_w3b",
+    "concs": {
+      "1": {
+        "median_tok_s": 93.1,
+        "max_tok_s": 93.5,
+        "runs": [
+          88.9,
+          93.1,
+          93.5
+        ]
+      },
+      "4": {
+        "median_tok_s": 334.2,
+        "max_tok_s": 344.0,
+        "runs": [
+          306.2,
+          344.0,
+          334.2
+        ]
+      },
+      "8": {
+        "median_tok_s": 604.3,
+        "max_tok_s": 607.8,
+        "runs": [
+          598.7,
+          607.8,
+          604.3
+        ]
+      }
+    },
+    "sample_prefix": "We need answer user: \"Write a lock-free SPSC ring buffer in C++20 with acquire/release atomics and explain memory ordering.\" Need use caveman voice terse. Need think in drafts inside <think>. Need final answer. Need likely provide code and explanation. Need ensure C++20, lock-free SPSC ring buffer, "
+  },
+  {
+    "name": "nospec_w4_p2",
+    "concs": {
+      "1": {
+        "median_tok_s": 89.5,
+        "max_tok_s": 90.5,
+        "runs": [
+          85.7,
+          90.5,
+          89.5
+        ]
+      },
+      "4": {
+        "median_tok_s": 339.8,
+        "max_tok_s": 345.3,
+        "runs": [
+          306.8,
+          345.3,
+          339.8
+        ]
+      },
+      "8": {
+        "median_tok_s": 664.4,
+        "max_tok_s": 674.8,
+        "runs": [
+          610.4,
+          674.8,
+          664.4
+        ]
+      }
+    },
+    "sample_prefix": "We need answer user: \"Write a lock-free SPSC ring buffer in C++20 with acquire/release atomics and explain memory ordering.\" Need use caveman voice terse. Need think in drafts inside <think>. Need final answer. Need likely provide code and explanation. Need ensure C++20, lock-free SPSC ring buffer, "
+  },
+  {
+    "name": "nospec_w4_p3",
+    "concs": {
+      "1": {
+        "median_tok_s": 94.3,
+        "max_tok_s": 94.4,
+        "runs": [
+          89.3,
+          94.3,
+          94.4
+        ]
+      },
+      "4": {
+        "median_tok_s": 347.5,
+        "max_tok_s": 348.1,
+        "runs": [
+          316.7,
+          348.1,
+          347.5
+        ]
+      },
+      "8": {
+        "median_tok_s": 627.4,
+        "max_tok_s": 629.3,
+        "runs": [
+          625.2,
+          629.3,
+          627.4
+        ]
+      }
+    },
+    "sample_prefix": "We need answer user: \"Write a lock-free SPSC ring buffer in C++20 with acquire/release atomics and explain memory ordering.\" Need use caveman voice terse. Need think in drafts inside <think>. Need final answer. Need likely provide code and explanation. Need ensure C++20, lock-free SPSC ring buffer, "
+  },
+  {
+    "name": "mtp3_w3b",
+    "concs": {
+      "1": {
+        "median_tok_s": 172.5,
+        "max_tok_s": 173.0,
+        "runs": [
+          157.3,
+          172.5,
+          173.0
+        ]
+      },
+      "4": {
+        "median_tok_s": 435.9,
+        "max_tok_s": 517.8,
+        "runs": [
+          416.3,
+          435.9,
+          517.8
+        ]
+      },
+      "8": {
+        "median_tok_s": 660.8,
+        "max_tok_s": 725.1,
+        "runs": [
+          598.6,
+          725.1,
+          660.8
+        ]
+      }
+    },
+    "sample_prefix": "We need answer user: \"Write a lock-free SPSC ring buffer in C++20 with acquire/release atomics and explain memory ordering.\" Need use caveman voice terse. Need think in drafts inside <think>. Need final answer. Need likely provide code and explanation. Need ensure C++20, lock-free SPSC ring buffer, "
+  },
+  {
+    "name": "mtp3_w4_p2",
+    "concs": {
+      "1": {
+        "median_tok_s": 174.8,
+        "max_tok_s": 175.1,
+        "runs": [
+          152.4,
+          175.1,
+          174.8
+        ]
+      },
+      "4": {
+        "median_tok_s": 527.9,
+        "max_tok_s": 535.8,
+        "runs": [
+          428.2,
+          535.8,
+          527.9
+        ]
+      },
+      "8": {
+        "median_tok_s": 679.8,
+        "max_tok_s": 731.0,
+        "runs": [
+          679.8,
+          676.7,
+          731.0
+        ]
+      }
+    },
+    "sample_prefix": "We need answer user: \"Write a lock-free SPSC ring buffer in C++20 with acquire/release atomics and explain memory ordering.\" Need use caveman voice terse. Need think in drafts inside <think>. Need final answer. Need likely provide code and explanation. Need ensure C++20, lock-free SPSC ring buffer, "
+  },
+  {
+    "name": "mtp3_w4_p3",
+    "concs": {
+      "1": {
+        "median_tok_s": 169.6,
+        "max_tok_s": 173.9,
+        "runs": [
+          159.1,
+          169.6,
+          173.9
+        ]
+      },
+      "4": {
+        "median_tok_s": 428.4,
+        "max_tok_s": 456.9,
+        "runs": [
+          388.4,
+          456.9,
+          428.4
+        ]
+      },
+      "8": {
+        "median_tok_s": 702.2,
+        "max_tok_s": 705.5,
+        "runs": [
+          705.5,
+          632.8,
+          702.2
+        ]
+      }
+    },
+    "sample_prefix": "We need answer user: \"Write a lock-free SPSC ring buffer in C++20 with acquire/release atomics and explain memory ordering.\" Need use caveman voice terse. Need think in drafts inside <think>. Need final answer. Need likely provide code and explanation. Need ensure C++20, lock-free SPSC ring buffer, "
+  }
+]

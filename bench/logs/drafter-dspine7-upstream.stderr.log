@@ -1,0 +1,9 @@
+2026-11-29 08:30:03.103  INFO  build 2026-11-28.1+2026-11-28.1-146-g16a884e1-dirty (nvcc 13.5.37, 89)
+2026-11-29 08:30:03.157  INFO  starting engine
+2026-11-29 08:30:03.337  INFO  engine | device profile nvidia-geforce-rtx-4090-sm89: 167 routed keys (built in: RTX 4090 at 450 W, 2026-09-25; unified routes and two-stage GDN at 300 to 450 W, 2026-09-27; Q4_K matrix and MoE async tiles at 450 W, 2026-11-06; GGUF, NVFP4 W4A8-int and cuBLAS prefill routes at 450 W, 2026-11-19; NVFP4 matrix and MoE async tiles at 450 W, 2026-11-23; calibrated route catalog at 450 W, 2026-11-23; MoE vector columns at 450 W, 2026-11-24; PTQ1_0 matrix async tiles at 450 W, 2026-11-24; ternary small-T 33-64 columns at 450 W, 2026-11-28)
+2026-11-29 08:30:03.809  INFO  loading weights | 6.97 GiB
+2026-11-29 08:30:04.987  INFO  weights ready | 6.97 GiB | 1.2s | 5.92 GiB/s
+2026-11-29 08:30:04.988  INFO  loading weights | 2.27 GiB
+2026-11-29 08:30:05.706  INFO  weights ready | 2.27 GiB | 718 ms | 3.16 GiB/s
+2026-11-29 08:30:06.021  ERROR startup failed | finalizing target | 312 ms
+2026-11-29 08:30:06.146  ERROR minimum Engine runtime reservation requires 13015773184 bytes in addition to 2684354560 bytes of automatic headroom, but only 12861440000 bytes are available after weights; lower --max-context or --kv-headroom-mib (the default --device-snapshot-slots was already lowered from 10 to 1)

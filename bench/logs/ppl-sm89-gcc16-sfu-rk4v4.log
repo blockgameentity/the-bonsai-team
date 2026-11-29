@@ -1,0 +1,35 @@
+build 2026-11-28.1-147-gdda760b3-dirty (nvcc 13.5.37, 89)
+starting engine
+engine | device profile nvidia-geforce-rtx-4090-sm89: 167 routed keys (built in: RTX 4090 at 450 W, 2026-09-25; unified routes and two-stage GDN at 300 to 450 W, 2026-09-27; Q4_K matrix and MoE async tiles at 450 W, 2026-11-06; GGUF, NVFP4 W4A8-int and cuBLAS prefill routes at 450 W, 2026-11-19; NVFP4 matrix and MoE async tiles at 450 W, 2026-11-23; calibrated route catalog at 450 W, 2026-11-23; MoE vector columns at 450 W, 2026-11-24; PTQ1_0 matrix async tiles at 450 W, 2026-11-24; ternary small-T 33-64 columns at 450 W, 2026-11-28)
+loading weights | 6.70 GiB
+weights ready | 6.70 GiB | 1.2s | 5.73 GiB/s
+engine ready | bonsai2.5-27b-uncensored-caveman | total 2.2s | weights 6.70 GiB | CUDA sync auto
+preparing corpus
+corpus ready | 4 streams | 261,171 input tokens | 261,167 scored tokens | 124 windows | 81.4 ms
+scoring | 4 streams | 261,167 tokens | 124 windows
+scoring | 32,767/261,167 tokens | 15/124 windows | PPL 10.4376 | 3.11k tok/s | elapsed 10.5s | ETA 1m 13.5s
+scoring | 63,487/261,167 tokens | 30/124 windows | PPL 11.3989 | 3.02k tok/s | elapsed 21.1s | ETA 1m 5.5s
+[1/4] wikitext-00 | 65,304 scored tokens | PPL 11.304 | 21.7s
+scoring | 96,023/261,167 tokens | 45/124 windows | PPL 10.3656 | 3.04k tok/s | elapsed 31.6s | ETA 54.4s
+scoring | 126,743/261,167 tokens | 60/124 windows | PPL 10.2616 | 3.01k tok/s | elapsed 42.1s | ETA 44.7s
+[2/4] pg19-00 | 65,455 scored tokens | PPL 9.36716 | 21.8s
+scoring | 159,430/261,167 tokens | 75/124 windows | PPL 10.7715 | 3.02k tok/s | elapsed 52.8s | ETA 33.7s
+scoring | 190,150/261,167 tokens | 90/124 windows | PPL 9.8534 | 3.00k tok/s | elapsed 1m 3.4s | ETA 23.7s
+[3/4] zhwiki-00 | 65,510 scored tokens | PPL 9.46497 | 21.9s
+scoring | 222,892/261,167 tokens | 105/124 windows | PPL 8.1531 | 3.01k tok/s | elapsed 1m 14.0s | ETA 12.7s
+scoring | 253,612/261,167 tokens | 120/124 windows | PPL 6.8709 | 3.00k tok/s | elapsed 1m 24.7s | ETA 2.5s
+[4/4] ninfer-00 | 64,898 scored tokens | PPL 1.89665 | 22.0s
+scoring complete | 261,167 tokens | 124 windows | PPL 6.61896 | 1m 27.5s | 2.99k tok/s
+Perplexity result
+artifact: bonsai2.5-27b-uncensored-caveman
+kv: rotated-lloyd4g64-v4g32, corpus: ninfer-ppl-1m-v1 / quick, context/stride: 4096/2048
+
+domain                            tokens        mean_nll             ppl
+chinese_reference                  65510        2.247598        9.464971
+english_long_form                  65455        2.237210        9.367163
+english_reference                  65304        2.425152       11.303952
+ninfer_code                        64898        0.640089        1.896650
+overall                           261167        1.889938        6.618957
+
+score rate: 2985.4 tok/s
+report: "/home/desu/proj/the-bonsai-team/bench/logs/ppl-sm89-gcc16-sfu-rk4v4-ppl/report.json"

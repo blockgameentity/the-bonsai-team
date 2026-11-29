@@ -1,0 +1,1 @@
+{"type":"error","category":"runtime","message":"context projection failed: context budget cannot hold the pinned material: 107 token(s) required, 0 available (107 over). Pinned: current_intent, unresolved_failure, unresolved_failure. Drop or shorten one of these — or shrink the brief and re-run — so the projection has room; a partial pin is never sent.","exit_code":1}
