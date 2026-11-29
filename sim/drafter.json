@@ -1,7 +1,7 @@
 {
   "schema": "sim-v1-arxiv-2611.18856",
   "domain": "drafter",
-  "next_id": 4,
+  "next_id": 5,
   "carried_from": null,
   "aliases": {},
   "problems": [
@@ -220,6 +220,55 @@
           ],
           "rejected_reason": "",
           "timestamp": "2026-11-29T12:35:56Z"
+        }
+      ]
+    },
+    {
+      "id": "P4",
+      "name": "DSpine-15 LoRA v3 (r=64 + unfrozen norms + bridge TF + label smoothing + 240 repo snippets)",
+      "opened_round": 4,
+      "domain": "drafter",
+      "attempts": [
+        {
+          "round": 4,
+          "sample": 1,
+          "accepted": false,
+          "backfilled": false,
+          "what": "Trained DSpine-15 LoRA v3 on 337 train seqs (501K tok, 240 repo-mined snippets) with r=64, --unfreeze-norms, --bridge-tf-prob 0.40, --label-smoothing 0.02, 16 epochs (8.92 GiB VRAM).",
+          "rationale": "Hypothesized 3x data + higher rank + unfrozen RMSNorms + bridge teacher forcing + label smoothing would push live k=15 acceptance past v2 (3.009 tok/round).",
+          "files": [
+            "bench/results/dspine15_lora_v3_sfu_spin.json"
+          ],
+          "predicted": [
+            "live_k15_beats_v2"
+          ],
+          "fixed": [],
+          "missed": [
+            "live_k15_beats_v2"
+          ],
+          "passed": 0,
+          "total": 1,
+          "domain": "drafter",
+          "policy": "frontier_bootstrap",
+          "benchmark": "dspine15_lora_v3_sfu_spin",
+          "source_revision": "da87698",
+          "metrics_before": {
+            "cli_k15_acc_pct": 13.69,
+            "cli_k15_tok_per_round": 3.009
+          },
+          "metrics_after": {
+            "cli_k15_acc_pct": 12.5,
+            "cli_k15_tok_per_round": 2.784,
+            "val_E_acc15_in_dist": 5.045
+          },
+          "tradeoffs": "",
+          "lessons": [
+            "Do NOT unfreeze final_norm or add label smoothing when training DSpine without modeling NInfer-all second-pass dspine_path refinement: norm scale shifts and flattened top-16 margins degrade live serial refinement.",
+            "Keep validation split strictly out-of-distribution from repo-mined boilerplate so val tracks live CLI acceptance faithfully.",
+            "Promoted v2 (3.009 tok/round) with draft-tokens=6 in configs/bonsai2.5-dspine-lora.ini (215.8 tok/s at c=1, +32.4% over MTP 3)."
+          ],
+          "rejected_reason": "Regressed live out-of-distribution CLI acceptance vs v2 (2.784 vs 3.009 tok/round, 12.50% vs 13.69%) despite strong in-distribution val (5.045).",
+          "timestamp": "2026-11-29T13:20:19Z"
         }
       ]
     }
