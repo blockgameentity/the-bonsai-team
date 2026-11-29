@@ -1,7 +1,7 @@
 {
   "schema": "sim-v1-arxiv-2611.18856",
   "domain": "engine",
-  "next_id": 3,
+  "next_id": 4,
   "carried_from": null,
   "aliases": {},
   "problems": [
@@ -185,6 +185,67 @@
           "lessons": "Never reduce kv-headroom-mib below 2560 MiB or cuda-graph-allowance-mib below 320 MiB on this desktop.",
           "rejected_reason": "Tripped Wayfire desktop VRAM watchdog at 933 MiB free",
           "timestamp": "2026-11-29T07:00:51Z"
+        }
+      ]
+    },
+    {
+      "id": "P3",
+      "name": "SM89 SFU transcendental & BF16 residual-add compile-time optimization",
+      "opened_round": 3,
+      "domain": "engine",
+      "attempts": [
+        {
+          "round": 3,
+          "sample": 1,
+          "accepted": true,
+          "backfilled": false,
+          "what": "Built build-sm89-gcc16-sfu and promoted ninfer-sfu to default in nix/flake.nix & scripts/serve.sh with NINFER_SFU_SIGMOID_SILU=ON, NINFER_SFU_SOFTPLUS=ON, NINFER_BF16_RESIDUAL_ADD=ON.",
+          "rationale": "Offloads SiLU/sigmoid/GDN softplus to Ada SM89 SFU units and fuses BF16 residual additions without FP32 round-trip.",
+          "files": [
+            "nix/flake.nix",
+            "scripts/serve.sh",
+            "bench/results/ppl-sm89-gcc16-sfu-rk4v4.json",
+            "bench/results/sm89-gcc16-sfu-conc.json"
+          ],
+          "predicted": [
+            "prefill_speedup",
+            "decode_speedup_c1_c8",
+            "perplexity_preserved"
+          ],
+          "fixed": [
+            "prefill_speedup",
+            "decode_speedup_c1_c8",
+            "perplexity_preserved"
+          ],
+          "missed": [],
+          "passed": 3,
+          "total": 3,
+          "domain": "engine",
+          "policy": "frontier_bootstrap",
+          "benchmark": "ppl_and_conc_1_4_8_512tok",
+          "source_revision": "93773d8",
+          "metrics_before": {
+            "ppl": 6.617193,
+            "score_rate_tok_s": 2625.1,
+            "c1_tok_s": 207.0,
+            "c4_tok_s": 491.4,
+            "c8_tok_s": 712.6
+          },
+          "metrics_after": {
+            "ppl": 6.618957,
+            "score_rate_tok_s": 2985.4,
+            "c1_tok_s": 247.7,
+            "c4_tok_s": 485.4,
+            "c8_tok_s": 798.0
+          },
+          "tradeoffs": [
+            "Perplexity delta is +0.00176 (+0.027%), negligible BF16 rounding; c=4 essentially flat (-1.2%)."
+          ],
+          "lessons": [
+            "SM89 SFU + BF16 residual add delivers +13.7% prefill, +19.7% c=1 decode, and +12.0% c=8 decode on RTX 4090 with zero meaningful perplexity loss."
+          ],
+          "rejected_reason": "",
+          "timestamp": "2026-11-29T08:52:11Z"
         }
       ]
     }

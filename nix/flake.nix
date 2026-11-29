@@ -162,7 +162,7 @@
     in
     {
       packages.${system} = {
-        default = ninfer;
+        default = ninfer-sfu;
         inherit ninfer ninfer-sfu ninfer-convert;
       };
 

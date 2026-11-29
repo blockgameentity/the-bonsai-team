@@ -13,7 +13,9 @@ if [ $# -gt 0 ] && [ "${1#--}" = "$1" ]; then config=$1; shift; fi
 ulimit -l unlimited 2>/dev/null || true
 serve="${NINFER_SERVE_BIN:-}"
 if [ -z "$serve" ]; then
-  if [ -x /home/desu/proj/ninfer-all/build-sm89-gcc16/apps/ninfer-serve ]; then
+  if [ -x /home/desu/proj/ninfer-all/build-sm89-gcc16-sfu/apps/ninfer-serve ]; then
+    serve=/home/desu/proj/ninfer-all/build-sm89-gcc16-sfu/apps/ninfer-serve
+  elif [ -x /home/desu/proj/ninfer-all/build-sm89-gcc16/apps/ninfer-serve ]; then
     serve=/home/desu/proj/ninfer-all/build-sm89-gcc16/apps/ninfer-serve
   else
     serve="$(nix build ./nix --no-link --print-out-paths)/bin/ninfer-serve"
