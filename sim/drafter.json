@@ -1,7 +1,7 @@
 {
   "schema": "sim-v1-arxiv-2611.18856",
   "domain": "drafter",
-  "next_id": 2,
+  "next_id": 3,
   "carried_from": null,
   "aliases": {},
   "problems": [
@@ -83,6 +83,79 @@
           "lessons": "For 8-agent 512K serving on RTX 4090 with Wayfire desktop headroom, MTP 3 is strictly required; DSpine is only viable at <=4 lanes or <=256K context (adaptive selection by concurrency).",
           "rejected_reason": "Exceeded RTX 4090 24 GB VRAM budget at 8 lanes x 512K + 2.5 GiB desktop headroom",
           "timestamp": "2026-11-29T07:31:56Z"
+        }
+      ]
+    },
+    {
+      "id": "P2",
+      "name": "DSpine drafter distribution mismatch on Ternary Bonsai 2.5 27B Uncensored Caveman",
+      "opened_round": 2,
+      "domain": "drafter",
+      "attempts": [
+        {
+          "round": 2,
+          "sample": 1,
+          "accepted": true,
+          "backfilled": false,
+          "what": "Full PyTorch DSpine LoRA (r=16, alpha=32, 9.37M params) trained on exact BF16 target taps [1,16,31,46,61] from 48 on-policy Bonsai 2.5 27B trajectories (76,145 tok), merged and converted to dspine_q8 .ninfer.",
+          "rationale": "Upstream Qwen3.8-27B-DSpine-b16 has low acceptance (19.95%) on Ternary Bonsai 2.5 Uncensored Caveman due to ternary QAT + voice shift. LoRA on fc, 5 Qwen3 layers, and code-bridge adapts drafter without touching main weights.",
+          "files": [
+            "drafter/collect_corpus.py",
+            "drafter/dump_taps.py",
+            "drafter/train_dspine_lora.py",
+            "drafter/bench_dspine_lora.py",
+            "configs/bonsai2.5-dspine-lora.ini"
+          ],
+          "predicted": [
+            "dspine_acceptance_vs_upstream",
+            "dspine_c1_throughput_vs_mtp3",
+            "lossless_temp0_distribution"
+          ],
+          "fixed": [
+            "dspine_acceptance_vs_upstream",
+            "dspine_c1_throughput_vs_mtp3",
+            "lossless_temp0_distribution"
+          ],
+          "missed": [],
+          "passed": 3,
+          "total": 3,
+          "domain": "drafter",
+          "policy": "frontier_bootstrap",
+          "benchmark": "dspine_lora_comparison_c1_4_8",
+          "source_revision": "e8ea237",
+          "metrics_before": {
+            "val_loss": 4.229,
+            "acc_pos1": 0.6458,
+            "cli_acc_pct": 19.95,
+            "cli_tok_per_round": 2.389,
+            "serve_c1_tok_s": 196.29,
+            "serve_c4_tok_s": 362.77,
+            "serve_c8_tok_s": 499.77,
+            "mtp3_c1_tok_s": 184.72,
+            "mtp3_c4_tok_s": 556.87,
+            "mtp3_c8_tok_s": 826.82
+          },
+          "metrics_after": {
+            "val_loss": 3.7424,
+            "acc_pos1": 0.7083,
+            "cli_acc_pct": 27.55,
+            "cli_tok_per_round": 2.914,
+            "serve_c1_tok_s": 230.8,
+            "serve_c4_tok_s": 477.29,
+            "serve_c8_tok_s": 595.3,
+            "train_peak_vram_gib": 7.4,
+            "train_wall_s": 71.0
+          },
+          "tradeoffs": [
+            "Bonsai-LoRA DSpine 7 beats MTP 3 by +25.0% at c=1 (230.8 vs 184.7 tok/s), but MTP 3 remains faster at c=4 (556.9 vs 477.3) and c=8 (826.8 vs 595.3) and provides 510K vs 266K KV capacity."
+          ],
+          "lessons": [
+            "PrismML Ternary Bonsai 2.5 GGUF stores token_embd and output.weight with 1024-block normalized Walsh-Hadamard transform + explicit prism.hadamard.sign_values (SignsAfter=True for embed, SignsAfter=False for head).",
+            "DSpine codebook scales by sqrt(1024)=32 before predecessor_gate/prev, and context KV visibility includes anchor frontier (ctx_pos <= anchor_pos).",
+            "Use adaptive drafter selection: configs/bonsai2.5-dspine-lora.ini for c=1 interactive/orchestrator (+25% over MTP 3), configs/bonsai2.5-agents.ini (MTP 3) for c=4..8 team workloads."
+          ],
+          "rejected_reason": "",
+          "timestamp": "2026-11-29T08:40:22Z"
         }
       ]
     }

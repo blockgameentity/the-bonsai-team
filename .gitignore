@@ -31,3 +31,8 @@ bench/audit/runs/*/judge-cwd/
 bench/aa/data/
 # Generated per run by scripts/bench-terminal.sh
 bench/containers/xdg/
+
+# DSpine LoRA training venv, hidden-state tap cache, and intermediate checkpoints
+.venv-train/
+drafter/cache/
+drafter/checkpoints/

@@ -1,0 +1,133 @@
+{
+  "arms": {
+    "mtp3": {
+      "cli_acceptance": {
+        "rounds": 448,
+        "drafted": 1361,
+        "accepted": 571,
+        "acceptance_rate_pct": 41.95,
+        "tokens_per_round": 2.275,
+        "accepted_by_pos": [
+          287,
+          170,
+          102
+        ],
+        "sample_out_prefix": ""
+      },
+      "serve": {
+        "capacity": "KV 509,568 tokens, rk4v4, auto | pages 7,962/33,554,431 | runtime 11.3 GiB | free 2.71 GiB",
+        "concurrency": {
+          "1": {
+            "tokens": 384,
+            "wall_s": 2.08,
+            "agg_tok_s": 184.72,
+            "per_stream_tok_s": 184.72
+          },
+          "4": {
+            "tokens": 1536,
+            "wall_s": 2.76,
+            "agg_tok_s": 556.87,
+            "per_stream_tok_s": 139.22
+          },
+          "8": {
+            "tokens": 3072,
+            "wall_s": 3.72,
+            "agg_tok_s": 826.82,
+            "per_stream_tok_s": 103.35
+          }
+        },
+        "c1_output_hash": -9124798514141489943,
+        "c1_output_preview": "We need answer user: \"Write a lock-free SPSC ring buffer in C++20 with acquire/release atomics and explain memory ordering.\" Need use caveman voice terse. Need "
+      }
+    },
+    "dspine7_upstream": {
+      "cli_acceptance": {
+        "rounds": 427,
+        "drafted": 2972,
+        "accepted": 593,
+        "acceptance_rate_pct": 19.95,
+        "tokens_per_round": 2.389,
+        "accepted_by_pos": [
+          236,
+          125,
+          85,
+          58,
+          40,
+          28,
+          21
+        ],
+        "sample_out_prefix": ""
+      },
+      "serve": {
+        "capacity": "KV 266,432 tokens, rk4v4, auto | pages 4,163/33,554,431 | runtime 9.47 GiB | free 2.47 GiB",
+        "concurrency": {
+          "1": {
+            "tokens": 384,
+            "wall_s": 1.96,
+            "agg_tok_s": 196.29,
+            "per_stream_tok_s": 196.29
+          },
+          "4": {
+            "tokens": 1536,
+            "wall_s": 4.23,
+            "agg_tok_s": 362.77,
+            "per_stream_tok_s": 90.69
+          },
+          "8": {
+            "tokens": 3072,
+            "wall_s": 6.15,
+            "agg_tok_s": 499.77,
+            "per_stream_tok_s": 62.47
+          }
+        },
+        "c1_output_hash": -5009490743391330422,
+        "c1_output_preview": "We need answer user: \"Write a lock-free SPSC ring buffer in C++20 with acquire/release atomics and explain memory ordering.\" Need use caveman voice terse. Need "
+      }
+    },
+    "dspine7_lora": {
+      "cli_acceptance": {
+        "rounds": 350,
+        "drafted": 2432,
+        "accepted": 670,
+        "acceptance_rate_pct": 27.55,
+        "tokens_per_round": 2.914,
+        "accepted_by_pos": [
+          239,
+          159,
+          107,
+          66,
+          44,
+          31,
+          24
+        ],
+        "sample_out_prefix": ""
+      },
+      "serve": {
+        "capacity": "KV 266,432 tokens, rk4v4, auto | pages 4,163/33,554,431 | runtime 9.47 GiB | free 2.47 GiB",
+        "concurrency": {
+          "1": {
+            "tokens": 384,
+            "wall_s": 1.66,
+            "agg_tok_s": 230.8,
+            "per_stream_tok_s": 230.8
+          },
+          "4": {
+            "tokens": 1536,
+            "wall_s": 3.22,
+            "agg_tok_s": 477.29,
+            "per_stream_tok_s": 119.32
+          },
+          "8": {
+            "tokens": 3072,
+            "wall_s": 5.16,
+            "agg_tok_s": 595.28,
+            "per_stream_tok_s": 74.41
+          }
+        },
+        "c1_output_hash": 2552765291903004969,
+        "c1_output_preview": "We need answer user: \"Write a lock-free SPSC ring buffer in C++20 with acquire/release atomics and explain memory ordering.\" Need use caveman voice terse. Need "
+      }
+    }
+  },
+  "exact_distribution_match_temp0": true
+}

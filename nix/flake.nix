@@ -69,12 +69,13 @@
         }
       ];
 
-      ninfer =
+      mkNinfer =
+        { enableSfu ? false }:
         assert lib.assertMsg (lib.versions.majorMinor cuda.version == "13.5")
           "expected CUDA 13.5, got ${cuda.version}";
         stdenv.mkDerivation {
-          pname = "ninfer-all-sm89-cuda13.5";
-          version = "0-unstable-2026-11-26";
+          pname = if enableSfu then "ninfer-all-sm89-cuda13.5-sfu" else "ninfer-all-sm89-cuda13.5";
+          version = "0-unstable-2026-11-29";
           src = ninfer-src;
 
           nativeBuildInputs = [
@@ -110,6 +111,11 @@
             "-DBUILD_TESTING=OFF"
             "-DNINFER_BUILD_BENCHMARKS=OFF"
             "-DNINFER_MEDIA_SOURCES_DIR=${mediaSources}"
+          ]
+          ++ lib.optionals enableSfu [
+            "-DNINFER_SFU_SIGMOID_SILU=ON"
+            "-DNINFER_SFU_SOFTPLUS=ON"
+            "-DNINFER_BF16_RESIDUAL_ADD=ON"
           ];
 
           enableParallelBuilding = true;
@@ -129,12 +135,14 @@
           '';
 
           meta = {
-            description = "NInfer-all, sm_89 (RTX 4090), CUDA 13.5";
+            description = "NInfer-all, sm_89 (RTX 4090), CUDA 13.5" + lib.optionalString enableSfu " (SM89 SFU)";
             homepage = "https://github.com/iamwavecut/ninfer-all";
             license = lib.licenses.asl20;
             platforms = [ "x86_64-linux" ];
           };
         };
+      ninfer = mkNinfer { enableSfu = false; };
+      ninfer-sfu = mkNinfer { enableSfu = true; };
       # Upstream's GGUF -> .ninfer converter (tools/convert) from the same pinned source, on CPU.
       convertPython = pkgs.python3.withPackages (p: [
         p.torch
@@ -155,7 +163,7 @@
     {
       packages.${system} = {
         default = ninfer;
-        inherit ninfer ninfer-convert;
+        inherit ninfer ninfer-sfu ninfer-convert;
       };
 
       apps.${system} = {
