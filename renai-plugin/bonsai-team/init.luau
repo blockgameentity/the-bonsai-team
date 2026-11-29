@@ -1,74 +1,156 @@
 --!strict
--- bonsai-team: a fixed fan-out of Bonsai workers, decided by code rather than by the model.
+-- bonsai-team v0.2.0: deterministic 8-worker collective-intelligence orchestration in Luau.
 --
--- Measured on this machine (the-bonsai-team README, audit benchmark): a Bonsai orchestrator
--- that plans its own delegation sends out 3 workers where 6-8 help, and spends 15-25K
--- thinking tokens per planning turn deciding who does what. This plugin takes that decision
--- away: `team` spawns a fixed, general set of roles at once and returns their ids, so the
--- orchestrator's only jobs are to wait and to merge.
---
--- Plugin tools have a 5-second wall limit, so `team` never waits for a worker: the
--- orchestrator waits with the native `swarm.subagent_await` (up to 15 minutes per call), and
--- `collect` is a non-blocking status read.
---
--- Nothing here names a task, a file, an identifier or an expected answer (renai AGENTS.md
--- §27.2): the lenses are standard review categories and the solve strategies are standard
--- problem-solving checks.
+-- Design principles (empirically grounded, general-purpose per renai AGENTS.md §27.2):
+--   1. Deterministic orchestration in code: Luau owns role assignment, fan-out, answer/finding
+--      extraction, clustering, minority-solution flagging, and Round-2 verification dispatch.
+--      The orchestrator spends its tokens on synthesis, verification, editing, and testing —
+--      not on planning splits or manual bookkeeping.
+--   2. Eight-worker parallelism: every mode fans out 8 orthogonal specialists simultaneously to
+--      saturate the 8-lane NInfer server without queueing.
+--   3. Evidence over majority vote: `synthesize` preserves and highlights high-evidence minority
+--      answers/findings (especially counterexamples, boundary proofs, and falsification checks),
+--      and `verify_claims` launches an adversarial falsifier/verifier wave to settle splits.
+--   4. Adaptive budgets: per-mode token budgets match task depth without starving synthesis.
+--   5. Recursion guard: workers share the parent's tool registry, so nested team/verify spawns
+--      are refused while an active wave is still running.
 
 local REVIEW_LENSES = {
 	{ "correctness", "logic errors, wrong conditions, off-by-one, and unhandled edge cases (empty, zero, negative, boundary values)" },
-	{ "security", "input handling: injection, path traversal, unsafe deserialization, unvalidated or unescaped input" },
-	{ "concurrency", "shared mutable state, races, locking, atomicity, and stale caches" },
-	{ "data-io", "parsing and serialization, encodings, quoting and escaping, files, and dates, times and time zones" },
-	{ "numbers", "rounding, precision, overflow, units, and money arithmetic" },
-	{ "contract", "the documented or implied contract: types, return values, error paths, and swallowed or misleading errors" },
-	{ "resources", "leaks, unbounded growth, needless repeated work, and blocking calls" },
-	{ "regressions", "what currently working behaviour a fix could break, and which checks would prove each fix" },
+	{ "security", "input handling: injection, path traversal, unsafe deserialization, unvalidated or unescaped input, auth/permission flaws" },
+	{ "concurrency", "shared mutable state, races, locking, ordering, atomicity, deadlocks, and stale caches" },
+	{ "data-io", "parsing and serialization, encodings, quoting and escaping, files, streams, and dates, times and time zones" },
+	{ "numbers", "rounding, precision, overflow, NaN/Inf, units, integer division, and fixed-point/money arithmetic" },
+	{ "contract", "documented or implied API contracts: types, return values, invariants, error paths, and swallowed or misleading errors" },
+	{ "resources", "leaks, unbounded growth, needless repeated work, O(n^2) traps, and blocking calls" },
+	{ "regressions", "what currently working behaviour a fix could break, missing invariants, and exact checks that prove each fix" },
 }
 
 local SOLVE_STRATEGIES = {
-	{ "first-principles", "Solve it from first principles." },
-	{ "verify", "Solve it, then verify the result by an independent method (substitution, an estimate, or a different derivation)." },
-	{ "backwards", "Solve it by working backwards from what the answer must satisfy." },
-	{ "assumptions", "Solve it while listing every assumption explicitly and checking each one." },
-	{ "direct", "Solve it the most direct way you can." },
-	{ "trap", "Solve it while actively looking for a trap, an ambiguity or a misreading in the question." },
-	{ "cases", "Solve it by trying small cases or enumerating possibilities first." },
-	{ "devil", "Solve it, then argue against your own answer and revise it if the argument holds." },
+	{ "first-principles", "Solve from first principles, deriving every step explicitly without relying on memorized shortcuts." },
+	{ "verify", "Solve the problem, then independently verify the result using a completely different method (substitution, dimensional check, or alternate derivation)." },
+	{ "backwards", "Work backwards from the required constraints and properties the final answer must satisfy." },
+	{ "assumptions", "List every implicit assumption and edge condition first, verify each one, then solve." },
+	{ "direct", "Solve cleanly via the most direct rigorous derivation, checking arithmetic/logic at every step." },
+	{ "trap", "Actively hunt for subtle traps, ambiguities, wording edge cases, off-by-one errors, or hidden constraints before solving." },
+	{ "cases", "Test small cases, boundary values, or concrete enumerations first to uncover the exact pattern and verify the general answer." },
+	{ "devil", "Solve the problem, then construct the strongest possible counterargument against your own answer and revise if the counterargument holds." },
 }
 
-local DEFAULT_BUDGET = 200000
--- Copies of every role when the caller does not say. 1 until best-of-2 is measured (the
--- overnight benchmark runs a copy of this file with 2 as its own arm).
+local IMPLEMENT_ROLES = {
+	{ "minimal-patch", "Design the smallest, lowest-risk change that satisfies every requirement without touching unrelated code. Give exact file:line edits." },
+	{ "structural-clean", "Design the cleanest modular implementation respecting all architectural boundaries and invariants. Give exact file:line edits." },
+	{ "edge-hardened", "Design the implementation focusing specifically on defensive handling of all boundary inputs, errors, and failure modes." },
+	{ "perf-aware", "Design the implementation avoiding unnecessary allocations, copies, lock contention, or algorithmic blowups while preserving correctness." },
+	{ "interface-contract", "Audit all public/internal APIs, callers, types, and documentation affected by this task; list every contract that must hold." },
+	{ "edge-breaker", "Actively try to break candidate implementations: list concrete adversarial inputs, races, and corner cases that naive fixes miss." },
+	{ "regression-scout", "Identify existing tests, callers, and subtle behaviours in the repo that edits for this task could accidentally break." },
+	{ "test-designer", "Design exact, minimal, high-signal verification commands and regression tests that prove correctness and catch edge cases." },
+}
+
+local DEBUG_ROLES = {
+	{ "repro-path", "Trace the exact execution path from trigger to failure symptom with concrete file:line citations." },
+	{ "state-lifecycle", "Inspect object/resource initialization, mutation, cleanup, and state transitions for illegal or stale states." },
+	{ "boundary-inputs", "Check empty, zero, null, max-size, malformed, or unexpected input shapes along the failing path." },
+	{ "async-race", "Check concurrency, async ordering, cancellation, timeouts, locks, and signal/event races." },
+	{ "error-propagation", "Check swallowed errors, wrong error codes, partial failure rollback, and misleading fallbacks." },
+	{ "recent-regressions", "Check git history, recent diffs, and related modules for mismatches or incomplete refactors." },
+	{ "config-env", "Check configuration parsing, defaults, environment variables, paths, and platform/toolchain differences." },
+	{ "minimal-fix", "Synthesize the narrowest root-cause fix hypothesis and the exact command/test that distinguishes it from symptom-patching." },
+}
+
+local REVERSE_ROLES = {
+	{ "entry-control-flow", "Map entry points, dispatch tables, call graph, and main control-flow branches with exact symbol/address/line references." },
+	{ "data-structures", "Reconstruct key structs, layouts, state containers, ownership, and invariants from observed accesses." },
+	{ "protocol-io", "Analyze input/output formats, framing, serialization, IPC, or wire/file schemas." },
+	{ "encoding-transforms", "Identify hashing, compression, bit-packing, obfuscation, or mathematical transforms and verify exact parameters." },
+	{ "state-machine", "Extract the finite-state transitions, preconditions, and terminal/error states." },
+	{ "edge-checks", "Catalog all guards, validation checks, bounds assertions, and hidden/fallback branches." },
+	{ "assumptions-audit", "Challenge every tentative interpretation against concrete evidence; flag unverified guesses explicitly." },
+	{ "synthesis-map", "Produce a concise, verified architectural map linking components, invariants, and open questions." },
+}
+
+local PERF_ROLES = {
+	{ "hotspot-profile", "Locate the true critical-path hotspots (kernels, hot loops, serialization, I/O) with concrete file:line evidence." },
+	{ "memory-bandwidth", "Analyze memory layout, coalescing, cache locality, KV/buffer footprint, host-device transfers, and bandwidth ceilings." },
+	{ "occupancy-registers", "Analyze CUDA block/warp geometry, register pressure, shared memory, tensor-core utilization, and SM89/Ada specifics." },
+	{ "sync-graphs", "Analyze stream synchronization, CUDA graph capture/replay overhead, launch latency, and multi-lane batching stalls." },
+	{ "cpu-overhead", "Analyze host-side scheduling, tokenization, allocations, locking, and Raptor Lake CPU/SIMD bottlenecks." },
+	{ "algorithmic", "Identify asymptotic, redundant-work, fusion, or precomputation opportunities that reduce total work per token/task." },
+	{ "numerical-accuracy", "Audit numerical stability, precision (FP32/BF16/FP16/INT8/ternary), rounding, and perplexity/output-distribution invariants." },
+	{ "regression-safety", "Check VRAM headroom, memory safety, edge batch sizes (1/4/8 lanes), and exact benchmark/verification criteria." },
+}
+
+local MODE_ROLES: { [string]: { { string } } } = {
+	review = REVIEW_LENSES,
+	solve = SOLVE_STRATEGIES,
+	implement = IMPLEMENT_ROLES,
+	debug = DEBUG_ROLES,
+	reverse = REVERSE_ROLES,
+	perf = PERF_ROLES,
+}
+
+local MODE_BUDGETS: { [string]: number } = {
+	review = 120000,
+	solve = 180000,
+	implement = 180000,
+	debug = 140000,
+	reverse = 160000,
+	perf = 180000,
+	verify = 100000,
+}
+
 local DEFAULT_BEST_OF = 1
 local MAX_WORKERS = 16
 
-local function review_brief(task: string, lens: string, focus: string, n: number): string
+local HIGH_EVIDENCE_STRATEGIES: { [string]: boolean } = {
+	verify = true,
+	trap = true,
+	devil = true,
+	cases = true,
+	["edge-breaker"] = true,
+	["numerical-accuracy"] = true,
+}
+
+local function trim(s: string): string
+	return (s:gsub("^%s+", ""):gsub("%s+$", ""))
+end
+
+local function review_brief(task: string, lens: string, focus: string, n: number, mode: string): string
 	return table.concat({
-		("You are one of %d reviewers working on the same task in parallel. Your lens is %s: %s."):format(n, lens, focus),
-		"Work read-only: read the code and run read-only commands if they help; do not edit any file.",
-		"You are a worker: do not start a team of your own.",
-		"Report only what you can point to. For each finding give the location (file:line), what is wrong, the evidence, and the smallest fix. If nothing falls under your lens, reply NONE.",
-		"Keep the report under 400 words.",
+		("You are one of %d parallel %s specialists. Your lens is %s: %s."):format(n, mode, lens, focus),
+		"Work read-only: inspect files and run read-only commands if helpful; do NOT edit any file.",
+		"You are a worker: do NOT call bonsai-team tools or spawn subagents.",
+		"Report ONLY claims backed by direct evidence. For each item use this compact format:",
+		"- FINDING [severity=critical|high|medium|low] [location=file:line]: <concise issue>",
+		"  EVIDENCE: <exact code/output/counterexample proving it>",
+		"  FIX: <smallest concrete change>",
+		"If nothing falls under your lens, reply exactly: NONE",
+		"Keep total report under 450 words.",
 		"",
 		"Task:",
 		task,
 	}, "\n")
 end
 
-local function solve_brief(task: string, strategy: string, n: number): string
+local function solve_brief(task: string, name: string, strategy: string, n: number): string
 	return table.concat({
-		("You are one of %d solvers working on the same problem independently. %s"):format(n, strategy),
-		"Do not edit any file, and do not start a team of your own. Keep the reasoning you report short.",
-		"End your reply with one line: ANSWER: <your final answer>",
+		("You are one of %d independent solvers working in parallel. Strategy (%s): %s"):format(n, name, strategy),
+		"Do NOT edit files and do NOT spawn subagents.",
+		"Keep your final reply concise and evidence-backed:",
+		"1. Key derivation or counterexample (short, exact).",
+		"2. Verification check you performed.",
+		"3. Final two lines (exact format):",
+		"CONFIDENCE: high|medium|low",
+		"ANSWER: <your exact final answer>",
 		"",
 		"Problem:",
 		task,
 	}, "\n")
 end
 
--- The roles for one call: the mode's fixed set, or the caller's own.
-local function roles_for(args: any): { { name: string, brief: (string, number) -> string } }
+local function roles_for(args: any): ({ { name: string, brief: (string, number) -> string } }, string)
+	local mode = if type(args.mode) == "string" and MODE_ROLES[args.mode] ~= nil then args.mode else "review"
 	local roles = {}
 	if type(args.roles) == "table" and #args.roles > 0 then
 		for _, role in ipairs(args.roles) do
@@ -76,39 +158,33 @@ local function roles_for(args: any): { { name: string, brief: (string, number) -
 			table.insert(roles, {
 				name = name,
 				brief = function(task, n)
-					return review_brief(task, name, focus, n)
+					return review_brief(task, name, focus, n, mode)
 				end,
 			})
 		end
-	elseif args.mode == "solve" then
+	elseif mode == "solve" then
 		for _, entry in ipairs(SOLVE_STRATEGIES) do
 			table.insert(roles, {
 				name = entry[1],
 				brief = function(task, n)
-					return solve_brief(task, entry[2], n)
+					return solve_brief(task, entry[1], entry[2], n)
 				end,
 			})
 		end
 	else
-		for _, entry in ipairs(REVIEW_LENSES) do
+		local list = MODE_ROLES[mode] or REVIEW_LENSES
+		for _, entry in ipairs(list) do
 			table.insert(roles, {
 				name = entry[1],
 				brief = function(task, n)
-					return review_brief(task, entry[1], entry[2], n)
+					return review_brief(task, entry[1], entry[2], n, mode)
 				end,
 			})
 		end
 	end
-	return roles
+	return roles, mode
 end
 
--- How many workers of the last team this plugin started are still running.
---
--- Workers share their parent's registry, so they are offered `team` too, and a tool's
--- context does not say who is calling. A worker that started its own team would fan out
--- recursively (renai sets no depth cap by default), so a team is refused while the
--- previous one is still at work: only the orchestrator, after its team finished, starts
--- another. An id the scheduler no longer knows (a restarted process) counts as finished.
 local function running_workers(ctx: any): number
 	local ids = ctx.state:get("active_team")
 	if type(ids) ~= "table" then
@@ -130,21 +206,22 @@ local function team(args: any, ctx: any): any
 	local running = running_workers(ctx)
 	if running > 0 then
 		return {
-			error = ("%d workers of a team are still running. A worker never starts its own team: do your part of the task and report it."):format(running),
+			error = ("%d workers of an active wave are still running. Workers never start nested teams; complete your own lens and report."):format(running),
 		}
 	end
 	local task = args.task
 	if type(task) ~= "string" or #task == 0 then
-		return { error = "`task` is required: pass the user's task text verbatim" }
+		return { error = "`task` is required: pass the user's task text verbatim." }
 	end
-	local roles = roles_for(args)
+	local roles, mode = roles_for(args)
 	local copies = math.clamp(tonumber(args.best_of) or DEFAULT_BEST_OF, 1, 2)
 	local total = #roles * copies
 	if total > MAX_WORKERS then
-		return { error = ("%d workers requested; at most %d"):format(total, MAX_WORKERS) }
+		return { error = ("%d workers requested; maximum is %d."):format(total, MAX_WORKERS) }
 	end
-	local budget = tonumber(args.budget_tokens) or DEFAULT_BUDGET
+	local budget = tonumber(args.budget_tokens) or MODE_BUDGETS[mode] or 160000
 	local workers = {}
+	local role_map = {}
 	for copy = 1, copies do
 		for _, role in ipairs(roles) do
 			local label = if copies > 1 then ("%s-%d"):format(role.name, copy) else role.name
@@ -154,6 +231,7 @@ local function team(args: any, ctx: any): any
 				budget_tokens = budget,
 			})
 			table.insert(workers, { id = spawned.id, role = label })
+			role_map[spawned.id] = label
 		end
 	end
 	local ids = {}
@@ -161,21 +239,321 @@ local function team(args: any, ctx: any): any
 		table.insert(ids, worker.id)
 	end
 	ctx.state:set("active_team", ids)
-	local merge = if args.mode == "solve"
-		then "Take the answer most workers reach unless you can show it wrong; when they split, check the leading answers yourself."
-		else "Keep a finding when two or more workers report it or when you can confirm it in the code yourself; drop the rest."
+	ctx.state:set("active_roles", role_map)
+	ctx.state:set("active_mode", mode)
+
+	local merge_guidance = if mode == "solve"
+		then "After all workers finish, call `bonsai-team.synthesize{ids=..., mode=\"solve\"}`. Do NOT blindly follow majority vote: if any minority answer has a counterexample, edge-case catch, or verification proof, verify it directly or call `bonsai-team.verify_claims` to settle the split."
+		else "After all workers finish, call `bonsai-team.synthesize{ids=..., mode=\"" .. mode .. "\"}`. Keep corroborated findings AND independently check every high-evidence minority finding (single worker with file:line + proof) before discarding it. Apply edits cleanly and verify with the project's own checks before finishing."
+
+	return {
+		mode = mode,
+		worker_count = total,
+		budget_tokens = budget,
+		workers = workers,
+		next = "Wait for all workers in ONE turn: call swarm.subagent_await once per id with timeout_ms = 900000. "
+			.. merge_guidance,
+	}
+end
+
+-- Extract the last `ANSWER: ...` line and `CONFIDENCE: ...` line from a worker summary.
+local function parse_solve_output(text: string): (string?, string?, boolean)
+	local answer: string? = nil
+	local confidence: string? = nil
+	for line in (text .. "\n"):gmatch("([^\r\n]*)\r?\n") do
+		local a = line:match("^%s*ANSWER:%s*(.+)$")
+		if a ~= nil then
+			answer = trim(a)
+		end
+		local c = line:match("^%s*CONFIDENCE:%s*(%a+)")
+		if c ~= nil then
+			confidence = c:lower()
+		end
+	end
+	local lower = text:lower()
+	local has_proof = (lower:find("counterexample", 1, true) ~= nil)
+		or (lower:find("verif", 1, true) ~= nil)
+		or (lower:find("substitut", 1, true) ~= nil)
+		or (lower:find("edge case", 1, true) ~= nil)
+		or (lower:find("contradict", 1, true) ~= nil)
+	return answer, confidence, has_proof
+end
+
+local function normalize_answer(ans: string): string
+	return trim(ans:lower():gsub("%s+", " "):gsub("[%.]+$", ""))
+end
+
+-- Extract structured `- FINDING ...` items from review/debug/implement/perf/reverse summaries.
+local function parse_findings(text: string, role: string): { { location: string, severity: string, summary: string, has_evidence: boolean, role: string } }
+	local out = {}
+	if trim(text) == "NONE" then
+		return out
+	end
+	local lines = {}
+	for line in (text .. "\n"):gmatch("([^\r\n]*)\r?\n") do
+		table.insert(lines, line)
+	end
+	for i, line in ipairs(lines) do
+		local sev, loc, desc = line:match("FINDING%s*%[severity=([^%]]+)%]%s*%[location=([^%]]+)%]%s*:%s*(.+)")
+		if sev ~= nil and loc ~= nil and desc ~= nil then
+			local has_ev = false
+			for j = i + 1, math.min(#lines, i + 4) do
+				if lines[j]:match("EVIDENCE:") or lines[j]:match("COUNTEREXAMPLE:") then
+					has_ev = true
+					break
+				end
+			end
+			table.insert(out, {
+				location = trim(loc),
+				severity = trim(sev):lower(),
+				summary = trim(desc),
+				has_evidence = has_ev,
+				role = role,
+			})
+		end
+	end
+	return out
+end
+
+local function synthesize(args: any, ctx: any): any
+	local ids = args.ids
+	if type(ids) ~= "table" or #ids == 0 then
+		ids = ctx.state:get("active_team") or {}
+	end
+	local role_map = ctx.state:get("active_roles") or {}
+	local mode = if type(args.mode) == "string" then args.mode else (ctx.state:get("active_mode") or "review")
+
+	local completed = 0
+	local failed = 0
+	local pending = 0
+	local worker_rows = {}
+
+	for _, id in ipairs(ids) do
+		local out = swarm:subagent_await({ id = id, wait = false })
+		local role = role_map[id] or id
+		local status = tostring(out.status or "unknown")
+		if status == "running" then
+			pending += 1
+		elseif status == "completed" or status == "done" or status == "succeeded" then
+			completed += 1
+		else
+			failed += 1
+		end
+		table.insert(worker_rows, {
+			id = id,
+			role = role,
+			status = status,
+			summary = tostring(out.result_summary or ""),
+			artifact = out.result_artifact,
+		})
+	end
+
+	if mode == "solve" then
+		local clusters: { [string]: { canonical: string, count: number, roles: { string }, high_conf: number, proof_backed: number } } = {}
+		local order = {}
+		local unparsed = {}
+		for _, w in ipairs(worker_rows) do
+			local ans, conf, has_proof = parse_solve_output(w.summary)
+			if ans ~= nil and #ans > 0 then
+				local key = normalize_answer(ans)
+				local bucket = clusters[key]
+				if bucket == nil then
+					bucket = { canonical = ans, count = 0, roles = {}, high_conf = 0, proof_backed = 0 }
+					clusters[key] = bucket
+					table.insert(order, key)
+				end
+				bucket.count += 1
+				table.insert(bucket.roles, w.role)
+				if conf == "high" then
+					bucket.high_conf += 1
+				end
+				if has_proof or HIGH_EVIDENCE_STRATEGIES[w.role] then
+					bucket.proof_backed += 1
+				end
+			else
+				table.insert(unparsed, w.role)
+			end
+		end
+
+		table.sort(order, function(a, b)
+			return clusters[a].count > clusters[b].count
+		end)
+
+		local ranked = {}
+		local minority_alerts = {}
+		local top_count = if #order > 0 then clusters[order[1]].count else 0
+		for idx, key in ipairs(order) do
+			local b = clusters[key]
+			table.insert(ranked, b)
+			if idx > 1 and (b.proof_backed > 0 or b.high_conf > 0 or b.count >= math.max(2, math.floor(top_count / 2))) then
+				table.insert(minority_alerts, {
+					answer = b.canonical,
+					count = b.count,
+					roles = b.roles,
+					reason = "Minority answer backed by verification/counterexample/high-confidence check; DO NOT discard by majority vote alone.",
+				})
+			end
+		end
+
+		local unanimous = (#ranked == 1 and completed >= 2)
+		local recommendation = if unanimous
+			then "All parsed solvers agree. Spot-check the derivation once, then emit the final answer."
+			elseif #minority_alerts > 0
+			then "CONTESTED WITH HIGH-EVIDENCE MINORITY: Do NOT trust majority vote blindly. Independently check the minority vs leading answer, or call `bonsai-team.verify_claims` with the candidate answers."
+			else "Multiple answers returned. Verify the leading candidates before emitting the final answer."
+
+		return {
+			mode = "solve",
+			completed = completed,
+			pending = pending,
+			failed = failed,
+			unanimous = unanimous,
+			clusters = ranked,
+			minority_alerts = minority_alerts,
+			unparsed_roles = unparsed,
+			recommendation = recommendation,
+		}
+	end
+
+	-- Non-solve modes: cluster findings by location, separating corroborated vs high-evidence minority.
+	local by_loc: { [string]: { location: string, count: number, max_severity: string, roles: { string }, summaries: { string }, evidence_count: number } } = {}
+	local loc_order = {}
+	local sev_rank: { [string]: number } = { critical = 4, high = 3, medium = 2, low = 1 }
+	local unstructured_roles = {}
+
+	for _, w in ipairs(worker_rows) do
+		local found = parse_findings(w.summary, w.role)
+		if #found == 0 and trim(w.summary) ~= "NONE" and #trim(w.summary) > 0 then
+			table.insert(unstructured_roles, w.role)
+		end
+		for _, f in ipairs(found) do
+			local key = f.location:lower()
+			local bucket = by_loc[key]
+			if bucket == nil then
+				bucket = {
+					location = f.location,
+					count = 0,
+					max_severity = f.severity,
+					roles = {},
+					summaries = {},
+					evidence_count = 0,
+				}
+				by_loc[key] = bucket
+				table.insert(loc_order, key)
+			end
+			bucket.count += 1
+			table.insert(bucket.roles, f.role)
+			table.insert(bucket.summaries, f.summary)
+			if f.has_evidence then
+				bucket.evidence_count += 1
+			end
+			if (sev_rank[f.severity] or 0) > (sev_rank[bucket.max_severity] or 0) then
+				bucket.max_severity = f.severity
+			end
+		end
+	end
+
+	local corroborated = {}
+	local minority_high_evidence = {}
+	for _, key in ipairs(loc_order) do
+		local b = by_loc[key]
+		if b.count >= 2 then
+			table.insert(corroborated, b)
+		elseif b.evidence_count > 0 or (sev_rank[b.max_severity] or 0) >= 3 then
+			table.insert(minority_high_evidence, b)
+		end
+	end
+
+	return {
+		mode = mode,
+		completed = completed,
+		pending = pending,
+		failed = failed,
+		corroborated_findings = corroborated,
+		minority_high_evidence_findings = minority_high_evidence,
+		unstructured_roles = unstructured_roles,
+		recommendation = "Verify every corroborated finding AND every minority_high_evidence finding directly in code/tests. Do not drop a single-worker finding that provides concrete evidence.",
+	}
+end
+
+local function verify_claims(args: any, ctx: any): any
+	local running = running_workers(ctx)
+	if running > 0 then
+		return {
+			error = ("%d workers are still running. Wait for them before starting a verification wave."):format(running),
+		}
+	end
+	local task = args.task
+	local claims = args.claims
+	if type(task) ~= "string" or #task == 0 or type(claims) ~= "table" or #claims == 0 then
+		return { error = "`task` and a non-empty `claims` array are required." }
+	end
+	local max_claims = math.min(#claims, 4) -- 2 adversarial workers (falsifier + verifier) per claim <= 8 workers
+	local budget = tonumber(args.budget_tokens) or MODE_BUDGETS.verify
+	local workers = {}
+	local role_map = {}
+
+	for i = 1, max_claims do
+		local claim = tostring(claims[i])
+		local falsifier_prompt = table.concat({
+			("You are an adversarial FALSIFIER for Claim #%d. Your ONLY job is to find a concrete flaw, counterexample, edge case, or code/math contradiction that DISPROVES this claim."):format(i),
+			"Work read-only; do NOT edit files or spawn subagents.",
+			"End with one line: VERDICT: REFUTED | SURVIVED",
+			"",
+			"Claim:",
+			claim,
+			"",
+			"Original Task:",
+			task,
+		}, "\n")
+		local verifier_prompt = table.concat({
+			("You are an independent VERIFIER for Claim #%d. Independently check whether this claim holds using a fresh derivation, code inspection, or test check."):format(i),
+			"Work read-only; do NOT edit files or spawn subagents.",
+			"End with one line: VERDICT: CONFIRMED | UNCONFIRMED",
+			"",
+			"Claim:",
+			claim,
+			"",
+			"Original Task:",
+			task,
+		}, "\n")
+		local f_spawn = swarm:subagent_spawn({
+			task = falsifier_prompt,
+			persona = ("falsify-%d"):format(i),
+			budget_tokens = budget,
+		})
+		local v_spawn = swarm:subagent_spawn({
+			task = verifier_prompt,
+			persona = ("verify-%d"):format(i),
+			budget_tokens = budget,
+		})
+		table.insert(workers, { id = f_spawn.id, role = ("falsify-%d"):format(i), claim_index = i })
+		table.insert(workers, { id = v_spawn.id, role = ("verify-%d"):format(i), claim_index = i })
+		role_map[f_spawn.id] = ("falsify-%d"):format(i)
+		role_map[v_spawn.id] = ("verify-%d"):format(i)
+	end
+
+	local ids = {}
+	for _, w in ipairs(workers) do
+		table.insert(ids, w.id)
+	end
+	ctx.state:set("active_team", ids)
+	ctx.state:set("active_roles", role_map)
+	ctx.state:set("active_mode", "verify")
+
 	return {
 		workers = workers,
-		next = "Wait for every worker now: call swarm.subagent_await once per id, all in this one turn, with timeout_ms = 900000. "
-			.. "Then merge. "
-			.. merge
-			.. " Apply any change yourself, then verify it with the project's own check before you finish.",
+		next = "Wait for all verification workers in ONE turn with swarm.subagent_await (timeout_ms = 900000). Prefer the claim whose falsifier failed to break it AND whose verifier confirmed it with concrete evidence.",
 	}
 end
 
 local function collect(args: any, ctx: any): any
 	local rows = {}
-	for _, id in ipairs(args.ids or {}) do
+	local ids = args.ids
+	if type(ids) ~= "table" or #ids == 0 then
+		ids = ctx.state:get("active_team") or {}
+	end
+	for _, id in ipairs(ids) do
 		local out = swarm:subagent_await({ id = id, wait = false })
 		table.insert(rows, {
 			id = id,
@@ -189,30 +567,24 @@ end
 
 return {
 	name = "bonsai-team",
-	version = "0.1.0",
+	version = "0.2.0",
 	api = 1,
-	description = "A fixed fan-out of parallel Bonsai workers: the code decides the split, the model merges.",
+	description = "Deterministic 8-worker collective-intelligence fan-out, evidence-based synthesis with minority preservation, and adversarial disagreement verification for Bonsai models.",
 	models = { "*bonsai*" },
-	-- A worker runs under its spawner's permissions, so the read grants are what let the
-	-- workers read the code. Nothing here writes: workers are told not to edit.
-	-- state_read/state_write hold the running team for the recursion guard; a plugin's own
-	-- namespaced state is granted without approval, but only when requested.
 	permissions = { "swarm_spawn", "swarm_message", "workspace_read", "git_read", "state_read", "state_write" },
 	tools = {
 		team = {
-			summary = "Start a team of parallel workers on the task at once (review lenses, or independent solvers)",
-			description = "Call this first for any task worth more than one look: a code review or bug hunt "
-				.. "(mode = \"review\", the default: 8 fixed review lenses) or a question with one answer "
-				.. "(mode = \"solve\": 8 independent solving strategies). Pass the user's task verbatim as `task`; "
-				.. "do not plan the split yourself, the roles are fixed. Returns worker ids at once; then wait "
-				.. "for all of them with swarm.subagent_await in one turn and merge. `roles` replaces the fixed "
-				.. "set with your own [{name, focus}]; `best_of = 2` runs every role twice. Only the orchestrator "
-				.. "calls this: a worker of a team never starts another.",
+			summary = "Spawn 8 specialized parallel Bonsai workers (review, solve, implement, debug, reverse, perf)",
+			description = "Call this first for any non-trivial task. Spawns 8 parallel workers deterministically in code "
+				.. "(no planning turn needed). Modes: `review` (8 audit lenses), `solve` (8 diverse reasoning strategies), "
+				.. "`implement` (4 competing patch designs + 4 adversarial/contract/test auditors), `debug` (8 root-cause lenses), "
+				.. "`reverse` (8 authorized reverse-engineering lenses), `perf` (8 CUDA/systems/numerical lenses). "
+				.. "Pass `task` verbatim. Wait for all returned ids in ONE turn with swarm.subagent_await, then call `synthesize`.",
 			parameters = {
 				type = "object",
 				properties = {
 					task = { type = "string", description = "The user's task, verbatim." },
-					mode = { type = "string", enum = { "review", "solve" } },
+					mode = { type = "string", enum = { "review", "solve", "implement", "debug", "reverse", "perf" } },
 					roles = {
 						type = "array",
 						items = {
@@ -228,14 +600,40 @@ return {
 			},
 			run = team,
 		},
+		synthesize = {
+			summary = "Deterministically cluster worker results and flag high-evidence minority solutions",
+			description = "Reads finished worker summaries in code, clusters answers/findings, and explicitly surfaces "
+				.. "high-evidence minority solutions and counterexamples so you never blindly trust majority voting.",
+			parameters = {
+				type = "object",
+				properties = {
+					ids = { type = "array", items = { type = "string" } },
+					mode = { type = "string", enum = { "review", "solve", "implement", "debug", "reverse", "perf" } },
+				},
+			},
+			run = synthesize,
+		},
+		verify_claims = {
+			summary = "Dispatch paired adversarial falsifier + independent verifier workers on contested claims",
+			description = "Given up to 4 contested candidate answers or high-risk minority findings, spawns 2 workers "
+				.. "per claim (1 falsifier trying to disprove it + 1 independent verifier) in parallel (up to 8 workers).",
+			parameters = {
+				type = "object",
+				properties = {
+					task = { type = "string", description = "Original task text." },
+					claims = { type = "array", items = { type = "string" }, minItems = 1, maxItems = 4 },
+					budget_tokens = { type = "integer", minimum = 1000 },
+				},
+				required = { "task", "claims" },
+			},
+			run = verify_claims,
+		},
 		collect = {
-			summary = "Read the status and results of team workers without waiting",
-			description = "Non-blocking: returns each worker's status and, once finished, its summary or the "
-				.. "artifact that holds it. Use swarm.subagent_await to wait.",
+			summary = "Read raw status and results of team workers without waiting",
+			description = "Non-blocking: returns each worker's status, summary, and artifact reference.",
 			parameters = {
 				type = "object",
 				properties = { ids = { type = "array", items = { type = "string" } } },
-				required = { "ids" },
 			},
 			run = collect,
 		},
@@ -243,10 +641,11 @@ return {
 	docs = {
 		{
 			id = "bonsai-team",
-			title = "bonsai-team plugin",
-			body = "Fixed fan-out for Bonsai models. `bonsai-team.team{task, mode}` spawns 8 workers "
-				.. "(review lenses or solve strategies) and returns their ids; wait with "
-				.. "`swarm.subagent_await`, merge, apply, verify. Loaded only for models matching *bonsai*.",
+			title = "bonsai-team plugin v0.2.0",
+			body = "8-worker collective-intelligence fan-out for Bonsai models. Use `bonsai-team.team{task, mode}` "
+				.. "(modes: review, solve, implement, debug, reverse, perf), wait with `swarm.subagent_await`, "
+				.. "aggregate with `bonsai-team.synthesize{ids, mode}` (preserves high-evidence minority solutions), "
+				.. "and resolve splits with `bonsai-team.verify_claims{task, claims}`.",
 		},
 	},
 }
