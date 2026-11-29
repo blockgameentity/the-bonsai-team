@@ -11,6 +11,8 @@ if [ $# -gt 0 ] && [ "${1#--}" = "$1" ]; then config=$1; shift; fi
 # Pinned host memory (prefix cache, mapped embedding, vision tower) prefers an unlimited memlock limit;
 # CUDA's own pinning works without it.
 ulimit -l unlimited 2>/dev/null || true
+# Paired A/B on i7-14700K + RTX 4090: spin sync gives +3.9% c=1, +5.7% c=4, +11.2% c=8 decode tok/s.
+export NINFER_CUDA_SYNC="${NINFER_CUDA_SYNC:-spin}"
 serve="${NINFER_SERVE_BIN:-}"
 if [ -z "$serve" ]; then
   if [ -x /home/desu/proj/ninfer-all/build-sm89-gcc16-sfu/apps/ninfer-serve ]; then

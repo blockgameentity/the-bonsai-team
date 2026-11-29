@@ -1,0 +1,211 @@
+{
+  "prefill_cublas_ppl": {
+    "rc": 1,
+    "overall_ppl": null,
+    "score_rate_tok_s": null
+  },
+  "mtp_sweep": {
+    "baseline_mtp3": {
+      "concurrency": {
+        "1": {
+          "tokens": 384,
+          "wall_s": 2.36,
+          "agg_tok_s": 162.99
+        },
+        "4": {
+          "tokens": 1536,
+          "wall_s": 3.4,
+          "agg_tok_s": 452.26
+        },
+        "8": {
+          "tokens": 3072,
+          "wall_s": 4.46,
+          "agg_tok_s": 688.48
+        }
+      },
+      "long_prefill_s": 0.691
+    },
+    "cuda_sync_spin": {
+      "concurrency": {
+        "1": {
+          "tokens": 384,
+          "wall_s": 2.27,
+          "agg_tok_s": 169.38
+        },
+        "4": {
+          "tokens": 1536,
+          "wall_s": 3.21,
+          "agg_tok_s": 478.22
+        },
+        "8": {
+          "tokens": 3072,
+          "wall_s": 4.01,
+          "agg_tok_s": 765.8
+        }
+      }
+    },
+    "mtp_k2": {
+      "concurrency": {
+        "1": {
+          "tokens": 384,
+          "wall_s": 2.13,
+          "agg_tok_s": 180.34
+        },
+        "4": {
+          "tokens": 1536,
+          "wall_s": 3.35,
+          "agg_tok_s": 458.16
+        },
+        "8": {
+          "tokens": 3072,
+          "wall_s": 4.21,
+          "agg_tok_s": 729.11
+        }
+      }
+    },
+    "mtp_k4": {
+      "concurrency": {
+        "1": {
+          "tokens": 384,
+          "wall_s": 2.32,
+          "agg_tok_s": 165.77
+        },
+        "4": {
+          "tokens": 1536,
+          "wall_s": 3.6,
+          "agg_tok_s": 426.22
+        },
+        "8": {
+          "tokens": 3072,
+          "wall_s": 4.81,
+          "agg_tok_s": 639.03
+        }
+      }
+    },
+    "gumbel_mtp3": {
+      "concurrency": {
+        "1": {
+          "tokens": 384,
+          "wall_s": 2.26,
+          "agg_tok_s": 169.71
+        },
+        "4": {
+          "tokens": 1536,
+          "wall_s": 3.37,
+          "agg_tok_s": 456.35
+        },
+        "8": {
+          "tokens": 3072,
+          "wall_s": 4.47,
+          "agg_tok_s": 686.84
+        }
+      }
+    },
+    "prefill_cublas_2048": {
+      "concurrency": {
+        "1": {
+          "tokens": 384,
+          "wall_s": 2.26,
+          "agg_tok_s": 169.7
+        },
+        "4": {
+          "tokens": 1536,
+          "wall_s": 3.17,
+          "agg_tok_s": 484.21
+        },
+        "8": {
+          "tokens": 3072,
+          "wall_s": 4.52,
+          "agg_tok_s": 680.34
+        }
+      },
+      "long_prefill_s": 0.69
+    }
+  },
+  "dspine_k_sweep": {
+    "dspine_v2_k5": {
+      "concurrency": {
+        "1": {
+          "tokens": 384,
+          "wall_s": 2.13,
+          "agg_tok_s": 180.22
+        },
+        "8": {
+          "tokens": 3072,
+          "wall_s": 5.2,
+          "agg_tok_s": 590.63
+        }
+      }
+    },
+    "dspine_v2_k6": {
+      "concurrency": {
+        "1": {
+          "tokens": 384,
+          "wall_s": 1.78,
+          "agg_tok_s": 215.8
+        },
+        "8": {
+          "tokens": 3072,
+          "wall_s": 5.47,
+          "agg_tok_s": 561.73
+        }
+      }
+    },
+    "dspine_v2_k7": {
+      "concurrency": {
+        "1": {
+          "tokens": 384,
+          "wall_s": 2.31,
+          "agg_tok_s": 166.2
+        },
+        "8": {
+          "tokens": 3072,
+          "wall_s": 6.04,
+          "agg_tok_s": 508.99
+        }
+      }
+    },
+    "dspine_v2_k8": {
+      "concurrency": {
+        "1": {
+          "tokens": 384,
+          "wall_s": 2.0,
+          "agg_tok_s": 192.25
+        },
+        "8": {
+          "tokens": 3072,
+          "wall_s": 7.28,
+          "agg_tok_s": 421.8
+        }
+      }
+    },
+    "dspine_v2_k9": {
+      "concurrency": {
+        "1": {
+          "tokens": 384,
+          "wall_s": 2.53,
+          "agg_tok_s": 151.53
+        },
+        "8": {
+          "tokens": 3072,
+          "wall_s": 7.53,
+          "agg_tok_s": 408.23
+        }
+      }
+    },
+    "dspine_v2_k10": {
+      "concurrency": {
+        "1": {
+          "tokens": 384,
+          "wall_s": 2.25,
+          "agg_tok_s": 170.38
+        },
+        "8": {
+          "tokens": 3072,
+          "wall_s": 7.87,
+          "agg_tok_s": 390.53
+        }
+      }
+    }
+  }
+}

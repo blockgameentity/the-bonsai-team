@@ -67,8 +67,40 @@ def check_vram_guard(min_free_mib: int, label: str = "") -> int:
 # ---------------------------------------------------------------------------
 # Load cached BF16 target hidden-state taps dumped by ninfer-serve
 # ---------------------------------------------------------------------------
-def load_tap_sequences(tap_dir: Path, min_len: int = 48) -> list[dict[str, torch.Tensor]]:
-    """Reconstruct complete sequences from chunk_NNNNNN.bin files."""
+class TapSequenceRef:
+    """Memory-mapped / on-demand reference to a reconstructed tap sequence on NVMe."""
+
+    def __init__(self, tokens: torch.Tensor, chunk_paths: list[Path], feat_dim: int) -> None:
+        self.tokens = tokens
+        self.chunk_paths = chunk_paths
+        self.feat_dim = feat_dim
+        self._cached_feats: torch.Tensor | None = None
+
+    def load_features_u16(self) -> torch.Tensor:
+        if self._cached_feats is not None:
+            return self._cached_feats
+        parts: list[np.ndarray] = []
+        for p in self.chunk_paths:
+            raw = p.read_bytes()
+            _, width, feat_dim, _ = struct.unpack_from("<4i", raw, 0)
+            off = 16 + width * 8
+            feats = (
+                np.frombuffer(raw, dtype=np.uint16, count=width * feat_dim, offset=off)
+                .reshape(width, feat_dim)
+                .copy()
+            )
+            parts.append(feats)
+        arr = parts[0] if len(parts) == 1 else np.concatenate(parts, axis=0)
+        return torch.from_numpy(arr)
+
+
+def load_tap_sequences(
+    tap_dir: Path, min_len: int = 48, stream_from_disk: bool = False
+) -> list[dict[str, Any]]:
+    """Reconstruct complete sequences from chunk_NNNNNN.bin files.
+    When stream_from_disk=True, only token IDs are kept in RAM and BF16 features
+    are loaded on demand per sequence from NVMe (uses <200 MiB RAM even for 1M tokens).
+    """
     chunks = sorted(tap_dir.glob("chunk_*.bin"))
     if not chunks:
         raise FileNotFoundError(f"No chunk_*.bin files found in {tap_dir}")
@@ -76,48 +108,77 @@ def load_tap_sequences(tap_dir: Path, min_len: int = 48) -> list[dict[str, torch
     seqs: list[dict[str, Any]] = []
     cur_toks: list[np.ndarray] = []
     cur_feats: list[np.ndarray] = []
+    cur_paths: list[Path] = []
+    cur_feat_dim = 25600
     cur_pos_end = -1
 
     def flush() -> None:
         if not cur_toks:
             return
         toks = np.concatenate(cur_toks, axis=0)
-        feats = np.concatenate(cur_feats, axis=0)
         if len(toks) >= min_len:
-            seqs.append(
-                {
-                    "tokens": torch.from_numpy(toks.astype(np.int64)),
-                    "features_u16": torch.from_numpy(feats),  # [T, 25600] uint16 (raw bf16)
-                }
-            )
+            t_tensor = torch.from_numpy(toks.astype(np.int64))
+            if stream_from_disk:
+                seqs.append(
+                    {
+                        "tokens": t_tensor,
+                        "ref": TapSequenceRef(t_tensor, list(cur_paths), cur_feat_dim),
+                    }
+                )
+            else:
+                feats = np.concatenate(cur_feats, axis=0)
+                seqs.append(
+                    {
+                        "tokens": t_tensor,
+                        "features_u16": torch.from_numpy(feats),
+                    }
+                )
 
     for p in chunks:
-        raw = p.read_bytes()
-        magic, width, feat_dim, _ = struct.unpack_from("<4i", raw, 0)
-        if magic != 0x44535054:
-            raise ValueError(f"Bad magic in {p}: {hex(magic)}")
-        off = 16
-        toks = np.frombuffer(raw, dtype=np.int32, count=width, offset=off).copy()
-        off += width * 4
-        pos = np.frombuffer(raw, dtype=np.int32, count=width, offset=off).copy()
-        off += width * 4
-        feats = (
-            np.frombuffer(raw, dtype=np.uint16, count=width * feat_dim, offset=off)
-            .reshape(width, feat_dim)
-            .copy()
-        )
-        # New sequence starts when pos[0] == 0 or non-contiguous
+        if stream_from_disk:
+            with p.open("rb") as f:
+                hdr = f.read(16)
+                magic, width, feat_dim, _ = struct.unpack("<4i", hdr)
+                if magic != 0x44535054:
+                    raise ValueError(f"Bad magic in {p}: {hex(magic)}")
+                toks = np.frombuffer(f.read(width * 4), dtype=np.int32).copy()
+                pos = np.frombuffer(f.read(width * 4), dtype=np.int32).copy()
+            feats = None
+        else:
+            raw = p.read_bytes()
+            magic, width, feat_dim, _ = struct.unpack_from("<4i", raw, 0)
+            if magic != 0x44535054:
+                raise ValueError(f"Bad magic in {p}: {hex(magic)}")
+            off = 16
+            toks = np.frombuffer(raw, dtype=np.int32, count=width, offset=off).copy()
+            off += width * 4
+            pos = np.frombuffer(raw, dtype=np.int32, count=width, offset=off).copy()
+            off += width * 4
+            feats = (
+                np.frombuffer(raw, dtype=np.uint16, count=width * feat_dim, offset=off)
+                .reshape(width, feat_dim)
+                .copy()
+            )
+        cur_feat_dim = feat_dim
         if pos[0] == 0 or pos[0] != cur_pos_end:
             flush()
             cur_toks = [toks]
-            cur_feats = [feats]
+            cur_paths = [p]
+            cur_feats = [] if stream_from_disk else [feats]
         else:
             cur_toks.append(toks)
-            cur_feats.append(feats)
+            cur_paths.append(p)
+            if not stream_from_disk:
+                cur_feats.append(feats)
         cur_pos_end = int(pos[-1]) + 1
 
     flush()
     return seqs
+
+
+def get_seq_features_bf16(seq: dict[str, Any], device: str) -> torch.Tensor:
+    u16 = seq["ref"].load_features_u16() if "ref" in seq else seq["features_u16"]
+    return u16.view(torch.bfloat16).unsqueeze(0).to(device, non_blocking=True)
 
 
 # ---------------------------------------------------------------------------
@@ -254,7 +315,7 @@ class LoRALinear(nn.Module):
 def rms_norm(x: torch.Tensor, weight: torch.Tensor, eps: float = 1e-6) -> torch.Tensor:
     xf = x.float()
     r = torch.rsqrt(xf.pow(2).mean(dim=-1, keepdim=True) + eps)
-    return (xf * r).to(x.dtype) * weight
+    return ((xf * r) * weight.float()).to(x.dtype)
 
 
 def apply_rope(
@@ -290,6 +351,7 @@ class DSpineLayer(nn.Module):
         num_kv_heads: int = 8,
         head_dim: int = 128,
         eps: float = 1e-6,
+        unfreeze_norms: bool = False,
     ) -> None:
         super().__init__()
         p = f"layers.{idx}"
@@ -298,13 +360,20 @@ class DSpineLayer(nn.Module):
         self.head_dim = head_dim
         self.eps = eps
 
-        self.register_buffer("input_layernorm", sd[f"{p}.input_layernorm.weight"].to(torch.bfloat16))
-        self.register_buffer(
-            "post_attention_layernorm",
-            sd[f"{p}.post_attention_layernorm.weight"].to(torch.bfloat16),
-        )
-        self.register_buffer("q_norm", sd[f"{p}.self_attn.q_norm.weight"].to(torch.bfloat16))
-        self.register_buffer("k_norm", sd[f"{p}.self_attn.k_norm.weight"].to(torch.bfloat16))
+        def _norm(key: str) -> nn.Parameter | torch.Tensor:
+            t = sd[key].to(torch.float32 if unfreeze_norms else torch.bfloat16)
+            return nn.Parameter(t) if unfreeze_norms else t
+
+        if unfreeze_norms:
+            self.input_layernorm = _norm(f"{p}.input_layernorm.weight")
+            self.post_attention_layernorm = _norm(f"{p}.post_attention_layernorm.weight")
+            self.q_norm = _norm(f"{p}.self_attn.q_norm.weight")
+            self.k_norm = _norm(f"{p}.self_attn.k_norm.weight")
+        else:
+            self.register_buffer("input_layernorm", _norm(f"{p}.input_layernorm.weight"))
+            self.register_buffer("post_attention_layernorm", _norm(f"{p}.post_attention_layernorm.weight"))
+            self.register_buffer("q_norm", _norm(f"{p}.self_attn.q_norm.weight"))
+            self.register_buffer("k_norm", _norm(f"{p}.self_attn.k_norm.weight"))
 
         self.q_proj = LoRALinear(sd[f"{p}.self_attn.q_proj.weight"], lora_r, lora_alpha, lora_dropout)
         self.k_proj = LoRALinear(sd[f"{p}.self_attn.k_proj.weight"], lora_r, lora_alpha, lora_dropout)
@@ -343,9 +412,11 @@ class DSpineLoRAModel(nn.Module):
         lora_r: int = 16,
         lora_alpha: float = 32.0,
         lora_dropout: float = 0.05,
+        unfreeze_norms: bool = False,
     ) -> None:
         super().__init__()
         self.cfg = cfg
+        self.unfreeze_norms = unfreeze_norms
         self.hidden_size = int(cfg["hidden_size"])
         self.num_layers = int(cfg["num_hidden_layers"])
         self.num_heads = int(cfg["num_attention_heads"])
@@ -358,10 +429,15 @@ class DSpineLoRAModel(nn.Module):
         self.bridge_rank = int(bridge_cfg["rank"])
         self.bridge_eps = float(bridge_cfg["eps"])
         self.mask_token_id = int(cfg["dflash_config"]["mask_token_id"])
+        self.teacher_layers = set(cfg["dflash_config"].get("selected_prefix_feature_teacher_layers", [1, 2, 3]))
 
         self.fc = LoRALinear(sd["fc.weight"], lora_r, lora_alpha, lora_dropout)
-        self.register_buffer("hidden_norm", sd["hidden_norm.weight"].to(torch.bfloat16))
-        self.register_buffer("final_norm", sd["norm.weight"].to(torch.bfloat16))
+        if unfreeze_norms:
+            self.hidden_norm = nn.Parameter(sd["hidden_norm.weight"].to(torch.float32))
+            self.final_norm = nn.Parameter(sd["norm.weight"].to(torch.float32))
+        else:
+            self.register_buffer("hidden_norm", sd["hidden_norm.weight"].to(torch.bfloat16))
+            self.register_buffer("final_norm", sd["norm.weight"].to(torch.bfloat16))
 
         self.layers = nn.ModuleList(
             [
@@ -375,6 +451,7 @@ class DSpineLoRAModel(nn.Module):
                     self.num_kv_heads,
                     self.head_dim,
                     self.eps,
+                    unfreeze_norms=unfreeze_norms,
                 )
                 for i in range(self.num_layers)
             ]
@@ -419,6 +496,8 @@ class DSpineLoRAModel(nn.Module):
         attn_mask: torch.Tensor,
         s_anchor: torch.Tensor,
         v_anchor: torch.Tensor,
+        s_gt_prev: torch.Tensor | None = None,
+        v_gt_prev: torch.Tensor | None = None,
     ) -> tuple[torch.Tensor, torch.Tensor]:
         layer = self.layers[layer_idx]
         B, W, H = residual.shape
@@ -462,8 +541,13 @@ class DSpineLoRAModel(nn.Module):
         v_send = self.bridge_prev(codes)       # [B, W, 512]
 
         # Build sender [s, v] for columns 1..W-1: col 1 uses anchor, col j>=2 uses col j-1
-        s_prev = torch.cat([s_anchor.unsqueeze(1), s_send[:, 1 : W - 1, :]], dim=1)  # [B, W-1, 512]
-        v_prev = torch.cat([v_anchor.unsqueeze(1), v_send[:, 1 : W - 1, :]], dim=1)  # [B, W-1, 512]
+        # (or ground-truth predecessor codebook sender when teacher-forcing is active)
+        if s_gt_prev is not None and v_gt_prev is not None:
+            s_prev = torch.cat([s_anchor.unsqueeze(1), s_gt_prev], dim=1)  # [B, W-1, 512]
+            v_prev = torch.cat([v_anchor.unsqueeze(1), v_gt_prev], dim=1)  # [B, W-1, 512]
+        else:
+            s_prev = torch.cat([s_anchor.unsqueeze(1), s_send[:, 1 : W - 1, :]], dim=1)  # [B, W-1, 512]
+            v_prev = torch.cat([v_anchor.unsqueeze(1), v_send[:, 1 : W - 1, :]], dim=1)  # [B, W-1, 512]
         gate = torch.sigmoid((q_recv[:, 1:, :].float() + s_prev.float())).to(torch.bfloat16)
         msg_masks = gate * v_prev  # [B, W-1, 512]
         msg = torch.cat([torch.zeros_like(msg_masks[:, :1, :]), msg_masks], dim=1)  # [B, W, 512]
@@ -489,6 +573,8 @@ class DSpineLoRAModel(nn.Module):
         anchor_ids: torch.Tensor,        # [B] int64 on CPU
         anchor_positions: torch.Tensor,  # [B] int64 on GPU
         use_checkpoint: bool = True,
+        gt_target_ids_cpu: torch.Tensor | None = None,  # [B, W-1] int64 on CPU for bridge teacher forcing
+        bridge_tf_prob: float = 0.0,
     ) -> torch.Tensor:
         """Returns final normed hidden states for mask positions [B, W-1, 5120]."""
         device = features.device
@@ -502,6 +588,15 @@ class DSpineLoRAModel(nn.Module):
         anchor_codes = self.codebook_cpu[anchor_ids].to(device, non_blocking=True)
         s_anchor = self.bridge_pred_gate(anchor_codes)  # [B, 512]
         v_anchor = self.bridge_prev(anchor_codes)       # [B, 512]
+
+        # Optional ground-truth predecessor sender vectors for teacher-forced bridge layers
+        s_gt_prev_all: torch.Tensor | None = None
+        v_gt_prev_all: torch.Tensor | None = None
+        if self.training and bridge_tf_prob > 0.0 and gt_target_ids_cpu is not None:
+            # Predecessor for col j in 2..W-1 is gt_target_ids[:, j-2], i.e. gt_target_ids[:, :W-2]
+            gt_prev_codes = self.codebook_cpu[gt_target_ids_cpu[:, : W - 2]].to(device, non_blocking=True)
+            s_gt_prev_all = self.bridge_pred_gate(gt_prev_codes)  # [B, W-2, 512]
+            v_gt_prev_all = self.bridge_prev(gt_prev_codes)       # [B, W-2, 512]
 
         # Block positions [B, W]
         blk_pos = anchor_positions.unsqueeze(1) + torch.arange(W, device=device, dtype=torch.long).unsqueeze(0)
@@ -519,6 +614,13 @@ class DSpineLoRAModel(nn.Module):
 
         for l in range(self.num_layers):
             k_ctx, v_ctx = self.layers[l].project_context_kv(ctx, ctx_pos, self.rope_theta)
+            use_tf = (
+                s_gt_prev_all is not None
+                and ((l + 1) in self.teacher_layers)
+                and (random.random() < bridge_tf_prob)
+            )
+            sg = s_gt_prev_all if use_tf else None
+            vg = v_gt_prev_all if use_tf else None
             if use_checkpoint and self.training:
                 residual, normed = checkpoint(
                     self._run_layer,
@@ -531,11 +633,13 @@ class DSpineLoRAModel(nn.Module):
                     attn_mask,
                     s_anchor,
                     v_anchor,
+                    sg,
+                    vg,
                     use_reentrant=False,
                 )
             else:
                 residual, normed = self._run_layer(
-                    l, residual, normed, k_ctx, v_ctx, blk_pos, attn_mask, s_anchor, v_anchor
+                    l, residual, normed, k_ctx, v_ctx, blk_pos, attn_mask, s_anchor, v_anchor, sg, vg
                 )
 
         return normed[:, 1:, :]  # [B, W-1, 5120]
@@ -543,10 +647,18 @@ class DSpineLoRAModel(nn.Module):
     def export_merged_state_dict(self, orig_sd: dict[str, torch.Tensor]) -> dict[str, torch.Tensor]:
         out = {k: v.clone() for k, v in orig_sd.items()}
         out["fc.weight"] = self.fc.merged_weight().cpu()
+        if self.unfreeze_norms:
+            out["hidden_norm.weight"] = self.hidden_norm.detach().to(torch.bfloat16).cpu()
+            out["norm.weight"] = self.final_norm.detach().to(torch.bfloat16).cpu()
         early_reads = []
         writes = []
         for i, layer in enumerate(self.layers):
             p = f"layers.{i}"
+            if self.unfreeze_norms:
+                out[f"{p}.input_layernorm.weight"] = layer.input_layernorm.detach().to(torch.bfloat16).cpu()
+                out[f"{p}.post_attention_layernorm.weight"] = layer.post_attention_layernorm.detach().to(torch.bfloat16).cpu()
+                out[f"{p}.self_attn.q_norm.weight"] = layer.q_norm.detach().to(torch.bfloat16).cpu()
+                out[f"{p}.self_attn.k_norm.weight"] = layer.k_norm.detach().to(torch.bfloat16).cpu()
             out[f"{p}.self_attn.q_proj.weight"] = layer.q_proj.merged_weight().cpu()
             out[f"{p}.self_attn.k_proj.weight"] = layer.k_proj.merged_weight().cpu()
             out[f"{p}.self_attn.v_proj.weight"] = layer.v_proj.merged_weight().cpu()
@@ -629,7 +741,7 @@ def evaluate(
     exact_prefix_k15_sum = 0.0
 
     for seq in val_seqs:
-        feats = seq["features_u16"].view(torch.bfloat16).unsqueeze(0).to(device, non_blocking=True)
+        feats = get_seq_features_bf16(seq, device)
         blk_emb, anchor_ids, anchor_pos, targets = build_blocks_for_seq(
             seq, token_embd_cpu, model.mask_token_id, block_size, blocks_per_seq, deterministic=True
         )
@@ -700,6 +812,10 @@ def main() -> int:
     ap.add_argument("--weight-decay", type=float, default=0.01)
     ap.add_argument("--gamma", type=float, default=0.85, help="Exponential position loss decay")
     ap.add_argument("--grad-accum", type=int, default=4)
+    ap.add_argument("--unfreeze-norms", action="store_true", help="Also fine-tune RMSNorm weights")
+    ap.add_argument("--bridge-tf-prob", type=float, default=0.0, help="Peak teacher-forcing prob on bridge layers 1..3")
+    ap.add_argument("--label-smoothing", type=float, default=0.0, help="CE label smoothing")
+    ap.add_argument("--stream-from-disk", action="store_true", help="Stream BF16 tap features from NVMe to save RAM")
     ap.add_argument("--min-free-mib", type=int, default=1024)
     ap.add_argument("--seed", type=int, default=42)
     args = ap.parse_args()
@@ -717,9 +833,9 @@ def main() -> int:
     print(f"GPU: {torch.cuda.get_device_name(0)} | Free VRAM: {free0} MiB", flush=True)
 
     cfg = json.loads((base_dir / "config.json").read_text())
-    print("Loading tap sequences ...", flush=True)
-    train_seqs = load_tap_sequences(cache_dir / "taps_train")
-    val_seqs = load_tap_sequences(cache_dir / "taps_val")
+    print(f"Loading tap sequences (stream_from_disk={args.stream_from_disk}) ...", flush=True)
+    train_seqs = load_tap_sequences(cache_dir / "taps_train", stream_from_disk=args.stream_from_disk)
+    val_seqs = load_tap_sequences(cache_dir / "taps_val", stream_from_disk=args.stream_from_disk)
     print(
         f"Loaded {len(train_seqs)} train seqs ({sum(len(s['tokens']) for s in train_seqs)} tok), "
         f"{len(val_seqs)} val seqs ({sum(len(s['tokens']) for s in val_seqs)} tok)",
@@ -735,14 +851,21 @@ def main() -> int:
     print(f"Loading base DSpine weights from {base_dir / 'model.safetensors'} ...", flush=True)
     orig_sd = load_file(str(base_dir / "model.safetensors"), device="cpu")
     model = DSpineLoRAModel(
-        orig_sd, cfg, lora_r=args.lora_r, lora_alpha=args.lora_alpha, lora_dropout=args.lora_dropout
+        orig_sd,
+        cfg,
+        lora_r=args.lora_r,
+        lora_alpha=args.lora_alpha,
+        lora_dropout=args.lora_dropout,
+        unfreeze_norms=args.unfreeze_norms,
     ).to("cuda")
 
-    trainable = [p for p in model.parameters() if p.requires_grad]
+    lora_params = [p for n, p in model.named_parameters() if p.requires_grad and "lora_" in n]
+    norm_params = [p for n, p in model.named_parameters() if p.requires_grad and "lora_" not in n]
+    trainable = lora_params + norm_params
     n_train = sum(p.numel() for p in trainable)
     free_after_load = check_vram_guard(args.min_free_mib, "after_model_load")
     print(
-        f"Trainable LoRA params: {n_train:,} ({n_train/1e6:.2f}M) | "
+        f"Trainable params: {n_train:,} ({n_train/1e6:.2f}M; norms={sum(p.numel() for p in norm_params):,}) | "
         f"VRAM allocated: {torch.cuda.memory_allocated()/1024**3:.2f} GiB | "
         f"Free VRAM: {free_after_load} MiB",
         flush=True,
@@ -759,7 +882,10 @@ def main() -> int:
     )
     print(f"[Epoch 00 / BASELINE] {json.dumps(base_metrics)}", flush=True)
 
-    optimizer = torch.optim.AdamW(trainable, lr=args.lr, weight_decay=args.weight_decay)
+    param_groups = [{"params": lora_params, "lr": args.lr, "weight_decay": args.weight_decay}]
+    if norm_params:
+        param_groups.append({"params": norm_params, "lr": args.lr * 0.3, "weight_decay": 0.0})
+    optimizer = torch.optim.AdamW(param_groups)
     total_opt_steps = max(1, (args.epochs * len(train_seqs)) // args.grad_accum)
     warmup_steps = max(2, total_opt_steps // 10)
 
@@ -771,14 +897,22 @@ def main() -> int:
 
     scheduler = torch.optim.lr_scheduler.LambdaLR(optimizer, lr_lambda)
 
+    trainable_names = {n for n, p in model.named_parameters() if p.requires_grad}
     best_val_loss = base_metrics["val_loss"]
-    best_lora_state = {k_: v.detach().cpu().clone() for k_, v in model.state_dict().items() if "lora_" in k_}
+    best_lora_state = {k_: v.detach().cpu().clone() for k_, v in model.state_dict().items() if k_ in trainable_names}
     history: list[dict[str, Any]] = [{"epoch": 0, **base_metrics}]
 
     t_start = time.monotonic()
     opt_step = 0
     for epoch in range(1, args.epochs + 1):
         model.train()
+        # Anneal bridge teacher-forcing probability to 0 over the final 30% of epochs
+        tf_cutoff = max(1, int(args.epochs * 0.7))
+        cur_tf_prob = (
+            args.bridge_tf_prob * max(0.0, 1.0 - (epoch - 1) / tf_cutoff)
+            if args.bridge_tf_prob > 0.0 and epoch <= tf_cutoff
+            else 0.0
+        )
         order = list(range(len(train_seqs)))
         random.shuffle(order)
         optimizer.zero_grad(set_to_none=True)
@@ -787,7 +921,7 @@ def main() -> int:
 
         for step_i, seq_idx in enumerate(order, 1):
             seq = train_seqs[seq_idx]
-            feats = seq["features_u16"].view(torch.bfloat16).unsqueeze(0).to("cuda", non_blocking=True)
+            feats = get_seq_features_bf16(seq, "cuda")
             blk_emb, anchor_ids, anchor_pos, targets = build_blocks_for_seq(
                 seq, token_embd_cpu, model.mask_token_id, args.block_size, args.blocks_per_seq
             )
@@ -797,7 +931,15 @@ def main() -> int:
             anchor_pos = anchor_pos.to("cuda", non_blocking=True)
             targets_gpu = targets.to("cuda", non_blocking=True)
 
-            hidden = model.forward_blocks(feats, blk_emb, anchor_ids, anchor_pos, use_checkpoint=True)
+            hidden = model.forward_blocks(
+                feats,
+                blk_emb,
+                anchor_ids,
+                anchor_pos,
+                use_checkpoint=True,
+                gt_target_ids_cpu=targets if cur_tf_prob > 0.0 else None,
+                bridge_tf_prob=cur_tf_prob,
+            )
             logits = F.linear(
                 hadamard_xform(hidden, h_mat_gpu, signs_gpu, signs_after=False), lm_head_gpu
             )  # [B, k, V]
@@ -806,6 +948,7 @@ def main() -> int:
                 logits.reshape(-1, logits.shape[-1]).float(),
                 targets_gpu.reshape(-1),
                 reduction="none",
+                label_smoothing=args.label_smoothing,
             ).view(-1, k)
             loss = ((ce * pos_weights.unsqueeze(0)).sum(dim=1) / pos_weights.sum()).mean()
             (loss / args.grad_accum).backward()
@@ -841,7 +984,7 @@ def main() -> int:
         if val_metrics["val_loss"] < best_val_loss:
             best_val_loss = val_metrics["val_loss"]
             best_lora_state = {
-                k_: v.detach().cpu().clone() for k_, v in model.state_dict().items() if "lora_" in k_
+                k_: v.detach().cpu().clone() for k_, v in model.state_dict().items() if k_ in trainable_names
             }
             marker = " *BEST*"
         print(

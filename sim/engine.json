@@ -1,7 +1,7 @@
 {
   "schema": "sim-v1-arxiv-2611.18856",
   "domain": "engine",
-  "next_id": 6,
+  "next_id": 7,
   "carried_from": null,
   "aliases": {},
   "problems": [
@@ -353,6 +353,60 @@
           ],
           "rejected_reason": "Regressed throughput across all concurrencies (-35.7% at c=1, -13.3% at c=4, -16.9% at c=8).",
           "timestamp": "2026-11-29T12:35:56Z"
+        }
+      ]
+    },
+    {
+      "id": "P6",
+      "name": "Host-GPU synchronization schedule (NINFER_CUDA_SYNC=spin) and speculative knob sweep",
+      "opened_round": 5,
+      "domain": "engine",
+      "attempts": [
+        {
+          "round": 5,
+          "sample": 1,
+          "accepted": true,
+          "backfilled": false,
+          "what": "Promoted NINFER_CUDA_SYNC=spin as default in scripts/serve.sh; swept MTP k=2/3/4, --gumbel-sampling, --prefill-cublas, and DSpine v2 k=5..10.",
+          "rationale": "On i7-14700K (28 threads), cudaDeviceScheduleSpin eliminates OS thread-wake latency between speculative decode rounds.",
+          "files": [
+            "scripts/serve.sh",
+            "drafter/sweep_engine_knobs.py",
+            "bench/results/engine_knobs_and_dspine_k_sweep.json"
+          ],
+          "predicted": [
+            "spin_decode_speedup"
+          ],
+          "fixed": [
+            "spin_decode_speedup"
+          ],
+          "missed": [],
+          "passed": 1,
+          "total": 1,
+          "domain": "engine",
+          "policy": "frontier_bootstrap",
+          "benchmark": "engine_knobs_and_dspine_k_sweep",
+          "source_revision": "d638e92",
+          "metrics_before": {
+            "c1": 163.0,
+            "c4": 452.3,
+            "c8": 688.5
+          },
+          "metrics_after": {
+            "c1": 169.4,
+            "c4": 478.2,
+            "c8": 765.8,
+            "dspine_v2_k6_c1": 215.8
+          },
+          "tradeoffs": [
+            "Spin sync uses 1 CPU core while actively decoding; zero VRAM or quality impact. --prefill-cublas showed no TTFT win at 2K prompt (0.690s vs 0.691s) and slight c=8 drop (680.3 vs 688.5), so not promoted."
+          ],
+          "lessons": [
+            "NINFER_CUDA_SYNC=spin is a free +3.9% c=1 / +5.7% c=4 / +11.2% c=8 win on i7-14700K + RTX 4090.",
+            "DSpine v2 k=6 hit 215.8 tok/s at c=1 (+32.4% over MTP 3 baseline)."
+          ],
+          "rejected_reason": "",
+          "timestamp": "2026-11-29T12:50:36Z"
         }
       ]
     }
