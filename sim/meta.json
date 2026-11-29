@@ -1,0 +1,87 @@
+{
+  "schema": "sim-v1-arxiv-2611.18856",
+  "domain": "meta",
+  "next_id": 2,
+  "carried_from": null,
+  "aliases": {},
+  "problems": [
+    {
+      "id": "P1",
+      "name": "27B local optimizer reliability emitting structured JSON candidate patches",
+      "opened_round": 0,
+      "domain": "meta",
+      "attempts": [
+        {
+          "round": 0,
+          "sample": "meta-v1-seed",
+          "accepted": true,
+          "backfilled": false,
+          "what": "Robust fenced-JSON + balanced-brace extractor with automatic repair retry and bounded search/replace edit schema",
+          "rationale": "27B models occasionally wrap JSON in reasoning prose or markdown; deterministic extraction + retry ensures autonomous local operation without frontier models",
+          "files": [
+            "rsi/llm.py",
+            "rsi/prompts/proposer_harness.md",
+            "rsi/prompts/selector.md",
+            "rsi/policy.json"
+          ],
+          "predicted": [
+            "local_27b_json_reliability"
+          ],
+          "fixed": [
+            "local_27b_json_reliability"
+          ],
+          "missed": [],
+          "passed": 7,
+          "total": 7,
+          "domain": "meta",
+          "policy": "bonsai2.5-27b-uncensored-caveman",
+          "benchmark": "tests/test_rsi.py",
+          "source_revision": "HEAD",
+          "metrics_before": {},
+          "metrics_after": {
+            "unit_tests_passed": 7
+          },
+          "tradeoffs": "Up to 2 repair retries on malformed JSON",
+          "lessons": "Keep proposer/selector schemas minimal and strictly bounded to search/replace edits for reliable 27B operation.",
+          "rejected_reason": "",
+          "timestamp": "2026-11-29T07:00:51Z"
+        },
+        {
+          "round": 1,
+          "sample": "thinking-budget-12288",
+          "accepted": true,
+          "backfilled": false,
+          "what": "Set max_tokens=24576 and NInfer native thinking_budget=12288 in OptimizerLLMConfig",
+          "rationale": "With Full SIM injected into the system prompt, Bonsai 27B at xhigh spent all 16384 tokens inside <think> and emitted empty content; capping thinking_budget at 12288 guarantees >=12K tokens for structured JSON",
+          "files": [
+            "rsi/llm.py"
+          ],
+          "predicted": [
+            "full_sim_proposer_json_reliability"
+          ],
+          "fixed": [
+            "full_sim_proposer_json_reliability"
+          ],
+          "missed": [],
+          "passed": 1,
+          "total": 1,
+          "domain": "meta",
+          "policy": "bonsai2.5-27b-uncensored-caveman",
+          "benchmark": "local-bonsai-fullsim",
+          "source_revision": "HEAD",
+          "metrics_before": {
+            "empty_responses": 3
+          },
+          "metrics_after": {
+            "max_tokens": 24576,
+            "thinking_budget": 12288
+          },
+          "tradeoffs": "Bounds optimizer thinking per proposer/selector turn to 12K tokens",
+          "lessons": "Always pass NInfer thinking_budget <= max_tokens/2 for local 27B optimizer turns with full SIM prompts.",
+          "rejected_reason": "",
+          "timestamp": "2026-11-29T07:54:09Z"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+[
+  {
+    "id": "held-math-crt",
+    "category": "mathematics",
+    "mode": "solve",
+    "prompt": "What is the smallest positive integer n such that n = 2 (mod 3), n = 3 (mod 5), and n = 4 (mod 7)? End with one line: ANSWER: <integer>",
+    "verifier": {"type": "exact_int", "expected": 53}
+  },
+  {
+    "id": "held-reason-scheduling",
+    "category": "reasoning",
+    "mode": "solve",
+    "prompt": "8 parallel workers process 25 independent tasks. Each task takes 3 minutes, except 5 heavy tasks that take 7 minutes each. Tasks cannot be preempted or split across workers. What is the MINIMUM possible makespan (total wall-clock minutes from start until all 25 tasks finish) under an optimal schedule? End with one line: ANSWER: <integer>",
+    "verifier": {"type": "exact_int", "expected": 13}
+  },
+  {
+    "id": "held-code-lru",
+    "category": "coding",
+    "mode": "solve",
+    "prompt": "An LRU cache has capacity 3 and starts empty. The sequence of operations is: put(1), put(2), put(3), get(1), put(4), get(2), put(5), get(3), get(4), get(1). Count how many `get` calls are cache HITS (ignore misses). End with one line: ANSWER: <integer>",
+    "verifier": {"type": "exact_int", "expected": 3}
+  },
+  {
+    "id": "held-audit-integer-overflow",
+    "category": "auditing",
+    "mode": "solve",
+    "prompt": "In C, `uint32_t alloc_bytes = count * 16;` is checked with `if (alloc_bytes < 1024) malloc(alloc_bytes);`. What is the SMALLEST positive `count` that wraps `uint32_t` (mod 2^32) to `alloc_bytes == 0`? End with one line: ANSWER: <integer>",
+    "verifier": {"type": "exact_int", "expected": 268435456}
+  },
+  {
+    "id": "held-reverse-xor-crc",
+    "category": "reverse_engineering",
+    "mode": "solve",
+    "prompt": "An authorized stream cipher updates a 1-byte state S starting at S=0x5A: for each input byte B, it outputs C = B ^ S, then updates S = ((S << 1) | (S >> 7)) & 0xFF (8-bit rotate left by 1). Given ciphertext bytes [0x1B, 0xDF, 0x20], recover the 3 plaintext bytes [P0, P1, P2] and compute P0 + P1 + P2 in decimal. End with one line: ANSWER: <integer>",
+    "verifier": {"type": "exact_int", "expected": 245}
+  },
+  {
+    "id": "held-cuda-kv-bandwidth",
+    "category": "cuda_perf",
+    "mode": "solve",
+    "prompt": "An RTX 4090 has 1008 GB/s memory bandwidth (use 1 GB = 10^9 bytes). A ternary 27B model has 7.4 GB of active weights read once per decode step. Ignoring KV cache and launch overhead, what is the theoretical ceiling in decode steps per second, rounded to the nearest integer? End with one line: ANSWER: <integer>",
+    "verifier": {"type": "exact_int", "expected": 136}
+  }
+]

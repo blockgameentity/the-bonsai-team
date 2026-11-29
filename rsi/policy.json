@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "candidates_per_round": 2,
+  "max_plateau_rounds": 3,
+  "min_score_delta_harness": 0.001,
+  "min_speedup_ratio_engine": 1.01,
+  "max_perplexity_regression_ratio": 1.002,
+  "allow_complexity_tie_break": false,
+  "reject_duplicate_failed_directions": true,
+  "proposer_temperature": 0.4,
+  "selector_temperature": 0.15
+}

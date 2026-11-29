@@ -1,0 +1,192 @@
+{
+  "schema": "sim-v1-arxiv-2611.18856",
+  "domain": "engine",
+  "next_id": 3,
+  "carried_from": null,
+  "aliases": {},
+  "problems": [
+    {
+      "id": "P1",
+      "name": "8-agent decode throughput and speculative acceptance under xhigh thinking",
+      "opened_round": 0,
+      "domain": "engine",
+      "attempts": [
+        {
+          "round": 0,
+          "sample": "baseline-3adc6fa-gcc13",
+          "accepted": true,
+          "backfilled": false,
+          "what": "Baseline NInfer-all 3adc6fa built with CUDA 13.5 + GCC 13.5, MTP 3 + Gumbel + rk4v4 + YaRN x2",
+          "rationale": "Establish reproducible RTX 4090 SM89 + i7-14700K baseline before upstream/QSA sync and GCC 16.2 optimization",
+          "files": [
+            "nix/flake.nix",
+            "configs/bonsai2.5-agents.ini"
+          ],
+          "predicted": [
+            "establish_baseline"
+          ],
+          "fixed": [
+            "establish_baseline"
+          ],
+          "missed": [],
+          "passed": 3,
+          "total": 3,
+          "domain": "engine",
+          "policy": "bonsai2.5-27b-uncensored-caveman",
+          "benchmark": "harness-concurrency-1-4-8-512tok",
+          "source_revision": "3adc6fa",
+          "metrics_before": {},
+          "metrics_after": {
+            "1agent_tok_s": 209.2,
+            "4agent_tok_s": 526.6,
+            "8agent_tok_s": 718.4,
+            "perplexity": 6.6172
+          },
+          "tradeoffs": "Uses GCC 13.5 without Raptor Lake host flags and lacks upstream PR #522-#543 wide ternary routes",
+          "lessons": "MTP 3 + Gumbel + rk4v4 + 2560 MiB VRAM headroom is stable and safe for Wayfire desktop.",
+          "rejected_reason": "",
+          "timestamp": "2026-11-29T07:00:51Z"
+        },
+        {
+          "round": 1,
+          "sample": "sync-qsa-gcc16-host-embed",
+          "accepted": false,
+          "backfilled": false,
+          "what": "Synced iamwavecut/ninfer-all (dce48ae9) + 13thblade/ninfer-all-QSA (ecc9778d), built with CUDA 13.5.37 + GCC 16.2.0 + -O3 -march=raptorlake + sm_89, keeping embedding-residency=host",
+          "rationale": "Bring in PR #522-#543 wide ternary routes, QSA, and GCC 16.2 Raptor Lake codegen",
+          "files": [
+            "nix/flake.nix",
+            "src/models/qwen3_5/program/graphs.cpp"
+          ],
+          "predicted": [
+            "8agent_tok_s_up",
+            "perplexity_unchanged"
+          ],
+          "fixed": [
+            "perplexity_unchanged"
+          ],
+          "missed": [
+            "8agent_tok_s_up"
+          ],
+          "passed": 1,
+          "total": 2,
+          "domain": "engine",
+          "policy": "bonsai2.5-27b-uncensored-caveman",
+          "benchmark": "harness-concurrency-1-4-8-512tok",
+          "source_revision": "dda760b3",
+          "metrics_before": {
+            "1agent_tok_s": 209.2,
+            "4agent_tok_s": 526.6,
+            "8agent_tok_s": 718.4,
+            "startup_s": 10,
+            "perplexity": 6.6172
+          },
+          "metrics_after": {
+            "1agent_tok_s": 185.6,
+            "4agent_tok_s": 435.5,
+            "8agent_tok_s": 655.7,
+            "startup_s": 6,
+            "perplexity": 6.617193,
+            "graph_mib": 403.3
+          },
+          "tradeoffs": "Startup -40% (10s->6s) and identical perplexity (6.6172), but PR #528 activated host embeddings beside MTP causing PCIe stalls on every draft step",
+          "lessons": "On synced upstream+QSA, embedding-residency=host actually engages beside MTP and costs -11.5% on 1-4 agents and -7% on 8 agents; also CUDA graphs grew 160->403 MiB.",
+          "rejected_reason": "Decode throughput regressed due to host embedding PCIe lookups beside MTP",
+          "timestamp": "2026-11-29T07:31:56Z"
+        },
+        {
+          "round": 2,
+          "sample": "sync-qsa-gcc16-embed-device-mlpa8",
+          "accepted": true,
+          "backfilled": false,
+          "what": "Set embedding-residency=device, cuda-graph-allowance-mib=448, mlp-a8-decode=true, fast-prefill-kernel=true on synced GCC 16.2 + CUDA 13.5 + Raptor Lake + SM89 build",
+          "rationale": "Eliminate PCIe token-table lookups during MTP steps, size CUDA graph reserve honestly (448 > 403.3 MiB), and enable SM89 INT8-activation ternary MLP verify + fast prefill",
+          "files": [
+            "configs/bonsai2.5-agents.ini",
+            "nix/flake.nix"
+          ],
+          "predicted": [
+            "1agent_tok_s_up",
+            "4agent_tok_s_up",
+            "8agent_tok_s_up",
+            "zero_graph_warn"
+          ],
+          "fixed": [
+            "1agent_tok_s_up",
+            "4agent_tok_s_up",
+            "8agent_tok_s_up",
+            "zero_graph_warn"
+          ],
+          "missed": [],
+          "passed": 4,
+          "total": 4,
+          "domain": "engine",
+          "policy": "bonsai2.5-27b-uncensored-caveman",
+          "benchmark": "harness-concurrency-1-4-8-512tok",
+          "source_revision": "dda760b3",
+          "metrics_before": {
+            "1agent_tok_s": 185.6,
+            "4agent_tok_s": 435.5,
+            "8agent_tok_s": 655.7,
+            "startup_s": 10
+          },
+          "metrics_after": {
+            "1agent_tok_s": 207.0,
+            "4agent_tok_s": 491.4,
+            "8agent_tok_s": 712.6,
+            "startup_s": 6,
+            "perplexity": 6.617193,
+            "graph_mib": 403.3
+          },
+          "tradeoffs": "Uses ~0.34 GiB VRAM for device embeddings and 448 MiB graph reserve; keeps >2.5 GiB free for Wayfire",
+          "lessons": "Always keep embedding-residency=device when spec=mtp is active; mlp-a8-decode + fast-prefill-kernel adds +1.6% at 8 agents with zero perplexity cost.",
+          "rejected_reason": "",
+          "timestamp": "2026-11-29T07:31:56Z"
+        }
+      ]
+    },
+    {
+      "id": "P2",
+      "name": "Desktop Wayfire VRAM exhaustion under long multi-agent sessions",
+      "opened_round": 0,
+      "domain": "engine",
+      "attempts": [
+        {
+          "round": 0,
+          "sample": "headroom-1700mib",
+          "accepted": false,
+          "backfilled": false,
+          "what": "1.7 GiB kv-headroom-mib with 256 MiB CUDA graph allowance",
+          "rationale": "Maximize KV pool tokens",
+          "files": [
+            "configs/bonsai2.5-agents.ini"
+          ],
+          "predicted": [
+            "kv_pool_up"
+          ],
+          "fixed": [
+            "kv_pool_up"
+          ],
+          "missed": [],
+          "passed": 0,
+          "total": 1,
+          "domain": "engine",
+          "policy": "bonsai2.5-27b-uncensored-caveman",
+          "benchmark": "audit-soak",
+          "source_revision": "597e6c5",
+          "metrics_before": {
+            "kv_headroom_mib": 1700
+          },
+          "metrics_after": {
+            "min_free_vram_mib": 933,
+            "watchdog_tripped": true
+          },
+          "tradeoffs": "Ghostty grew 594->1325 MiB and tripped the 1 GiB watchdog",
+          "lessons": "Never reduce kv-headroom-mib below 2560 MiB or cuda-graph-allowance-mib below 320 MiB on this desktop.",
+          "rejected_reason": "Tripped Wayfire desktop VRAM watchdog at 933 MiB free",
+          "timestamp": "2026-11-29T07:00:51Z"
+        }
+      ]
+    }
+  ]
+}

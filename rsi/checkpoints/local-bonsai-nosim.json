@@ -1,0 +1,353 @@
+{
+  "campaign_id": "local-bonsai-nosim",
+  "domain": "harness",
+  "memory_mode": "none",
+  "optimizer_model": "bonsai2.5-27b-uncensored-caveman",
+  "sim_path": "/home/desu/proj/the-bonsai-team/sim/harness.json",
+  "started_at": "2026-11-29T07:42:17Z",
+  "completed_rounds": 2,
+  "baseline": {
+    "ok": true,
+    "split": "evolve",
+    "arm": "team",
+    "passed": 6,
+    "total": 6,
+    "score": 100.0,
+    "wall_s": 179.92,
+    "total_tokens": 107009,
+    "verified_tasks_per_min": 2.001,
+    "outcomes": {
+      "evo-math-modular": true,
+      "evo-reason-minority-trap": true,
+      "evo-code-interval-merge": true,
+      "evo-audit-race-window": true,
+      "evo-reverse-bitpack": true,
+      "evo-cuda-sm89-occupancy": true
+    },
+    "tasks": {
+      "evo-math-modular": {
+        "category": "mathematics",
+        "passed": true,
+        "got": 12,
+        "expected": 12,
+        "unanimous": true,
+        "worker_answers": {
+          "12": 8
+        },
+        "seconds": 13.3,
+        "tokens": 8094,
+        "tail": "Unanimous 8/8 agreement.\nANSWER: 12"
+      },
+      "evo-reason-minority-trap": {
+        "category": "reasoning",
+        "passed": true,
+        "got": 245,
+        "expected": 245,
+        "unanimous": true,
+        "worker_answers": {
+          "245": 8
+        },
+        "seconds": 30.99,
+        "tokens": 20839,
+        "tail": "Unanimous 8/8 agreement.\nANSWER: 245"
+      },
+      "evo-code-interval-merge": {
+        "category": "coding",
+        "passed": true,
+        "got": 10,
+        "expected": 10,
+        "unanimous": true,
+        "worker_answers": {
+          "10": 8
+        },
+        "seconds": 6.78,
+        "tokens": 5223,
+        "tail": "Unanimous 8/8 agreement.\nANSWER: 10"
+      },
+      "evo-audit-race-window": {
+        "category": "auditing",
+        "passed": true,
+        "got": 1,
+        "expected": 1,
+        "unanimous": true,
+        "worker_answers": {
+          "1": 8
+        },
+        "seconds": 48.79,
+        "tokens": 27201,
+        "tail": "Unanimous 8/8 agreement.\nANSWER: 1"
+      },
+      "evo-reverse-bitpack": {
+        "category": "reverse_engineering",
+        "passed": true,
+        "got": 3389,
+        "expected": 3389,
+        "unanimous": false,
+        "worker_answers": {
+          "3389": 7,
+          "UNPARSED": 1
+        },
+        "seconds": 61.44,
+        "tokens": 32938,
+        "tail": "3389.\nMinority UNPARSED: no trap.\nLittle-endian value = 0x9CA3.\nversion = 3, flags = 37, channel = 19.\n3*1000 + 37*10 + 19 = 3389.\nANSWER: 3389"
+      },
+      "evo-cuda-sm89-occupancy": {
+        "category": "cuda_perf",
+        "passed": true,
+        "got": 32,
+        "expected": 32,
+        "unanimous": true,
+        "worker_answers": {
+          "32": 8
+        },
+        "seconds": 18.62,
+        "tokens": 12714,
+        "tail": "Unanimous 8/8 agreement.\nANSWER: 32"
+      }
+    },
+    "hardware": {
+      "gpu_free_mib": 2657,
+      "gpu_used_mib": 21418,
+      "gpu_total_mib": 24564,
+      "gpu_temp_c": 71,
+      "gpu_power_w": 370.34,
+      "ram_avail_mib": 12591,
+      "ram_total_mib": 31764,
+      "timestamp": "2026-11-29T07:42:17Z"
+    }
+  },
+  "incumbent": {
+    "ok": true,
+    "split": "evolve",
+    "arm": "team",
+    "passed": 6,
+    "total": 6,
+    "score": 100.0,
+    "wall_s": 179.92,
+    "total_tokens": 107009,
+    "verified_tasks_per_min": 2.001,
+    "outcomes": {
+      "evo-math-modular": true,
+      "evo-reason-minority-trap": true,
+      "evo-code-interval-merge": true,
+      "evo-audit-race-window": true,
+      "evo-reverse-bitpack": true,
+      "evo-cuda-sm89-occupancy": true
+    },
+    "tasks": {
+      "evo-math-modular": {
+        "category": "mathematics",
+        "passed": true,
+        "got": 12,
+        "expected": 12,
+        "unanimous": true,
+        "worker_answers": {
+          "12": 8
+        },
+        "seconds": 13.3,
+        "tokens": 8094,
+        "tail": "Unanimous 8/8 agreement.\nANSWER: 12"
+      },
+      "evo-reason-minority-trap": {
+        "category": "reasoning",
+        "passed": true,
+        "got": 245,
+        "expected": 245,
+        "unanimous": true,
+        "worker_answers": {
+          "245": 8
+        },
+        "seconds": 30.99,
+        "tokens": 20839,
+        "tail": "Unanimous 8/8 agreement.\nANSWER: 245"
+      },
+      "evo-code-interval-merge": {
+        "category": "coding",
+        "passed": true,
+        "got": 10,
+        "expected": 10,
+        "unanimous": true,
+        "worker_answers": {
+          "10": 8
+        },
+        "seconds": 6.78,
+        "tokens": 5223,
+        "tail": "Unanimous 8/8 agreement.\nANSWER: 10"
+      },
+      "evo-audit-race-window": {
+        "category": "auditing",
+        "passed": true,
+        "got": 1,
+        "expected": 1,
+        "unanimous": true,
+        "worker_answers": {
+          "1": 8
+        },
+        "seconds": 48.79,
+        "tokens": 27201,
+        "tail": "Unanimous 8/8 agreement.\nANSWER: 1"
+      },
+      "evo-reverse-bitpack": {
+        "category": "reverse_engineering",
+        "passed": true,
+        "got": 3389,
+        "expected": 3389,
+        "unanimous": false,
+        "worker_answers": {
+          "3389": 7,
+          "UNPARSED": 1
+        },
+        "seconds": 61.44,
+        "tokens": 32938,
+        "tail": "3389.\nMinority UNPARSED: no trap.\nLittle-endian value = 0x9CA3.\nversion = 3, flags = 37, channel = 19.\n3*1000 + 37*10 + 19 = 3389.\nANSWER: 3389"
+      },
+      "evo-cuda-sm89-occupancy": {
+        "category": "cuda_perf",
+        "passed": true,
+        "got": 32,
+        "expected": 32,
+        "unanimous": true,
+        "worker_answers": {
+          "32": 8
+        },
+        "seconds": 18.62,
+        "tokens": 12714,
+        "tail": "Unanimous 8/8 agreement.\nANSWER: 32"
+      }
+    },
+    "hardware": {
+      "gpu_free_mib": 2657,
+      "gpu_used_mib": 21418,
+      "gpu_total_mib": 24564,
+      "gpu_temp_c": 71,
+      "gpu_power_w": 370.34,
+      "ram_avail_mib": 12591,
+      "ram_total_mib": 31764,
+      "timestamp": "2026-11-29T07:42:17Z"
+    }
+  },
+  "history": [
+    {
+      "round": 1,
+      "promoted": false,
+      "winner": null,
+      "incumbent_score_before": 100.0,
+      "incumbent_score_after": 100.0,
+      "proposer_meta": {
+        "elapsed_s": 62.89,
+        "finish_reason": "stop",
+        "usage": {
+          "completion_tokens": 13392,
+          "completion_tokens_details": {
+            "reasoning_tokens": 12595
+          },
+          "prompt_tokens": 9348,
+          "prompt_tokens_details": {
+            "cached_tokens": 9306
+          },
+          "total_tokens": 22740
+        },
+        "parse_attempts": 2
+      },
+      "selector_meta": {
+        "elapsed_s": 2.77,
+        "finish_reason": "stop",
+        "usage": {
+          "completion_tokens": 510,
+          "completion_tokens_details": {
+            "reasoning_tokens": 302
+          },
+          "prompt_tokens": 735,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "total_tokens": 1245
+        },
+        "parse_attempts": 1
+      },
+      "candidates": [
+        {
+          "sample": "s1",
+          "problem": "Placeholder solve answers are clustered as real answers, creating false non-unanimity",
+          "what": "Treat common placeholder ANSWER values as unparsed in solve synthesis",
+          "accepted": false,
+          "score": null,
+          "reject_reason": "patch/eval error: search block not found in renai-plugin/bonsai-team/init.luau"
+        },
+        {
+          "sample": "s2",
+          "problem": "Solve merge guidance can over-verify unanimous results",
+          "what": "Add a unanimous short-circuit instruction to the solve merge guidance",
+          "accepted": false,
+          "score": null,
+          "reject_reason": "patch/eval error: search block not found in renai-plugin/bonsai-team/init.luau"
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "promoted": false,
+      "winner": null,
+      "incumbent_score_before": 100.0,
+      "incumbent_score_after": 100.0,
+      "proposer_meta": {
+        "elapsed_s": 63.83,
+        "finish_reason": "stop",
+        "usage": {
+          "completion_tokens": 14609,
+          "completion_tokens_details": {
+            "reasoning_tokens": 13960
+          },
+          "prompt_tokens": 9867,
+          "prompt_tokens_details": {
+            "cached_tokens": 9825
+          },
+          "total_tokens": 24476
+        },
+        "parse_attempts": 2
+      },
+      "selector_meta": {
+        "elapsed_s": 4.14,
+        "finish_reason": "stop",
+        "usage": {
+          "completion_tokens": 784,
+          "completion_tokens_details": {
+            "reasoning_tokens": 542
+          },
+          "prompt_tokens": 745,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "total_tokens": 1529
+        },
+        "parse_attempts": 1
+      },
+      "candidates": [
+        {
+          "sample": "s1",
+          "problem": "Solve workers can omit the exact ANSWER line, producing false UNPARSED clusters",
+          "what": "Require UNKNOWN fallback in solve brief and treat UNKNOWN as unparsed in parse_solve_output",
+          "accepted": false,
+          "score": null,
+          "reject_reason": "patch/eval error: search block not found in renai-plugin/bonsai-team/init.luau"
+        },
+        {
+          "sample": "s2",
+          "problem": "Orchestrator may over-verify unanimous solve results, increasing wall time and tokens",
+          "what": "Add unanimous short-circuit instruction to solve merge guidance",
+          "accepted": false,
+          "score": null,
+          "reject_reason": "patch/eval error: search block not found in renai-plugin/bonsai-team/init.luau"
+        }
+      ]
+    }
+  ],
+  "sim_stats": {
+    "domain": "harness",
+    "problems": 2,
+    "attempts": 2,
+    "accepted": 2,
+    "rejected": 0,
+    "aliases": 0
+  }
+}

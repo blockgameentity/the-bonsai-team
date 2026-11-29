@@ -1,0 +1,90 @@
+{
+  "schema": "sim-v1-arxiv-2611.18856",
+  "domain": "drafter",
+  "next_id": 2,
+  "carried_from": null,
+  "aliases": {},
+  "problems": [
+    {
+      "id": "P1",
+      "name": "Base Qwen3.8-27B DSpine drafter has lower acceptance and multi-agent throughput on Ternary Bonsai 2.5 27B xhigh thinking",
+      "opened_round": 0,
+      "domain": "drafter",
+      "attempts": [
+        {
+          "round": 0,
+          "sample": "upstream-dspine-15",
+          "accepted": false,
+          "backfilled": false,
+          "what": "Upstream Tencent DSpine b16 with draft-tokens=15 on 4 agents",
+          "rationale": "Test long-block parallel drafting",
+          "files": [
+            "configs/bonsai2.5-agents.ini"
+          ],
+          "predicted": [
+            "4agent_tok_s_up"
+          ],
+          "fixed": [],
+          "missed": [
+            "4agent_tok_s_up"
+          ],
+          "passed": 0,
+          "total": 1,
+          "domain": "drafter",
+          "policy": "bonsai2.5-27b-uncensored-caveman",
+          "benchmark": "drafters-4lane",
+          "source_revision": "597e6c5",
+          "metrics_before": {
+            "4agent_mtp3_tok_s": 572.9
+          },
+          "metrics_after": {
+            "4agent_dspine15_tok_s": 300.5,
+            "acceptance_pct": "9-33%"
+          },
+          "tradeoffs": "Slower than no drafter (362.8 tok/s) at 4 agents and costs 187K KV pool tokens",
+          "lessons": "Never use draft-tokens=15 with unadapted DSpine under multi-agent xhigh sampling; evaluate draft-tokens=7 and Bonsai-adapted LoRA DSpine.",
+          "rejected_reason": "4-agent throughput regressed -47.5% vs MTP 3",
+          "timestamp": "2026-11-29T07:00:51Z"
+        },
+        {
+          "round": 1,
+          "sample": "upstream-dspine7-8lanes-512k",
+          "accepted": false,
+          "backfilled": false,
+          "what": "Upstream DSpine b16 (q8_g32_fp16, 2.27 GiB) with draft-tokens=7 at 8 lanes + 512K max-context + 2.5 GiB Wayfire headroom",
+          "rationale": "Test whether DSpine 7 fits alongside 8-worker 512K context on RTX 4090 24 GB",
+          "files": [
+            "drafter/eval_drafter.py"
+          ],
+          "predicted": [
+            "fits_8lanes_512k"
+          ],
+          "fixed": [],
+          "missed": [
+            "fits_8lanes_512k"
+          ],
+          "passed": 0,
+          "total": 1,
+          "domain": "drafter",
+          "policy": "bonsai2.5-27b-uncensored-caveman",
+          "benchmark": "drafter-eval-1-4-8",
+          "source_revision": "dda760b3",
+          "metrics_before": {
+            "mtp3_8agent_tok_s": 659.8,
+            "mtp3_min_free_vram_mib": 2780
+          },
+          "metrics_after": {
+            "dspine_weights_gib": 2.27,
+            "runtime_required_gib": 12.12,
+            "available_after_weights_gib": 11.98,
+            "oom_refused_safely": true
+          },
+          "tradeoffs": "DSpine 7 at 8 lanes x 512K exceeds 24 GB RTX 4090 by ~154 MiB even with device-snapshot-slots lowered to 1; MTP 3 fits with 2.78 GiB free",
+          "lessons": "For 8-agent 512K serving on RTX 4090 with Wayfire desktop headroom, MTP 3 is strictly required; DSpine is only viable at <=4 lanes or <=256K context (adaptive selection by concurrency).",
+          "rejected_reason": "Exceeded RTX 4090 24 GB VRAM budget at 8 lanes x 512K + 2.5 GiB desktop headroom",
+          "timestamp": "2026-11-29T07:31:56Z"
+        }
+      ]
+    }
+  ]
+}

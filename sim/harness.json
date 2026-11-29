@@ -1,0 +1,277 @@
+{
+  "schema": "sim-v1-arxiv-2611.18856",
+  "domain": "harness",
+  "next_id": 5,
+  "carried_from": null,
+  "aliases": {},
+  "problems": [
+    {
+      "id": "P1",
+      "name": "Bonsai orchestrator under-delegation and expensive planning turns",
+      "opened_round": 0,
+      "domain": "harness",
+      "attempts": [
+        {
+          "round": 0,
+          "sample": "bonsai-team-v0.1",
+          "accepted": true,
+          "backfilled": false,
+          "what": "Deterministic 8-worker fan-out in Luau plugin (bonsai-team v0.1)",
+          "rationale": "Bonsai spent 15-25K thinking tokens planning splits and only dispatched 3-5 workers instead of 8",
+          "files": [
+            "renai-plugin/bonsai-team/init.luau"
+          ],
+          "predicted": [
+            "8_worker_saturation",
+            "remove_planning_turn"
+          ],
+          "fixed": [
+            "8_worker_saturation",
+            "remove_planning_turn"
+          ],
+          "missed": [],
+          "passed": 1,
+          "total": 1,
+          "domain": "harness",
+          "policy": "bonsai2.5-27b-uncensored-caveman",
+          "benchmark": "audit-inventory",
+          "source_revision": "ec0a3b6",
+          "metrics_before": {
+            "subagent_calls": 4.0
+          },
+          "metrics_after": {
+            "subagent_calls": 8.0
+          },
+          "tradeoffs": "Fixed lenses cannot self-adapt without mode selection",
+          "lessons": "Offloading fan-out to deterministic Luau eliminates planning overhead and guarantees 8-lane utilization.",
+          "rejected_reason": "",
+          "timestamp": "2026-11-29T07:00:51Z"
+        }
+      ]
+    },
+    {
+      "id": "P2",
+      "name": "Naive majority voting discards correct high-evidence minority solutions",
+      "opened_round": 0,
+      "domain": "harness",
+      "attempts": [
+        {
+          "round": 0,
+          "sample": "bonsai-team-v0.2",
+          "accepted": true,
+          "backfilled": false,
+          "what": "Added 6 specialized 8-worker modes, deterministic synthesize with minority_alerts, and adversarial verify_claims wave",
+          "rationale": "Majority voting fails on trap/edge-case/concurrency problems where 1-2 specialist workers find a concrete counterexample",
+          "files": [
+            "renai-plugin/bonsai-team/init.luau"
+          ],
+          "predicted": [
+            "preserve_minority_counterexamples"
+          ],
+          "fixed": [
+            "preserve_minority_counterexamples"
+          ],
+          "missed": [],
+          "passed": 7,
+          "total": 7,
+          "domain": "harness",
+          "policy": "bonsai2.5-27b-uncensored-caveman",
+          "benchmark": "unit-and-static-checks",
+          "source_revision": "HEAD",
+          "metrics_before": {
+            "modes": 2
+          },
+          "metrics_after": {
+            "modes": 6,
+            "minority_alerts": true,
+            "adversarial_verify": true
+          },
+          "tradeoffs": "Extra synthesis/verification turn only triggered on contested splits (skipped on 8/8 unanimity)",
+          "lessons": "Keep synthesis deterministic in Luau and escalate to paired falsifier+verifier workers only on contested claims.",
+          "rejected_reason": "",
+          "timestamp": "2026-11-29T07:00:51Z"
+        }
+      ]
+    },
+    {
+      "id": "P3",
+      "name": "Verbose solve derivations inflate wall time",
+      "opened_round": 1,
+      "domain": "harness",
+      "attempts": [
+        {
+          "round": 1,
+          "sample": "s1",
+          "accepted": false,
+          "backfilled": false,
+          "what": "Add explicit derivation word limit and early-stop instruction to solve_brief prompt",
+          "rationale": "All 6 evolve-set tasks are solve-mode and unanimous 8/8, but the 3 most complex tasks (audit-race-window 48.55s, reverse-bitpack 34.16s, reason-minority-trap 30.87s) show workers spending excessive time on verbose derivations. A 150-word cap plus an early-stop instruction directly targets the thinking-token bottleneck without sacrificing correctness, since the 'verify' strategy worker already provides independent cross-checks. This is a general prompt-conciseness improvement, not task-specific.",
+          "files": [],
+          "predicted": [
+            "evo-audit-race-window",
+            "evo-reverse-bitpack",
+            "evo-reason-minority-trap"
+          ],
+          "fixed": [],
+          "missed": [
+            "evo-audit-race-window",
+            "evo-reverse-bitpack",
+            "evo-reason-minority-trap"
+          ],
+          "passed": 0,
+          "total": 6,
+          "domain": "harness",
+          "policy": "bonsai2.5-27b-uncensored-caveman",
+          "benchmark": "bonsai-evolve-v1",
+          "source_revision": "ec0a3b6860ba",
+          "metrics_before": {
+            "score": 100.0,
+            "verified_tasks_per_min": 2.429
+          },
+          "metrics_after": {
+            "score": null,
+            "verified_tasks_per_min": null
+          },
+          "tradeoffs": "Slightly less detailed derivations; a worker might stop exploring before finding a subtle edge case. Mitigated by the 8-worker diversity (verify, trap, cases, devil strategies all run in parallel) and the existing minority-preservation in synthesize.",
+          "lessons": "Prompt-level edits to solve_brief require stable anchors in the current init.luau revision; the derivation word-limit/early-stop idea failed before evaluation, so verbose derivation cost remains a hypothesis until measured.",
+          "rejected_reason": "patch/eval error: search block not found in renai-plugin/bonsai-team/init.luau",
+          "timestamp": "2026-11-29T07:54:38Z"
+        },
+        {
+          "round": 2,
+          "sample": "s1",
+          "accepted": false,
+          "backfilled": false,
+          "what": "Add explicit word limits and early-stop instruction to solve_brief prompt",
+          "rationale": "The 3 slowest evolve-set tasks (audit-race-window 48.55s/27201 tokens, reverse-bitpack 34.16s/24024 tokens, reason-minority-trap 30.87s/20839 tokens) show workers spending excessive time on verbose derivations. The current prompt says 'concise' and 'short, exact' but lacks specific numeric limits, so workers default to long-form explanations. Adding explicit word caps (250 total, 150 derivation, 50 verification) plus an early-stop instruction directly targets the per-worker token-generation bottleneck. This is a general prompt-conciseness improvement, not task-specific, and is safe because the 8-worker diversity (verify, trap, cases, devil strategies) already provides independent cross-checks. P3 was rejected in round 1 solely due to a patch anchor mismatch; now targeting the exact current file text.",
+          "files": [],
+          "predicted": [
+            "evo-audit-race-window",
+            "evo-reverse-bitpack",
+            "evo-reason-minority-trap"
+          ],
+          "fixed": [],
+          "missed": [
+            "evo-audit-race-window",
+            "evo-reverse-bitpack",
+            "evo-reason-minority-trap"
+          ],
+          "passed": 0,
+          "total": 6,
+          "domain": "harness",
+          "policy": "bonsai2.5-27b-uncensored-caveman",
+          "benchmark": "bonsai-evolve-v1",
+          "source_revision": "ec0a3b6860ba",
+          "metrics_before": {
+            "score": 100.0,
+            "verified_tasks_per_min": 2.429
+          },
+          "metrics_after": {
+            "score": null,
+            "verified_tasks_per_min": null
+          },
+          "tradeoffs": "Slightly less detailed derivations per worker; a worker might stop exploring before finding a subtle edge case. Mitigated by the 8-worker diversity (verify, trap, cases, devil strategies all run in parallel) and the existing minority-preservation in synthesize. Expected latency reduction of 20-40% for complex tasks; no correctness risk for unanimous 8/8 cases.",
+          "lessons": "Prompt-level word-limit/early-stop edits to solve_brief need stable anchors in the current init.luau revision; the verbose-derivation hypothesis remains unmeasured until the patch applies and wall time is compared against the incumbent.",
+          "rejected_reason": "patch/eval error: search block not found in renai-plugin/bonsai-team/init.luau",
+          "timestamp": "2026-11-29T07:55:30Z"
+        }
+      ]
+    },
+    {
+      "id": "P4",
+      "name": "Unnecessary synthesize processing for unanimous solve results",
+      "opened_round": 1,
+      "domain": "harness",
+      "attempts": [
+        {
+          "round": 1,
+          "sample": "s2",
+          "accepted": false,
+          "backfilled": false,
+          "what": "Return a simplified result from synthesize when all solve workers agree, skipping cluster/minority-alert data the orchestrator does not need",
+          "rationale": "All 6 evolve-set tasks are unanimous 8/8, yet synthesize still returns full cluster arrays, empty minority_alerts, and unparsed_roles. The orchestrator must serialize and reason over all of this before emitting the answer, adding unnecessary tokens and latency on the fast path. A dedicated unanimous early-return with just the answer, confidence count, and proof count is a clean optimization that does not change behavior for contested cases. This extends P2's minority-preservation design by optimizing its complement (the unanimous case).",
+          "files": [],
+          "predicted": [
+            "evo-math-modular",
+            "evo-reason-minority-trap",
+            "evo-code-interval-merge",
+            "evo-audit-race-window",
+            "evo-reverse-bitpack",
+            "evo-cuda-sm89-occupancy"
+          ],
+          "fixed": [],
+          "missed": [
+            "evo-math-modular",
+            "evo-reason-minority-trap",
+            "evo-code-interval-merge",
+            "evo-audit-race-window",
+            "evo-reverse-bitpack",
+            "evo-cuda-sm89-occupancy"
+          ],
+          "passed": 0,
+          "total": 6,
+          "domain": "harness",
+          "policy": "bonsai2.5-27b-uncensored-caveman",
+          "benchmark": "bonsai-evolve-v1",
+          "source_revision": "ec0a3b6860ba",
+          "metrics_before": {
+            "score": 100.0,
+            "verified_tasks_per_min": 2.429
+          },
+          "metrics_after": {
+            "score": null,
+            "verified_tasks_per_min": null
+          },
+          "tradeoffs": "Slightly less detailed info for unanimous cases (clusters, minority_alerts, unparsed_roles are omitted), but these are not needed when all workers agree. Adds a small branch in synthesize code.",
+          "lessons": "A unanimous-solve synthesize shortcut is plausible but failed patch/eval due to a stale search block; future edits should target stable synthesize anchors and verify minority-alert coverage before skipping processing.",
+          "rejected_reason": "patch/eval error: search block not found in renai-plugin/bonsai-team/init.luau",
+          "timestamp": "2026-11-29T07:54:38Z"
+        },
+        {
+          "round": 2,
+          "sample": "s2",
+          "accepted": false,
+          "backfilled": false,
+          "what": "Return a simplified result from synthesize when all solve workers agree, skipping cluster/minority-alert data the orchestrator does not need",
+          "rationale": "All 6 evolve-set tasks are unanimous 8/8, yet synthesize still returns full cluster arrays, empty minority_alerts, and unparsed_roles. The orchestrator must serialize and reason over all of this before emitting the answer, adding unnecessary tokens and latency on the fast path. A dedicated unanimous early-return with just the answer, confidence count, and proof count is a clean optimization that does not change behavior for contested cases. This extends P2's minority-preservation design by optimizing its complement (the unanimous case). P4 was rejected in round 1 solely due to a patch anchor mismatch; now targeting the exact current file text.",
+          "files": [],
+          "predicted": [
+            "evo-math-modular",
+            "evo-reason-minority-trap",
+            "evo-code-interval-merge",
+            "evo-audit-race-window",
+            "evo-reverse-bitpack",
+            "evo-cuda-sm89-occupancy"
+          ],
+          "fixed": [],
+          "missed": [
+            "evo-math-modular",
+            "evo-reason-minority-trap",
+            "evo-code-interval-merge",
+            "evo-audit-race-window",
+            "evo-reverse-bitpack",
+            "evo-cuda-sm89-occupancy"
+          ],
+          "passed": 0,
+          "total": 6,
+          "domain": "harness",
+          "policy": "bonsai2.5-27b-uncensored-caveman",
+          "benchmark": "bonsai-evolve-v1",
+          "source_revision": "ec0a3b6860ba",
+          "metrics_before": {
+            "score": 100.0,
+            "verified_tasks_per_min": 2.429
+          },
+          "metrics_after": {
+            "score": null,
+            "verified_tasks_per_min": null
+          },
+          "tradeoffs": "Slightly less detailed info for unanimous cases (clusters, minority_alerts, unparsed_roles are omitted), but these are not needed when all workers agree. Adds a small branch in synthesize code. Expected small reduction in orchestrator prompt tokens and generation time for unanimous cases.",
+          "lessons": "A unanimous-solve synthesize shortcut is plausible but must target stable synthesize anchors and preserve minority-alert coverage; stale search blocks can reject otherwise safe optimizations before measurement.",
+          "rejected_reason": "patch/eval error: search block not found in renai-plugin/bonsai-team/init.luau",
+          "timestamp": "2026-11-29T07:55:30Z"
+        }
+      ]
+    }
+  ]
+}

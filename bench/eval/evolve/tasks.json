@@ -1,0 +1,44 @@
+[
+  {
+    "id": "evo-math-modular",
+    "category": "mathematics",
+    "mode": "solve",
+    "prompt": "Find the exact remainder when 3^100 + 7^100 is divided by 13. Show your derivation briefly and end with one line: ANSWER: <integer>",
+    "verifier": {"type": "exact_int", "expected": 12}
+  },
+  {
+    "id": "evo-reason-minority-trap",
+    "category": "reasoning",
+    "mode": "solve",
+    "prompt": "A factory produces widgets in batches. Batch 1 has 12 widgets. Each subsequent batch has 3 more widgets than the previous batch, EXCEPT every 4th batch (Batch 4, 8, 12, ...) loses 5 widgets due to quality sampling before shipping. How many total widgets are shipped across the first 10 batches? End with one line: ANSWER: <integer>",
+    "verifier": {"type": "exact_int", "expected": 245}
+  },
+  {
+    "id": "evo-code-interval-merge",
+    "category": "coding",
+    "mode": "solve",
+    "prompt": "Given half-open integer intervals [1, 4), [4, 7), [2, 3), [8, 10), [9, 12), [12, 12), how many integers belong to the union of all these intervals? Note [a, b) includes a and excludes b, so [12, 12) is empty. End with one line: ANSWER: <integer>",
+    "verifier": {"type": "exact_int", "expected": 10}
+  },
+  {
+    "id": "evo-audit-race-window",
+    "category": "auditing",
+    "mode": "solve",
+    "prompt": "Consider a Python thread-safe counter with a lock acquired for read, then released, then acquired for write (check-then-act): `with lock: v = c; time.sleep(0); with lock: c = v + 1`. If 4 threads each run this 1 time starting from c=0, what is the MINIMUM possible final value of c under adversarial scheduling? End with one line: ANSWER: <integer>",
+    "verifier": {"type": "exact_int", "expected": 1}
+  },
+  {
+    "id": "evo-reverse-bitpack",
+    "category": "reverse_engineering",
+    "mode": "solve",
+    "prompt": "An authorized binary protocol packs 3 unsigned fields into a 16-bit little-endian integer: bits 0..4 (5 bits) = version, bits 5..10 (6 bits) = flags, bits 11..15 (5 bits) = channel. Given the two-byte little-endian hex payload `0xA3 0x9C` (first byte 0xA3, second byte 0x9C), compute (version * 1000) + (flags * 10) + channel. End with one line: ANSWER: <integer>",
+    "verifier": {"type": "exact_int", "expected": 3389}
+  },
+  {
+    "id": "evo-cuda-sm89-occupancy",
+    "category": "cuda_perf",
+    "mode": "solve",
+    "prompt": "An RTX 4090 (SM89, Ada Lovelace) SM has 65536 32-bit registers, max 48 warps (1536 threads) per SM, and max 24 blocks per SM. A CUDA kernel uses 256 threads per block (8 warps/block), 0 dynamic shared memory, and 64 registers per thread (allocated in blocks of 256 registers per warp, so 64*32=2048 regs/warp = 16384 regs/block). What is the maximum number of resident warps per SM for this kernel? End with one line: ANSWER: <integer>",
+    "verifier": {"type": "exact_int", "expected": 32}
+  }
+]

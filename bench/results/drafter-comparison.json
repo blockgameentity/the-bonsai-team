@@ -1,0 +1,32 @@
+{
+  "bindir": "/home/desu/proj/ninfer-all/build-sm89-gcc16/apps",
+  "levels": [
+    1,
+    4,
+    8
+  ],
+  "arms": {
+    "drafter-mtp3": {
+      "ok": false,
+      "rc": 1
+    },
+    "drafter-dspine7-upstream": {
+      "ok": false,
+      "rc": 1
+    }
+  },
+  "adaptive_recommendation": {
+    "1_agents": {
+      "winner": null,
+      "aggregate_tok_s": -1.0
+    },
+    "4_agents": {
+      "winner": null,
+      "aggregate_tok_s": -1.0
+    },
+    "8_agents": {
+      "winner": null,
+      "aggregate_tok_s": -1.0
+    }
+  }
+}

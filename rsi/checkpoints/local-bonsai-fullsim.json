@@ -1,0 +1,351 @@
+{
+  "campaign_id": "local-bonsai-fullsim",
+  "domain": "harness",
+  "memory_mode": "full_sim",
+  "optimizer_model": "bonsai2.5-27b-uncensored-caveman",
+  "sim_path": "/home/desu/proj/the-bonsai-team/sim/harness.json",
+  "started_at": "2026-11-29T07:49:28Z",
+  "completed_rounds": 2,
+  "baseline": {
+    "ok": true,
+    "split": "evolve",
+    "arm": "team",
+    "passed": 6,
+    "total": 6,
+    "score": 100.0,
+    "wall_s": 148.23,
+    "total_tokens": 97139,
+    "verified_tasks_per_min": 2.429,
+    "outcomes": {
+      "evo-math-modular": true,
+      "evo-reason-minority-trap": true,
+      "evo-code-interval-merge": true,
+      "evo-audit-race-window": true,
+      "evo-reverse-bitpack": true,
+      "evo-cuda-sm89-occupancy": true
+    },
+    "tasks": {
+      "evo-math-modular": {
+        "category": "mathematics",
+        "passed": true,
+        "got": 12,
+        "expected": 12,
+        "unanimous": true,
+        "worker_answers": {
+          "12": 8
+        },
+        "seconds": 9.48,
+        "tokens": 7195,
+        "tail": "Unanimous 8/8 agreement.\nANSWER: 12"
+      },
+      "evo-reason-minority-trap": {
+        "category": "reasoning",
+        "passed": true,
+        "got": 245,
+        "expected": 245,
+        "unanimous": true,
+        "worker_answers": {
+          "245": 8
+        },
+        "seconds": 30.87,
+        "tokens": 20839,
+        "tail": "Unanimous 8/8 agreement.\nANSWER: 245"
+      },
+      "evo-code-interval-merge": {
+        "category": "coding",
+        "passed": true,
+        "got": 10,
+        "expected": 10,
+        "unanimous": true,
+        "worker_answers": {
+          "10": 8
+        },
+        "seconds": 6.55,
+        "tokens": 5166,
+        "tail": "Unanimous 8/8 agreement.\nANSWER: 10"
+      },
+      "evo-audit-race-window": {
+        "category": "auditing",
+        "passed": true,
+        "got": 1,
+        "expected": 1,
+        "unanimous": true,
+        "worker_answers": {
+          "1": 8
+        },
+        "seconds": 48.55,
+        "tokens": 27201,
+        "tail": "Unanimous 8/8 agreement.\nANSWER: 1"
+      },
+      "evo-reverse-bitpack": {
+        "category": "reverse_engineering",
+        "passed": true,
+        "got": 3389,
+        "expected": 3389,
+        "unanimous": true,
+        "worker_answers": {
+          "3389": 8
+        },
+        "seconds": 34.16,
+        "tokens": 24024,
+        "tail": "Unanimous 8/8 agreement.\nANSWER: 3389"
+      },
+      "evo-cuda-sm89-occupancy": {
+        "category": "cuda_perf",
+        "passed": true,
+        "got": 32,
+        "expected": 32,
+        "unanimous": true,
+        "worker_answers": {
+          "32": 8
+        },
+        "seconds": 18.61,
+        "tokens": 12714,
+        "tail": "Unanimous 8/8 agreement.\nANSWER: 32"
+      }
+    },
+    "hardware": {
+      "gpu_free_mib": 2577,
+      "gpu_used_mib": 21498,
+      "gpu_total_mib": 24564,
+      "gpu_temp_c": 74,
+      "gpu_power_w": 367.49,
+      "ram_avail_mib": 13051,
+      "ram_total_mib": 31764,
+      "timestamp": "2026-11-29T07:49:28Z"
+    }
+  },
+  "incumbent": {
+    "ok": true,
+    "split": "evolve",
+    "arm": "team",
+    "passed": 6,
+    "total": 6,
+    "score": 100.0,
+    "wall_s": 148.23,
+    "total_tokens": 97139,
+    "verified_tasks_per_min": 2.429,
+    "outcomes": {
+      "evo-math-modular": true,
+      "evo-reason-minority-trap": true,
+      "evo-code-interval-merge": true,
+      "evo-audit-race-window": true,
+      "evo-reverse-bitpack": true,
+      "evo-cuda-sm89-occupancy": true
+    },
+    "tasks": {
+      "evo-math-modular": {
+        "category": "mathematics",
+        "passed": true,
+        "got": 12,
+        "expected": 12,
+        "unanimous": true,
+        "worker_answers": {
+          "12": 8
+        },
+        "seconds": 9.48,
+        "tokens": 7195,
+        "tail": "Unanimous 8/8 agreement.\nANSWER: 12"
+      },
+      "evo-reason-minority-trap": {
+        "category": "reasoning",
+        "passed": true,
+        "got": 245,
+        "expected": 245,
+        "unanimous": true,
+        "worker_answers": {
+          "245": 8
+        },
+        "seconds": 30.87,
+        "tokens": 20839,
+        "tail": "Unanimous 8/8 agreement.\nANSWER: 245"
+      },
+      "evo-code-interval-merge": {
+        "category": "coding",
+        "passed": true,
+        "got": 10,
+        "expected": 10,
+        "unanimous": true,
+        "worker_answers": {
+          "10": 8
+        },
+        "seconds": 6.55,
+        "tokens": 5166,
+        "tail": "Unanimous 8/8 agreement.\nANSWER: 10"
+      },
+      "evo-audit-race-window": {
+        "category": "auditing",
+        "passed": true,
+        "got": 1,
+        "expected": 1,
+        "unanimous": true,
+        "worker_answers": {
+          "1": 8
+        },
+        "seconds": 48.55,
+        "tokens": 27201,
+        "tail": "Unanimous 8/8 agreement.\nANSWER: 1"
+      },
+      "evo-reverse-bitpack": {
+        "category": "reverse_engineering",
+        "passed": true,
+        "got": 3389,
+        "expected": 3389,
+        "unanimous": true,
+        "worker_answers": {
+          "3389": 8
+        },
+        "seconds": 34.16,
+        "tokens": 24024,
+        "tail": "Unanimous 8/8 agreement.\nANSWER: 3389"
+      },
+      "evo-cuda-sm89-occupancy": {
+        "category": "cuda_perf",
+        "passed": true,
+        "got": 32,
+        "expected": 32,
+        "unanimous": true,
+        "worker_answers": {
+          "32": 8
+        },
+        "seconds": 18.61,
+        "tokens": 12714,
+        "tail": "Unanimous 8/8 agreement.\nANSWER: 32"
+      }
+    },
+    "hardware": {
+      "gpu_free_mib": 2577,
+      "gpu_used_mib": 21498,
+      "gpu_total_mib": 24564,
+      "gpu_temp_c": 74,
+      "gpu_power_w": 367.49,
+      "ram_avail_mib": 13051,
+      "ram_total_mib": 31764,
+      "timestamp": "2026-11-29T07:49:28Z"
+    }
+  },
+  "history": [
+    {
+      "round": 1,
+      "promoted": false,
+      "winner": null,
+      "incumbent_score_before": 100.0,
+      "incumbent_score_after": 100.0,
+      "proposer_meta": {
+        "elapsed_s": 43.89,
+        "finish_reason": "stop",
+        "usage": {
+          "completion_tokens": 9870,
+          "completion_tokens_details": {
+            "reasoning_tokens": 8230
+          },
+          "prompt_tokens": 9959,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "total_tokens": 19829
+        },
+        "parse_attempts": 1
+      },
+      "selector_meta": {
+        "elapsed_s": 5.28,
+        "finish_reason": "stop",
+        "usage": {
+          "completion_tokens": 941,
+          "completion_tokens_details": {
+            "reasoning_tokens": 735
+          },
+          "prompt_tokens": 1559,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "total_tokens": 2500
+        },
+        "parse_attempts": 1
+      },
+      "candidates": [
+        {
+          "sample": "s1",
+          "problem": "Verbose solve derivations inflate wall time",
+          "what": "Add explicit derivation word limit and early-stop instruction to solve_brief prompt",
+          "accepted": false,
+          "score": null,
+          "reject_reason": "patch/eval error: search block not found in renai-plugin/bonsai-team/init.luau"
+        },
+        {
+          "sample": "s2",
+          "problem": "Unnecessary synthesize processing for unanimous solve results",
+          "what": "Return a simplified result from synthesize when all solve workers agree, skipping cluster/minority-alert data the orchestrator does not need",
+          "accepted": false,
+          "score": null,
+          "reject_reason": "patch/eval error: search block not found in renai-plugin/bonsai-team/init.luau"
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "promoted": false,
+      "winner": null,
+      "incumbent_score_before": 100.0,
+      "incumbent_score_after": 100.0,
+      "proposer_meta": {
+        "elapsed_s": 47.85,
+        "finish_reason": "stop",
+        "usage": {
+          "completion_tokens": 13879,
+          "completion_tokens_details": {
+            "reasoning_tokens": 12313
+          },
+          "prompt_tokens": 11425,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "total_tokens": 25304
+        },
+        "parse_attempts": 1
+      },
+      "selector_meta": {
+        "elapsed_s": 3.78,
+        "finish_reason": "stop",
+        "usage": {
+          "completion_tokens": 825,
+          "completion_tokens_details": {
+            "reasoning_tokens": 605
+          },
+          "prompt_tokens": 2507,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "total_tokens": 3332
+        },
+        "parse_attempts": 1
+      },
+      "candidates": [
+        {
+          "sample": "s1",
+          "problem": "Verbose solve derivations inflate wall time",
+          "what": "Add explicit word limits and early-stop instruction to solve_brief prompt",
+          "accepted": false,
+          "score": null,
+          "reject_reason": "patch/eval error: search block not found in renai-plugin/bonsai-team/init.luau"
+        },
+        {
+          "sample": "s2",
+          "problem": "Unnecessary synthesize processing for unanimous solve results",
+          "what": "Return a simplified result from synthesize when all solve workers agree, skipping cluster/minority-alert data the orchestrator does not need",
+          "accepted": false,
+          "score": null,
+          "reject_reason": "patch/eval error: search block not found in renai-plugin/bonsai-team/init.luau"
+        }
+      ]
+    }
+  ],
+  "sim_stats": {
+    "domain": "harness",
+    "problems": 4,
+    "attempts": 6,
+    "accepted": 2,
+    "rejected": 4,
+    "aliases": 0
+  }
+}

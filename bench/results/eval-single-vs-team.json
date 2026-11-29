@@ -1,0 +1,394 @@
+{
+  "evolve_single": {
+    "ok": true,
+    "split": "evolve",
+    "arm": "single",
+    "passed": 6,
+    "total": 6,
+    "score": 100.0,
+    "wall_s": 60.04,
+    "total_tokens": 13198,
+    "verified_tasks_per_min": 5.996,
+    "outcomes": {
+      "evo-math-modular": true,
+      "evo-reason-minority-trap": true,
+      "evo-code-interval-merge": true,
+      "evo-audit-race-window": true,
+      "evo-reverse-bitpack": true,
+      "evo-cuda-sm89-occupancy": true
+    },
+    "tasks": {
+      "evo-math-modular": {
+        "category": "mathematics",
+        "passed": true,
+        "got": 12,
+        "expected": 12,
+        "seconds": 2.12,
+        "tokens": 445,
+        "tail": "3\u00b3 \u2261 1 (mod 13), so 3\u00b9\u2070\u2070 \u2261 3\u00b9 \u2261 3 (mod 13).\n\n7\u2076 \u2261 \u22121 (mod 13), so 7\u00b9\u00b2 \u2261 1 (mod 13). Since 100 \u2261 4 (mod 12), 7\u00b9\u2070\u2070 \u2261 7\u2074 \u2261 9 (mod 13).\n\n3 + 9 \u2261 12 (mod 13).\n\nANSWER: 12"
+      },
+      "evo-reason-minority-trap": {
+        "category": "reasoning",
+        "passed": true,
+        "got": 245,
+        "expected": 245,
+        "seconds": 7.53,
+        "tokens": 1560,
+        "tail": "Base batch n = 12 + 3(n-1).\n\nBatches 4 and 8 ship 5 fewer.\n\nTotal = 5(12+39) - 10 = 255 - 10 = 245.\n\nANSWER: 245"
+      },
+      "evo-code-interval-merge": {
+        "category": "coding",
+        "passed": true,
+        "got": 10,
+        "expected": 10,
+        "seconds": 1.35,
+        "tokens": 297,
+        "tail": "[1,4) \u222a [4,7) = [1,7) \u2192 integers 1\u20136 (6). [8,10) \u222a [9,12) = [8,12) \u2192 integers 8\u201311 (4). [2,3) inside first. [12,12) empty.\n\nTotal = 6 + 4 = 10.\n\nANSWER: 10"
+      },
+      "evo-audit-race-window": {
+        "category": "auditing",
+        "passed": true,
+        "got": 1,
+        "expected": 1,
+        "seconds": 28.71,
+        "tokens": 5715,
+        "tail": "Schedule all reads first: each thread sees `c=0`, stores `v=0`, releases. Then all writes execute: `c = 0 + 1 = 1`. Last write leaves `1`.\n\nANSWER: 1"
+      },
+      "evo-reverse-bitpack": {
+        "category": "reverse_engineering",
+        "passed": true,
+        "got": 3389,
+        "expected": 3389,
+        "seconds": 13.33,
+        "tokens": 3618,
+        "tail": "0x9CA3` = 40099.\n\n- **Version** (bits 0\u20134): `40099 & 0x1F` = **3**\n- **Flags** (bits 5\u201310): `(40099 >> 5) & 0x3F` = **37**\n- **Channel** (bits 11\u201315): `(40099 >> 11) & 0x1F` = **19**\n\n(3 \u00d7 1000) + (37 \u00d7 10) + 19 = 3000 + 370 + 19 = 3389\n\nANSWER: 3389"
+      },
+      "evo-cuda-sm89-occupancy": {
+        "category": "cuda_perf",
+        "passed": true,
+        "got": 32,
+        "expected": 32,
+        "seconds": 7.0,
+        "tokens": 1563,
+        "tail": "Reg limit: 65536 / 2048 = 32 warps.\nBlock limit: 24 blocks \u00d7 8 warps = 192 warps.\nWarp limit: 48 warps.\nMin = 32.\n\nANSWER: 32"
+      }
+    },
+    "hardware": {
+      "gpu_free_mib": 2829,
+      "gpu_used_mib": 21246,
+      "gpu_total_mib": 24564,
+      "gpu_temp_c": 63,
+      "gpu_power_w": 337.65,
+      "ram_avail_mib": 13332,
+      "ram_total_mib": 31764,
+      "timestamp": "2026-11-29T07:33:39Z"
+    }
+  },
+  "evolve_team": {
+    "ok": true,
+    "split": "evolve",
+    "arm": "team",
+    "passed": 6,
+    "total": 6,
+    "score": 100.0,
+    "wall_s": 221.35,
+    "total_tokens": 117775,
+    "verified_tasks_per_min": 1.626,
+    "outcomes": {
+      "evo-math-modular": true,
+      "evo-reason-minority-trap": true,
+      "evo-code-interval-merge": true,
+      "evo-audit-race-window": true,
+      "evo-reverse-bitpack": true,
+      "evo-cuda-sm89-occupancy": true
+    },
+    "tasks": {
+      "evo-math-modular": {
+        "category": "mathematics",
+        "passed": true,
+        "got": 12,
+        "expected": 12,
+        "unanimous": true,
+        "worker_answers": {
+          "12": 8
+        },
+        "seconds": 11.75,
+        "tokens": 7563,
+        "tail": "Unanimous 8/8 agreement.\nANSWER: 12"
+      },
+      "evo-reason-minority-trap": {
+        "category": "reasoning",
+        "passed": true,
+        "got": 245,
+        "expected": 245,
+        "unanimous": false,
+        "worker_answers": {
+          "245": 7,
+          "UNPARSED": 1
+        },
+        "seconds": 51.76,
+        "tokens": 25396,
+        "tail": "245.\n\nANSWER: 245"
+      },
+      "evo-code-interval-merge": {
+        "category": "coding",
+        "passed": true,
+        "got": 10,
+        "expected": 10,
+        "unanimous": true,
+        "worker_answers": {
+          "10": 8
+        },
+        "seconds": 6.63,
+        "tokens": 5166,
+        "tail": "Unanimous 8/8 agreement.\nANSWER: 10"
+      },
+      "evo-audit-race-window": {
+        "category": "auditing",
+        "passed": true,
+        "got": 1,
+        "expected": 1,
+        "unanimous": false,
+        "worker_answers": {
+          "1": 7,
+          "UNPARSED": 1
+        },
+        "seconds": 74.32,
+        "tokens": 36003,
+        "tail": "All 4 reads can see c=0. All 4 writes then set c=1. No write can be below 1.\nANSWER: 1"
+      },
+      "evo-reverse-bitpack": {
+        "category": "reverse_engineering",
+        "passed": true,
+        "got": 3389,
+        "expected": 3389,
+        "unanimous": false,
+        "worker_answers": {
+          "3389": 7,
+          "UNPARSED": 1
+        },
+        "seconds": 62.54,
+        "tokens": 32938,
+        "tail": "3389.\nMinority UNPARSED: no trap.\nLittle-endian value = 0x9CA3.\nversion = 3, flags = 37, channel = 19.\n3*1000 + 37*10 + 19 = 3389.\nANSWER: 3389"
+      },
+      "evo-cuda-sm89-occupancy": {
+        "category": "cuda_perf",
+        "passed": true,
+        "got": 32,
+        "expected": 32,
+        "unanimous": true,
+        "worker_answers": {
+          "32": 8
+        },
+        "seconds": 14.36,
+        "tokens": 10709,
+        "tail": "Unanimous 8/8 agreement.\nANSWER: 32"
+      }
+    },
+    "hardware": {
+      "gpu_free_mib": 2719,
+      "gpu_used_mib": 21356,
+      "gpu_total_mib": 24564,
+      "gpu_temp_c": 71,
+      "gpu_power_w": 370.43,
+      "ram_avail_mib": 12919,
+      "ram_total_mib": 31764,
+      "timestamp": "2026-11-29T07:37:21Z"
+    }
+  },
+  "heldout_single": {
+    "ok": true,
+    "split": "heldout",
+    "arm": "single",
+    "passed": 6,
+    "total": 6,
+    "score": 100.0,
+    "wall_s": 26.53,
+    "total_tokens": 5690,
+    "verified_tasks_per_min": 13.57,
+    "outcomes": {
+      "held-math-crt": true,
+      "held-reason-scheduling": true,
+      "held-code-lru": true,
+      "held-audit-integer-overflow": true,
+      "held-reverse-xor-crc": true,
+      "held-cuda-kv-bandwidth": true
+    },
+    "tasks": {
+      "held-math-crt": {
+        "category": "mathematics",
+        "passed": true,
+        "got": 53,
+        "expected": 53,
+        "seconds": 2.12,
+        "tokens": 503,
+        "tail": "n = 8 + 15t; mod 7 gives t \u2261 3, so n \u2261 53 (mod 105).\n\nANSWER: 53"
+      },
+      "held-reason-scheduling": {
+        "category": "reasoning",
+        "passed": true,
+        "got": 13,
+        "expected": 13,
+        "seconds": 8.85,
+        "tokens": 1860,
+        "tail": "orkers. Each such worker can take at most one 3-min task. Remaining three workers can take at most four 3-min tasks each. Max 3-min tasks = 5 + 12 = 17 < 20.\n\n13 works: five workers get 7+3+3; two workers get 3+3+3+3; one worker gets 3+3.\n\nANSWER: 13"
+      },
+      "held-code-lru": {
+        "category": "coding",
+        "passed": true,
+        "got": 3,
+        "expected": 3,
+        "seconds": 3.89,
+        "tokens": 802,
+        "tail": "ANSWER: 3"
+      },
+      "held-audit-integer-overflow": {
+        "category": "auditing",
+        "passed": true,
+        "got": 268435456,
+        "expected": 268435456,
+        "seconds": 5.14,
+        "tokens": 1049,
+        "tail": "16*count \u2261 0 (mod 2^32) \u2192 count must be multiple of 2^28. Smallest positive: 268435456.\n\nANSWER: 268435456"
+      },
+      "held-reverse-xor-crc": {
+        "category": "reverse_engineering",
+        "passed": true,
+        "got": 245,
+        "expected": 245,
+        "seconds": 5.06,
+        "tokens": 1157,
+        "tail": "P0 = 0x41  \nP1 = 0x6B  \nP2 = 0x49  \n\nANSWER: 245"
+      },
+      "held-cuda-kv-bandwidth": {
+        "category": "cuda_perf",
+        "passed": true,
+        "got": 136,
+        "expected": 136,
+        "seconds": 1.47,
+        "tokens": 319,
+        "tail": "1008 GB/s \u00f7 7.4 GB/step = 136.216 steps/s.\n\nANSWER: 136"
+      }
+    },
+    "hardware": {
+      "gpu_free_mib": 2715,
+      "gpu_used_mib": 21359,
+      "gpu_total_mib": 24564,
+      "gpu_temp_c": 68,
+      "gpu_power_w": 332.6,
+      "ram_avail_mib": 12895,
+      "ram_total_mib": 31764,
+      "timestamp": "2026-11-29T07:37:47Z"
+    }
+  },
+  "heldout_team": {
+    "ok": true,
+    "split": "heldout",
+    "arm": "team",
+    "passed": 6,
+    "total": 6,
+    "score": 100.0,
+    "wall_s": 89.68,
+    "total_tokens": 59607,
+    "verified_tasks_per_min": 4.014,
+    "outcomes": {
+      "held-math-crt": true,
+      "held-reason-scheduling": true,
+      "held-code-lru": true,
+      "held-audit-integer-overflow": true,
+      "held-reverse-xor-crc": true,
+      "held-cuda-kv-bandwidth": true
+    },
+    "tasks": {
+      "held-math-crt": {
+        "category": "mathematics",
+        "passed": true,
+        "got": 53,
+        "expected": 53,
+        "unanimous": true,
+        "worker_answers": {
+          "53": 8
+        },
+        "seconds": 8.78,
+        "tokens": 6615,
+        "tail": "Unanimous 8/8 agreement.\nANSWER: 53"
+      },
+      "held-reason-scheduling": {
+        "category": "reasoning",
+        "passed": true,
+        "got": 13,
+        "expected": 13,
+        "unanimous": true,
+        "worker_answers": {
+          "13": 8
+        },
+        "seconds": 21.56,
+        "tokens": 15819,
+        "tail": "Unanimous 8/8 agreement.\nANSWER: 13"
+      },
+      "held-code-lru": {
+        "category": "coding",
+        "passed": true,
+        "got": 3,
+        "expected": 3,
+        "unanimous": true,
+        "worker_answers": {
+          "3": 8
+        },
+        "seconds": 6.6,
+        "tokens": 4831,
+        "tail": "Unanimous 8/8 agreement.\nANSWER: 3"
+      },
+      "held-audit-integer-overflow": {
+        "category": "auditing",
+        "passed": true,
+        "got": 268435456,
+        "expected": 268435456,
+        "unanimous": true,
+        "worker_answers": {
+          "268435456": 8
+        },
+        "seconds": 17.37,
+        "tokens": 11380,
+        "tail": "Unanimous 8/8 agreement.\nANSWER: 268435456"
+      },
+      "held-reverse-xor-crc": {
+        "category": "reverse_engineering",
+        "passed": true,
+        "got": 245,
+        "expected": 245,
+        "unanimous": false,
+        "worker_answers": {
+          "245": 7,
+          "213": 1
+        },
+        "seconds": 28.06,
+        "tokens": 15493,
+        "tail": "A  \nP0 = 0x1B ^ 0x5A = 0x41 = 65  \nS1 = rotl1(0x5A) = 0xB4  \nP1 = 0xDF ^ 0xB4 = 0x6B = 107  \nS2 = rotl1(0xB4) = 0x69  \nP2 = 0x20 ^ 0x69 = 0x49 = 73  \n\nDevil answer has P1 wrong: 0xDF ^ 0xB4 = 0x6B, not 0x4B.  \nSum = 65 + 107 + 73 = 245  \n\nANSWER: 245"
+      },
+      "held-cuda-kv-bandwidth": {
+        "category": "cuda_perf",
+        "passed": true,
+        "got": 136,
+        "expected": 136,
+        "unanimous": true,
+        "worker_answers": {
+          "136": 8
+        },
+        "seconds": 7.3,
+        "tokens": 5469,
+        "tail": "Unanimous 8/8 agreement.\nANSWER: 136"
+      }
+    },
+    "hardware": {
+      "gpu_free_mib": 2667,
+      "gpu_used_mib": 21407,
+      "gpu_total_mib": 24564,
+      "gpu_temp_c": 72,
+      "gpu_power_w": 403.82,
+      "ram_avail_mib": 12597,
+      "ram_total_mib": 31764,
+      "timestamp": "2026-11-29T07:39:17Z"
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+ "phase": "concurrency",
+ "label": "drafter-mtp3",
+ "config": "configs/bonsai2.5-agents.ini",
+ "server_args": [],
+ "started": "2026-11-29 08:29:59",
+ "cmd": [
+  "/home/desu/proj/ninfer-all/build-sm89-gcc16/apps/ninfer-serve",
+  "--config",
+  "configs/bonsai2.5-agents.ini",
+  "--port",
+  "8080",
+  "--request-log-jsonl",
+  "/home/desu/proj/the-bonsai-team/bench/logs/drafter-mtp3.requests.jsonl",
+  "--log-colours",
+  "off"
+ ],
+ "gpu_free_before_mib": 21866,
+ "ok": false,
+ "error": "RuntimeError('server exited 1; see /home/desu/proj/the-bonsai-team/bench/logs/drafter-mtp3.stderr.log')",
+ "vram_guard": {
+  "min_free_mib": 14190,
+  "tripped": null,
+  "limit_mib": 1024,
+  "server_vram_at_ready_mib": 7668,
+  "server_vram_max_mib": 7668,
+  "server_vram_growth_after_ready_mib": 0,
+  "free_at_ready_mib": 14190
+ },
+ "stderr_tail": "2026-11-29 08:29:59.966  INFO  build 2026-11-28.1+2026-11-28.1-146-g16a884e1-dirty (nvcc 13.5.37, 89)\n2026-11-29 08:30:00.026  INFO  starting engine\n2026-11-29 08:30:00.218  INFO  engine | device profile nvidia-geforce-rtx-4090-sm89: 167 routed keys (built in: RTX 4090 at 450 W, 2026-09-25; unified routes and two-stage GDN at 300 to 450 W, 2026-09-27; Q4_K matrix and MoE async tiles at 450 W, 2026-11-06; GGUF, NVFP4 W4A8-int and cuBLAS prefill routes at 450 W, 2026-11-19; NVFP4 matrix and MoE async tiles at 450 W, 2026-11-23; calibrated route catalog at 450 W, 2026-11-23; MoE vector columns at 450 W, 2026-11-24; PTQ1_0 matrix async tiles at 450 W, 2026-11-24; ternary small-T 33-64 columns at 450 W, 2026-11-28)\n2026-11-29 08:30:00.732  INFO  loading weights | 7.36 GiB\n2026-11-29 08:30:02.001  INFO  weights ready | 7.36 GiB | 1.3s | 5.80 GiB/s\n2026-11-29 08:30:02.143  ERROR startup failed | finalizing target | 139 ms\n2026-11-29 08:30:02.291  ERROR --host-cache-mib is too small for the hybrid prefix cache: one state snapshot needs 78 MiB; use at least that or 0 to disable the Host tier\n"
+}
