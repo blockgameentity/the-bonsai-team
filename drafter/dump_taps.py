@@ -20,7 +20,7 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-NINFER_SERVE = Path("/home/desu/proj/ninfer-all/build-sm89-gcc16/apps/ninfer-serve")
+NINFER_SERVE = Path("/home/desu/proj/ninfer-all/build-sm89-gcc16-sfu/apps/ninfer-serve")
 MODEL = ROOT / "models" / "Ternary-Bonsai-2.5-27B-Uncensored-Caveman-Vision-PQ2_0-ninfer-v3.ninfer"
 DRAFT = ROOT / "models" / "Qwen3.8-27B-DSpine-b16-ninfer-v3.ninfer"
 

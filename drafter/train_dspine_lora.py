@@ -683,22 +683,37 @@ class DSpineLoRAModel(nn.Module):
 # ---------------------------------------------------------------------------
 # Batch builder & evaluation
 # ---------------------------------------------------------------------------
+def find_assistant_start(tokens: torch.Tensor) -> int:
+    """Find token index immediately after Qwen3.8 `<|im_start|>assistant\n` ([248045, 74455, 198])."""
+    t = tokens.tolist()
+    for i in range(len(t) - 3):
+        if t[i] == 248045 and t[i + 1] == 74455 and t[i + 2] == 198:
+            return i + 3
+    return min(24, max(4, len(t) // 8))
+
+
 def build_blocks_for_seq(
-    seq: dict[str, torch.Tensor],
+    seq: dict[str, Any],
     token_embd_cpu: torch.Tensor,
     mask_token_id: int,
     block_size: int,
     n_blocks: int,
     deterministic: bool = False,
+    assistant_only: bool = False,
 ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
     """Sample anchor positions from a sequence and build block embeddings + targets."""
     tokens = seq["tokens"]  # [T] int64
     T = len(tokens)
-    min_p = min(24, max(4, T // 8))
+    if assistant_only:
+        if "assistant_start" not in seq:
+            seq["assistant_start"] = find_assistant_start(tokens)
+        min_p = max(4, int(seq["assistant_start"]))
+    else:
+        min_p = min(24, max(4, T // 8))
     max_p = T - block_size
     if max_p <= min_p:
-        min_p = 1
-        max_p = max(2, T - block_size)
+        min_p = max(1, min(min_p, T - block_size - 1))
+        max_p = max(min_p + 1, T - block_size)
 
     if deterministic:
         anchors = torch.linspace(min_p, max_p, steps=min(n_blocks, max_p - min_p + 1)).long()
@@ -731,6 +746,7 @@ def evaluate(
     pos_weights: torch.Tensor,
     blocks_per_seq: int = 16,
     device: str = "cuda",
+    assistant_only: bool = False,
 ) -> dict[str, Any]:
     model.eval()
     total_loss = 0.0
@@ -743,7 +759,13 @@ def evaluate(
     for seq in val_seqs:
         feats = get_seq_features_bf16(seq, device)
         blk_emb, anchor_ids, anchor_pos, targets = build_blocks_for_seq(
-            seq, token_embd_cpu, model.mask_token_id, block_size, blocks_per_seq, deterministic=True
+            seq,
+            token_embd_cpu,
+            model.mask_token_id,
+            block_size,
+            blocks_per_seq,
+            deterministic=True,
+            assistant_only=assistant_only,
         )
         blk_emb = hadamard_xform(blk_emb.to(device, non_blocking=True), h_mat_gpu, signs_gpu, signs_after=True)
         anchor_pos = anchor_pos.to(device, non_blocking=True)
@@ -816,6 +838,7 @@ def main() -> int:
     ap.add_argument("--bridge-tf-prob", type=float, default=0.0, help="Peak teacher-forcing prob on bridge layers 1..3")
     ap.add_argument("--label-smoothing", type=float, default=0.0, help="CE label smoothing")
     ap.add_argument("--stream-from-disk", action="store_true", help="Stream BF16 tap features from NVMe to save RAM")
+    ap.add_argument("--assistant-only", action="store_true", help="Sample anchors strictly after <|im_start|>assistant\\n")
     ap.add_argument("--min-free-mib", type=int, default=1024)
     ap.add_argument("--seed", type=int, default=42)
     args = ap.parse_args()
@@ -878,7 +901,15 @@ def main() -> int:
 
     # Step-0 baseline evaluation (upstream DSpine before any Bonsai LoRA update)
     base_metrics = evaluate(
-        model, val_seqs, token_embd_cpu, lm_head_gpu, h_mat_gpu, signs_gpu, args.block_size, pos_weights
+        model,
+        val_seqs,
+        token_embd_cpu,
+        lm_head_gpu,
+        h_mat_gpu,
+        signs_gpu,
+        args.block_size,
+        pos_weights,
+        assistant_only=args.assistant_only,
     )
     print(f"[Epoch 00 / BASELINE] {json.dumps(base_metrics)}", flush=True)
 
@@ -923,7 +954,12 @@ def main() -> int:
             seq = train_seqs[seq_idx]
             feats = get_seq_features_bf16(seq, "cuda")
             blk_emb, anchor_ids, anchor_pos, targets = build_blocks_for_seq(
-                seq, token_embd_cpu, model.mask_token_id, args.block_size, args.blocks_per_seq
+                seq,
+                token_embd_cpu,
+                model.mask_token_id,
+                args.block_size,
+                args.blocks_per_seq,
+                assistant_only=args.assistant_only,
             )
             blk_emb = hadamard_xform(
                 blk_emb.to("cuda", non_blocking=True), h_mat_gpu, signs_gpu, signs_after=True
@@ -967,7 +1003,15 @@ def main() -> int:
                 check_vram_guard(args.min_free_mib, f"epoch{epoch}_step{step_i}")
 
         val_metrics = evaluate(
-            model, val_seqs, token_embd_cpu, lm_head_gpu, h_mat_gpu, signs_gpu, args.block_size, pos_weights
+            model,
+            val_seqs,
+            token_embd_cpu,
+            lm_head_gpu,
+            h_mat_gpu,
+            signs_gpu,
+            args.block_size,
+            pos_weights,
+            assistant_only=args.assistant_only,
         )
         train_loss = round(epoch_loss / max(1, n_steps), 4)
         cur_lr = scheduler.get_last_lr()[0]

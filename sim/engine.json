@@ -1,7 +1,7 @@
 {
   "schema": "sim-v1-arxiv-2611.18856",
   "domain": "engine",
-  "next_id": 7,
+  "next_id": 8,
   "carried_from": null,
   "aliases": {},
   "problems": [
@@ -407,6 +407,75 @@
           ],
           "rejected_reason": "",
           "timestamp": "2026-11-29T12:50:36Z"
+        }
+      ]
+    },
+    {
+      "id": "P7",
+      "name": "Wave-2+3B SM89 CUDA kernel stack (18 new t2_i8_small schedules, T2_HEAD_A8, linear_topk T2 A8, GDN occ6, compile-time fused Hadamard T2 A8 quantize)",
+      "opened_round": 6,
+      "domain": "engine",
+      "attempts": [
+        {
+          "round": 6,
+          "sample": 1,
+          "accepted": true,
+          "backfilled": false,
+          "what": "Implemented SM89 CUDA Wave-2+3B in ninfer-all c778b350: 18 new Ada SM89 t2_small_t_i8 schedules (r64c32, r16c32s3, r32c48s3) + PRMT hoist + 5-repeat calibration into configs/rtx4090-sm89-sfu.profile (49/54 routed); GDN recurrent __launch_bounds__(128, 6); DSpine linear_topk T2 INT8 + 32-col chunking; Hadamard-rotated target T2_HEAD_A8 -> FP32 logits (plus exact BF16 32-col t2_small_t_v2 fallback); compile-time <QuantMode=2> fused Hadamard + T2 A8 quantization across silu_mul_hadamard, gated_rmsnorm_hadamard, sigmoid_mul_hadamard, and rmsnorm_hadamard (skipping unused BF16 write-back and using 1-CTA rmsnorm_hadamard_5120 for rows>8). Promoted draft-tokens=8 in configs/bonsai2.5-dspine-lora.ini.",
+          "rationale": "Closes RTX 4090 bandwidth & occupancy gaps on t2_small_t_i8 (w=20..64), GDN state recurrence (48 layers), 338 MB LM head (target + DSpine proposal), and eliminates 192 standalone t2_small_t_i8_quantize launches and BF16 activation round-trips per decode round without sacrificing accuracy.",
+          "files": [
+            "configs/rtx4090-sm89-sfu.profile",
+            "configs/bonsai2.5-dspine-lora.ini",
+            "configs/bonsai2.5-dspine15-lora.ini",
+            "bench/results/wave3b-sm89-speed.json",
+            "bench/results/ppl-wave3b-sm89-sfu-yarn2.json"
+          ],
+          "predicted": [
+            "c8_mtp3_speedup",
+            "c1_dspine_speedup",
+            "perplexity_preserved",
+            "bit_exact_temp0_output"
+          ],
+          "fixed": [
+            "c8_mtp3_speedup",
+            "c1_dspine_speedup",
+            "perplexity_preserved",
+            "bit_exact_temp0_output"
+          ],
+          "missed": [],
+          "passed": 4,
+          "total": 4,
+          "domain": "engine",
+          "policy": "frontier_bootstrap",
+          "benchmark": "wave3b_3repeat_paired_ab_and_ppl_yarn2",
+          "source_revision": "c778b350",
+          "metrics_before": {
+            "mtp3_c1_median": 178.8,
+            "mtp3_c4_max": 538.8,
+            "mtp3_c8_median": 707.8,
+            "mtp3_c8_max": 769.5,
+            "ppl_yarn2": 6.618957
+          },
+          "metrics_after": {
+            "mtp3_c1_median": 184.7,
+            "mtp3_c4_max": 540.6,
+            "mtp3_c8_median": 811.8,
+            "mtp3_c8_max": 812.2,
+            "dspine_k8_c1_median": 240.7,
+            "dspine_k8_c1_max": 241.5,
+            "ppl_yarn2": 6.619702,
+            "ppl_score_rate_tok_s": 2715.1,
+            "bit_exact_temp0": true
+          },
+          "tradeoffs": [
+            "First Wave-3 attempt had a runtime branch inside Q8Sink::pairs and used 5-CTA rmsnorm_hadamard_5120_group_kernel (5x DRAM reads of x) for all widths, hurting c=4/c=8 (-7.2%); splitting QuantMode into a compile-time template, skipping unused BF16 write-back, and using 1-CTA rmsnorm_hadamard_5120 for rows>8 turned it into +14.7% median at c=8 (811.8 vs 707.8) with 0.2% run-to-run variance."
+          ],
+          "lessons": [
+            "Hadamard-rotated T2_G128_FP16 LM head into FP32 logits via t2_a8 is effectively lossless (+0.011% PPL overall: 6.6197 vs 6.6190, strictly better on 3/4 domains) because 1024-block FWHT spreads activation outliers uniformly.",
+            "With linear_topk T2 A8 + Wave-3B fused quantize, Bonsai-LoRA v2 optimal draft window shifts up from k=6 (209.7 tok/s) to k=8 (240.7 tok/s median, 241.5 max = +34.6% over previous MTP 3 champion at c=1)."
+          ],
+          "rejected_reason": "",
+          "timestamp": "2026-11-29T16:30:00Z"
         }
       ]
     }

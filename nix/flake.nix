@@ -104,9 +104,6 @@
             "-DCMAKE_CUDA_HOST_COMPILER=${stdenv.cc}/bin/c++"
             "-DCUDAToolkit_ROOT=${cuda}"
             "-DCMAKE_BUILD_TYPE=Release"
-            "-DCMAKE_C_FLAGS_RELEASE=-O3 -march=raptorlake -mtune=raptorlake -DNDEBUG"
-            "-DCMAKE_CXX_FLAGS_RELEASE=-O3 -march=raptorlake -mtune=raptorlake -DNDEBUG"
-            "-DCMAKE_CUDA_FLAGS_RELEASE=-O3 -Xcompiler=-O3,-march=raptorlake,-mtune=raptorlake -DNDEBUG"
             "-DNINFER_BUILD_APPS=ON"
             "-DBUILD_TESTING=OFF"
             "-DNINFER_BUILD_BENCHMARKS=OFF"
@@ -117,6 +114,14 @@
             "-DNINFER_SFU_SOFTPLUS=ON"
             "-DNINFER_BF16_RESIDUAL_ADD=ON"
           ];
+
+          preConfigure = ''
+            cmakeFlagsArray+=(
+              "-DCMAKE_C_FLAGS_RELEASE=-O3 -march=raptorlake -mtune=raptorlake -DNDEBUG"
+              "-DCMAKE_CXX_FLAGS_RELEASE=-O3 -march=raptorlake -mtune=raptorlake -DNDEBUG"
+              "-DCMAKE_CUDA_FLAGS_RELEASE=-O3 -Xcompiler=-O3,-march=raptorlake,-mtune=raptorlake -DNDEBUG"
+            )
+          '';
 
           enableParallelBuilding = true;
           preBuild = ''
