@@ -249,7 +249,8 @@ def post(path, body, timeout=3600, headers=None):
 
 def chat(model, messages, max_tokens, *, thinking=True, caveman=True, temperature=None, seed=None, extra=None,
          headers=None):
-    """Defaults = how the agents run: thinking on at xhigh, the server's own sampling preset for
+    """Defaults = how the agents run: thinking on at xhigh (the server caps it at its
+    `default-thinking-budget`, and keeps no closed turn's thinking), the server's own sampling preset for
     thinking requests (Qwen3.8: temperature 1.0, top-p 0.95, top-k 20), caveman on. The seed is
     derived from the request text, so every drafter/config sees identical requests."""
     kwargs = {"enable_thinking": thinking, "caveman": caveman}

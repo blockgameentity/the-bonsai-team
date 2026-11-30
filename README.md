@@ -77,7 +77,13 @@ the local tree is behind (`APPLY=1` merges). `scripts/download-models.sh` fetche
 check) and Tencent's DSpine drafter (the comparison).
 
 Clients: the OpenAI API at `http://127.0.0.1:8080/v1`, or the Anthropic Messages API at
-`http://127.0.0.1:8080`. Thinking is on at xhigh unless a request turns it off; a request can drop the
+`http://127.0.0.1:8080`. Thinking is on at xhigh unless a request turns it off, **capped at 8,192 thinking
+tokens a turn** (`default-thinking-budget`), and **closed turns keep no thinking** (`preserve-thinking =
+false`). Both are deliberate: Qwen3.8's effort levels are a prompt sentence rather than a limit, so they
+bind weakly, and re-embedding every earlier turn's `think` block is what fills an agent's context — see
+[what the levels are](https://engineerprompt.ai/writing/qwen-reasoning-budget/) and
+[the cutoff benchmark](https://github.com/MikeVeerman/qwen3.8-27-reasoning-bench); a request that sends its
+own `thinking_budget` overrides the default. A request can drop the
 caveman voice with `"chat_template_kwargs": {"caveman": false}`, or pick another thinking style with
 `{"thinking_style": "caveman"}` or `{"thinking_style": "normal"}` (default `draft`). Images go in as OpenAI
 `image_url` parts or Anthropic image blocks.
@@ -119,7 +125,7 @@ scripts/bench-terminal.sh            Terminal-Bench 4.1 / Science via Harbor on 
 scripts/bench-ngram.sh               n-gram copy drafting A/B
 scripts/overnight.sh                 the overnight run: renai ladder, AA-style evals, n-gram
 scripts/install-renai-plugin.sh      install the bonsai-team plugin into ~/.renai/plugins
-renai-plugin/bonsai-team/            the renai plugin, v0.3.0: 6 modes, evidence ranking, await_and_synthesize
+.renai/plugins/bonsai-team/          the renai plugin, v0.3.0: 6 modes, evidence ranking, await_and_synthesize
 rsi/                                 SIM + CRSI: campaign runner, frozen evaluators, safety gates, worktrees
 sim/                                 the SIM ledger (engine, drafter, harness, meta): every attempt and its lesson
 drafter/                             DSpine LoRA: corpus collectors, BF16 tap dumper, trainer, benchmarks
@@ -163,7 +169,7 @@ tests/test_rsi.py                    SIM/CRSI unit tests and the zero-GPU Luau p
 
 | Setting | Value | Measured effect | Cost |
 |---|---|---|---|
-| `max-context` + `rope-yarn` | **524,288**, YaRN ×2 | Room for a deep agent plus xhigh's tens of thousands of thinking tokens; **3/3 planted codes at ~457K tokens**, 119–124 tok/s there | None measured: short-prompt perplexity went 6.664 → **6.617** |
+| `max-context` + `rope-yarn` | **524,288**, YaRN ×2 | Room for a deep agent: tool output, files and answers. Thinking is capped and not retained, so it no longer competes for it; **3/3 planted codes at ~457K tokens**, 119–124 tok/s there | None measured: short-prompt perplexity went 6.664 → **6.617** |
 | `kv-dtype` | **`rk4v4`** | 31 % smaller than `rk8v4` at the same decode speed (upstream's numbers) | **+0.21 %** perplexity (6.6501 → 6.6642) |
 | `kv-capacity` | **auto** | One pool for every lane and the prefix cache; moves with whatever VRAM the desktop leaves (~55 tokens per MiB) | Pool size varies at startup |
 | `kv-lease-growth` | **on** | A request reserves its prompt + 4,096 tokens and grows as it writes, so huge `max_tokens` values don't block the pool | – |
@@ -179,7 +185,9 @@ tests/test_rsi.py                    SIM/CRSI unit tests and the zero-GPU Luau p
 | Prefix cache | **hybrid**, pinned on | Every prompt starts with the same caveman/draft block, which the cache stores once for all agents | Host tier pinned in RAM, capped at 6 GiB |
 | `concurrent-prefill` | **on** | New agents start reading their prompts while others are still reading | – |
 | `ngram-archive-mib` + `ngram-native-sessions` | **512 MiB**, on | Copy drafts from earlier turns of the same Claude/Codex/Kilo session | ⚠️ **Not benchmarked** (needs real agent sessions); drafts are verified, so output is unchanged |
-| `default-reasoning-effort` | **xhigh** | The template's default too; clients' `high`/`max` collapse to xhigh | – |
+| `default-reasoning-effort` | **xhigh** | The template's default too; clients' `high`/`max` collapse to xhigh. It is a **prompt sentence, not a budget** ([measured](https://engineerprompt.ai/writing/qwen-reasoning-budget/): a `low` run spent 49K thinking tokens where the same task at xhigh spent 38K) | – |
+| `default-thinking-budget` | **98304** | ⚠️ **Not measured on this machine.** On the published [cutoff benchmark](https://github.com/MikeVeerman/qwen3.8-27-reasoning-bench) for this model: **zero discordant pairs in 14** (12/14 accurate both arms) and **−28 % completion tokens** against `medium` with no cap. Past the cap the engine appends Qwen's early-close guidance and the model answers | A hard cap can clip a genuinely long trace; upstream's own agentic A/B uses 16,384 |
+| `preserve-thinking` | **false** | ⚠️ **Not measured on this machine.** The Qwen template keeps every closed turn's `think` block when this is unset, so at xhigh a 262K window refills in 4–5 turns — which is a client reporting *context budget cannot hold the pinned material* | History re-renders without the thinking that was there, so the prefix cache diverges at each turn boundary and the turn pays a re-prefill |
 
 ### 🖥️ Desktop safety
 
@@ -287,7 +295,7 @@ self-improvement loop. The team arm is one orchestrator plus 8 parallel workers 
 solve strategies and evidence-ranked synthesis. **95.8 % team vs 87.5 % single**, at ~11× the tokens — worth
 it on hard tasks, a tie on the ones one call already solves.
 
-Plugin v0.3.0 (`renai-plugin/bonsai-team`) is where the merging lives:
+Plugin v0.3.0 (`.renai/plugins/bonsai-team`, the repository's own project plugin root) is where the merging lives:
 
 | Feature | Why |
 |---|---|

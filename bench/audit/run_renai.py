@@ -40,7 +40,7 @@ One `Inventory` object is shared by many request threads in production.
 def prepare_renai_home(home: Path, settings_src: Path) -> None:
     (home / "plugins" / "bonsai-team").mkdir(parents=True, exist_ok=True)
     shutil.copy2(settings_src, home / "settings.toml")
-    shutil.copy2(ROOT / "renai-plugin" / "bonsai-team" / "init.luau", home / "plugins" / "bonsai-team" / "init.luau")
+    shutil.copy2(ROOT / ".renai" / "plugins" / "bonsai-team" / "init.luau", home / "plugins" / "bonsai-team" / "init.luau")
 
 
 def run_renai_audit(rep: int, *, arm: str = "renai-team", settings_name: str = "configs/renai-audit-team.toml") -> dict:

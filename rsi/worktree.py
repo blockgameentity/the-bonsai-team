@@ -7,6 +7,8 @@ import subprocess
 from dataclasses import dataclass
 from pathlib import Path
 
+from rsi.safety import repo_relative
+
 
 @dataclass
 class CandidateWorktree:
@@ -69,7 +71,7 @@ def apply_file_edits(wt_path: Path, edits: list[dict]) -> list[str]:
     """Apply structured search/replace or full-file edits inside an isolated worktree."""
     touched: list[str] = []
     for edit in edits:
-        rel = edit["path"].lstrip("./")
+        rel = repo_relative(edit["path"])
         target_path = wt_path / rel
         mode = edit.get("mode", "replace")
         if mode == "write":

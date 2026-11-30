@@ -55,9 +55,9 @@ def save_checkpoint(path: Path, state: dict[str, Any]) -> None:
 
 
 def _harness_context_files(repo: Path) -> str:
-    plugin = (repo / "renai-plugin" / "bonsai-team" / "init.luau").read_text()
+    plugin = (repo / ".renai" / "plugins" / "bonsai-team" / "init.luau").read_text()
     # Provide bounded relevant excerpt (strategies + synthesize + merge guidance) so 27B fits cleanly
-    return f"=== renai-plugin/bonsai-team/init.luau ===\n```luau\n{plugin}\n```"
+    return f"=== .renai/plugins/bonsai-team/init.luau ===\n```luau\n{plugin}\n```"
 
 
 def _engine_context_files(repo: Path) -> str:
@@ -131,7 +131,7 @@ def run_harness_round(
                 cand_rec["screened_out"] = True
                 cand_rec["reject_reason"] = path_msg
             else:
-                ok_luau, luau_msg = validate_luau_plugin(wt.path / "renai-plugin" / "bonsai-team" / "init.luau")
+                ok_luau, luau_msg = validate_luau_plugin(wt.path / ".renai" / "plugins" / "bonsai-team" / "init.luau")
                 if not ok_luau:
                     cand_rec["screened_out"] = True
                     cand_rec["reject_reason"] = f"static Luau gate: {luau_msg}"

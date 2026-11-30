@@ -46,7 +46,7 @@ IMMUTABLE_PATH_PREFIXES = (
 # Explicit allowlist per RSI domain: candidates may ONLY edit files inside their domain scope.
 DOMAIN_ALLOWLIST: dict[str, tuple[str, ...]] = {
     "harness": (
-        "renai-plugin/bonsai-team/",
+        ".renai/plugins/bonsai-team/",
         "templates/",
     ),
     "engine": (
@@ -159,6 +159,21 @@ def gpu_exclusive_lock(timeout_s: float = 30.0) -> Iterator[None]:
             os.close(fd)
 
 
+def repo_relative(raw: str) -> str:
+    """A candidate's repo-relative path with a leading ``./`` removed and nothing else.
+
+    ``str.lstrip("./")`` is not that: it strips any run of ``.`` and ``/`` characters,
+    so ``.renai/plugins/bonsai-team/init.luau`` became ``renai/plugins/...`` — a path in
+    a different directory, matched against the wrong allowlist prefix and written to the
+    wrong place. Dot-directories are ordinary here: the repository's Luau plugin lives
+    under ``.renai/plugins``, which is Renai's project plugin root.
+    """
+    path = raw
+    while path.startswith("./"):
+        path = path[2:]
+    return path
+
+
 def validate_candidate_paths(domain: str, changed_files: list[str]) -> tuple[bool, str]:
     """Enforce immutable integrity boundaries and per-domain edit allowlists."""
     if not changed_files:
@@ -167,7 +182,7 @@ def validate_candidate_paths(domain: str, changed_files: list[str]) -> tuple[boo
     if not allow:
         return False, f"unknown RSI domain: {domain}"
     for raw in changed_files:
-        norm = Path(raw).as_posix().lstrip("./")
+        norm = repo_relative(Path(raw).as_posix())
         if ".." in norm.split("/") or norm.startswith("/"):
             return False, f"illegal path traversal in candidate: {raw}"
         for imm in IMMUTABLE_PATH_PREFIXES:

@@ -79,7 +79,7 @@ def team_home() -> Path:
     if not (home / "settings.toml").exists():
         (home / "plugins" / "bonsai-team").mkdir(parents=True, exist_ok=True)
         shutil.copy(ROOT / "bench" / "renai" / "arm-c-team.toml", home / "settings.toml")
-        shutil.copy(ROOT / "renai-plugin" / "bonsai-team" / "init.luau",
+        shutil.copy(ROOT / ".renai" / "plugins" / "bonsai-team" / "init.luau",
                     home / "plugins" / "bonsai-team" / "init.luau")
     return home
 

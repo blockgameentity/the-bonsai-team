@@ -15,6 +15,7 @@ from rsi.evaluator import check_luau_plugin_static, verify_answer  # noqa: E402
 from rsi.llm import extract_json  # noqa: E402
 from rsi.safety import validate_candidate_paths  # noqa: E402
 from rsi.sim import AttemptRecord, SelfImprovementMemory  # noqa: E402
+from rsi.worktree import apply_file_edits  # noqa: E402
 
 
 class TestSIM(unittest.TestCase):
@@ -28,7 +29,7 @@ class TestSIM(unittest.TestCase):
                 attempt=AttemptRecord(
                     round=1, sample="s1", accepted=True,
                     what="Add verify gate", rationale="Prevent untested sign-off",
-                    files=["renai-plugin/bonsai-team/init.luau"],
+                    files=[".renai/plugins/bonsai-team/init.luau"],
                     predicted=["t1", "t2"], fixed=["t1"], missed=["t2"],
                     passed=4, total=6, domain="harness", policy="bonsai-27b", benchmark="evolve-v1",
                 ),
@@ -41,7 +42,7 @@ class TestSIM(unittest.TestCase):
                 attempt=AttemptRecord(
                     round=2, sample="s2", accepted=False,
                     what="Tighter regex", rationale="Catch syntax errors",
-                    files=["renai-plugin/bonsai-team/init.luau"],
+                    files=[".renai/plugins/bonsai-team/init.luau"],
                     predicted=["t2"], fixed=[], missed=["t2"],
                     passed=4, total=6, domain="harness", policy="bonsai-27b", benchmark="evolve-v1",
                     rejected_reason="no net gain",
@@ -93,7 +94,7 @@ class TestSafetyAndIntegrity(unittest.TestCase):
         self.assertFalse(ok)
 
     def test_domain_allowlist(self):
-        ok, _ = validate_candidate_paths("harness", ["renai-plugin/bonsai-team/init.luau"])
+        ok, _ = validate_candidate_paths("harness", [".renai/plugins/bonsai-team/init.luau"])
         self.assertTrue(ok)
         ok, msg = validate_candidate_paths("harness", ["src/ops/linear/t2/t2_a8.cu"])
         self.assertFalse(ok)
@@ -106,8 +107,40 @@ class TestSafetyAndIntegrity(unittest.TestCase):
 
 class TestPluginAndUtils(unittest.TestCase):
     def test_luau_plugin_static(self):
-        ok, msg = check_luau_plugin_static(ROOT / "renai-plugin" / "bonsai-team" / "init.luau")
+        ok, msg = check_luau_plugin_static(ROOT / ".renai" / "plugins" / "bonsai-team" / "init.luau")
         self.assertTrue(ok, msg)
+
+    def test_dot_directory_survives_an_allowlist_check(self):
+        # The plugin lives in Renai's project plugin root, `.renai/plugins`. A path
+        # normalizer that strips `.`/`/` characters (rather than one `./` prefix) turns
+        # that into `renai/plugins/...`, which the harness allowlist does not name.
+        for spelling in (
+            ".renai/plugins/bonsai-team/init.luau",
+            "./.renai/plugins/bonsai-team/init.luau",
+        ):
+            ok, msg = validate_candidate_paths("harness", [spelling])
+            self.assertTrue(ok, f"{spelling}: {msg}")
+
+    def test_an_edit_lands_in_the_dot_directory_it_names(self):
+        # Same normalization on the write path: mis-stripping would create a stray
+        # `renai/plugins/bonsai-team/` beside the real one and edit a file nobody loads.
+        with tempfile.TemporaryDirectory() as td:
+            wt = Path(td)
+            target = wt / ".renai" / "plugins" / "bonsai-team" / "init.luau"
+            target.parent.mkdir(parents=True)
+            target.write_text("local DEFAULT_BEST_OF = 1\n")
+            apply_file_edits(
+                wt,
+                [
+                    {
+                        "path": ".renai/plugins/bonsai-team/init.luau",
+                        "old": "local DEFAULT_BEST_OF = 1",
+                        "new": "local DEFAULT_BEST_OF = 2",
+                    }
+                ],
+            )
+            self.assertIn("DEFAULT_BEST_OF = 2", target.read_text())
+            self.assertFalse((wt / "renai").exists(), "no stray non-dot twin")
 
     def test_extract_json(self):
         raw = 'Some reasoning\n```json\n{"a": 1, "b": [2, 3]}\n```\nDone.'

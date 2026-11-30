@@ -138,9 +138,9 @@ def evaluate_harness(
     `arm`:
       - `single`: single Bonsai instance (baseline)
       - `team`: 1 Bonsai orchestrator + 8 parallel Bonsai workers driven by the candidate
-                `renai-plugin/bonsai-team/init.luau` strategies & minority-preserving synthesis.
+                `.renai/plugins/bonsai-team/init.luau` strategies & minority-preserving synthesis.
     """
-    plugin_path = worktree / "renai-plugin" / "bonsai-team" / "init.luau"
+    plugin_path = worktree / ".renai" / "plugins" / "bonsai-team" / "init.luau"
     ok_static, msg_static = check_luau_plugin_static(plugin_path)
     if not ok_static:
         return {"ok": False, "error": msg_static, "passed": 0, "total": 0, "score": 0.0, "tasks": {}}

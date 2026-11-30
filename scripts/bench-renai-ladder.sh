@@ -33,8 +33,8 @@ PLUGINS="$WORK/plugins"
 PLUGINS_BEST2="$WORK/plugins-best-of-2"
 rm -rf "$PLUGINS" "$PLUGINS_BEST2"
 mkdir -p "$PLUGINS/bonsai-team" "$PLUGINS_BEST2/bonsai-team"
-cp renai-plugin/bonsai-team/init.luau "$PLUGINS/bonsai-team/init.luau"
-sed 's/^local DEFAULT_BEST_OF = 1$/local DEFAULT_BEST_OF = 2/' renai-plugin/bonsai-team/init.luau \
+cp .renai/plugins/bonsai-team/init.luau "$PLUGINS/bonsai-team/init.luau"
+sed 's/^local DEFAULT_BEST_OF = 1$/local DEFAULT_BEST_OF = 2/' .renai/plugins/bonsai-team/init.luau \
   > "$PLUGINS_BEST2/bonsai-team/init.luau"
 grep -q '^local DEFAULT_BEST_OF = 2$' "$PLUGINS_BEST2/bonsai-team/init.luau" \
   || { echo "ladder: could not make the best-of-2 plugin copy" >&2; exit 1; }

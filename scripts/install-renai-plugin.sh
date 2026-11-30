@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
 # Install the bonsai-team renai plugin into ~/.renai/plugins (or $RENAI_HOME/plugins).
 #
+# The source is the repository's own project plugin root, `.renai/plugins/bonsai-team`:
+# renai loads that directly when you work in this checkout, and this script installs the
+# same file for every project.
+#
 #   scripts/install-renai-plugin.sh            # copy the plugin, print the approval to add
 #   scripts/install-renai-plugin.sh --approve  # also append the approval to settings.toml
 #
@@ -16,7 +20,7 @@ approval='[plugins.approve]
 bonsai-team = ["swarm_spawn", "swarm_message", "workspace_read", "git_read"]'
 
 mkdir -p "$dest"
-install -m 0644 renai-plugin/bonsai-team/init.luau "$dest/init.luau"
+install -m 0644 .renai/plugins/bonsai-team/init.luau "$dest/init.luau"
 echo "installed: $dest/init.luau"
 
 if [ "${1:-}" = "--approve" ]; then

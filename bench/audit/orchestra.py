@@ -5,10 +5,10 @@ Arms (identical task text, code, budget and dispatch tool):
   opus   Claude Opus 5.5 through Claude Code headless (`claude -p`, your subscription login,
          never the API: ANTHROPIC_API_KEY is forced empty), effort xhigh, only tool: Bash
          restricted to bench/audit/dispatch.
-  bonsai Bonsai (local ninfer-serve) as orchestrator, thinking xhigh, function tool
+  bonsai Bonsai (local ninfer-serve) as orchestrator, thinking xhigh (server-capped), function tool
          dispatch_subagents.
   solo   Bonsai alone, no subagents (baseline).
-Subagents are always Bonsai on the local server: thinking xhigh, caveman template, 65,536-token
+Subagents are always Bonsai on the local server: thinking xhigh (server-capped), caveman template, 65,536-token
 cap, the code under audit appended to every task by the dispatcher.
 
   python3 bench/audit/orchestra.py run --arm opus|bonsai|solo --rep N
