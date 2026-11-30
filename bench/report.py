@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Build the measurement section of README.md from bench/results/*.json and bench/logs/*.jsonl.
+"""Build the measurement section of README.md from bench/results/*.json, bench/logs/*.jsonl,
+the SIM ledger in sim/*.json and the campaign checkpoints in rsi/checkpoints/*.json.
 
   python3 bench/report.py            # rewrites README.md between the BENCH markers
   python3 bench/report.py --print    # prints the section instead
@@ -125,6 +126,80 @@ def full_lane_tok_s(label, lanes):
     return mean(vals), len(vals)
 
 
+def ppl_of(name):
+    """Overall perplexity of a `bench/results/ppl-*.json` file (two schemas exist)."""
+    r = load(name)
+    if not r:
+        return None
+    rep = r.get("report") or r
+    return (rep.get("overall") or {}).get("perplexity")
+
+
+def conc_medians(name):
+    """Median aggregate decode tok/s per agent count from a harness concurrency result."""
+    r = load(name)
+    if not r or not (r.get("data") or {}).get("rows"):
+        return {}
+    acc: dict[str, list[float]] = {}
+    for row in r["data"]["rows"]:
+        acc.setdefault(str(row["agents"]), []).append(row["aggregate_tok_s"])
+    return {k: statistics.median(v) for k, v in acc.items()}
+
+
+def build_version(name):
+    """Git-described engine build from the server's own start record."""
+    r = load(name)
+    v = (((r or {}).get("server_start") or {}).get("version")) or ""
+    if "+" not in v:
+        return "–"
+    v = v.split("+")[-1].split("-dirty")[0]
+    return v if v and v != "unknown" else "–"
+
+
+def wave_medians(name):
+    """`bench/results/wave*.json`: name -> {agents: median tok/s}."""
+    r = load(name)
+    if not isinstance(r, list):
+        return {}
+    out = {}
+    for entry in r:
+        conc = entry.get("concs") or {}
+        out[entry["name"]] = {
+            k: (v.get("median_tok_s") if v.get("median_tok_s") is not None else v.get("agg_tok_s"))
+            for k, v in conc.items()
+        }
+    return out
+
+
+def cli_arm(name, key):
+    """Live CLI acceptance record for one drafter arm (two result schemas exist)."""
+    r = load(name)
+    if not r:
+        return None
+    if key in (r.get("cli") or {}):
+        return r["cli"][key]
+    arm = (r.get("arms") or {}).get(key) or {}
+    return arm.get("cli_acceptance") or arm.get("cli")
+
+
+def serve_arm(name, key):
+    r = load(name)
+    if not r:
+        return None
+    if key in (r.get("serve") or {}):
+        return r["serve"][key]
+    arm = (r.get("arms") or {}).get(key) or {}
+    return arm.get("serve")
+
+
+def conc_tok_s(entry, agents):
+    """Median (or single-run aggregate) decode tok/s for one arm at one agent count."""
+    conc = (entry or {}).get("concurrency") or {}
+    row = conc.get(str(agents)) or {}
+    v = row.get("median_tok_s")
+    return v if v is not None else row.get("agg_tok_s")
+
+
 # ---- sections ----------------------------------------------------------------------------------
 
 def sec_quality():
@@ -133,21 +208,26 @@ def sec_quality():
             ("ppl-uncensored-rk4v4", "Uncensored + caveman · `rk4v4`"),
             ("ppl-uncensored-rk4v4-yarn2", "Uncensored + caveman · `rk4v4` + YaRN ×2 (the config)"),
             ("ppl-vision-rk4v4", "Final model file (+ vision tower, draft template) · `rk4v4`")]
+    builds = [("ppl-sync-qsa-gcc16-raptorlake-rk4v4", "Synced upstream + QSA · GCC 16.2 + Raptor Lake"),
+              ("ppl-sm89-gcc16-sfu-rk4v4", "SM89 SFU build (sigmoid/SiLU, softplus, BF16 residual add)"),
+              ("ppl-wave3b-sm89-sfu-yarn2", "Wave 3B (`T2_HEAD_A8` head, fused Hadamard quantize) + YaRN ×2")]
     vals, cells = [], []
     for name, _ in spec:
-        r = load(name)
-        ppl = r["report"]["overall"]["perplexity"] if r and r.get("report") else None
+        ppl = ppl_of(name)
         vals.append(ppl)
         cells.append(num(ppl, 4) if ppl else "pending")
     col = boldify(cells, vals, higher=False)
     rows = [[label, c] for (_, label), c in zip(spec, col)]
+    rows += [[label, num(ppl_of(name), 4) or "pending"] for name, label in builds]
     stock = vals[0]
     callout = (f"> [!NOTE]\n> **Build check:** stock perplexity **{num(stock, 4)}** vs upstream's published **6.6647** "
                f"({abs(stock - 6.6647) / 6.6647 * 100:.3f}% apart): the CUDA 13.5 / sm_89 build computes correctly.\n\n"
                if stock else "")
     lead_text = lead("Quality, lowest perplexity of our model", [s[1] for s in spec[1:]], vals[1:], "", higher=False, nd=4)
     return ("### 🎯 Quality: perplexity\n\nUpstream's `ninfer-perplexity --quick` (4 streams, 4,096-token windows). "
-            "**Lower is better; bold = best.**\n\n" + callout + table(["Model · KV", "Perplexity"], rows) + "\n\n" + lead_text)
+            "**Lower is better; bold = best.** The last three rows put the same model on the newer builds. Every "
+            "kernel and compiler change in this README was paid for in perplexity, and none of them costs 0.05 %.\n\n"
+            + callout + table(["Model · KV", "Perplexity"], rows) + "\n\n" + lead_text)
 
 
 DRAFTERS = [("dspine7", "DSpine 7"), ("dspine15", "DSpine 15"), ("mtp3", "MTP 3"), ("none", "No drafter")]
@@ -184,8 +264,11 @@ def sec_drafters():
     callouts += lead("4 agents, total throughput", names, fulls, "tok/s")
     t = table(["Drafter", "1 agent · code", "1 agent · edit", "1 agent · prose", "1 agent · reasoning",
                "Draft acceptance", "4 agents · total"], rows)
-    return ("### 🏎️ Drafters at xhigh (4-lane config)\n\nDecode tok/s over the first 1,024 tokens of each answer "
-            "(a fixed window to compare drafters, not an answer cap). **4 agents · total** is the server's own "
+    return ("### 🏎️ Drafters at xhigh, first build (4-lane config)\n\n"
+            "**This is the November 26 build, before the LoRA drafter, the SM89 SFU build and Wave 3B existed** — "
+            "kept because it is the only four-way drafter comparison with a fixed 1,024-token window. The section "
+            "above supersedes its single-agent numbers. Decode tok/s over the first 1,024 tokens of each answer (a "
+            "fixed window to compare drafters, not an answer cap). **4 agents · total** is the server's own "
             "throughput record in the 5-s intervals where all 4 lanes decoded. **Bold = best in its column.**\n\n"
             + t + "\n\n" + callouts + bar_chart("4 agents at once: total decode tok/s", names, fulls, "tok/s"))
 
@@ -496,6 +579,248 @@ def sec_audit():
                       "bugs fixed", 12))
 
 
+def sec_engine_stack():
+    spec = [("baseline-3adc6fa-gcc13-conc", "Upstream `3adc6fa` · CUDA 13.5 + **GCC 13.5**",
+             "ppl-uncensored-rk4v4-yarn2"),
+            ("sync-qsa-gcc16-raptorlake-conc", "Synced upstream `dce48ae9` + QSA `ecc9778d` · **GCC 16.2**, `-O3 -march=raptorlake`",
+             "ppl-sync-qsa-gcc16-raptorlake-rk4v4"),
+            ("sync-qsa-gcc16-embed-device", "… + `embedding-residency=device`, graph reserve 448 MiB", None),
+            ("sync-qsa-gcc16-mlp-a8", "… + `mlp-a8-decode`, `fast-prefill-kernel`", None),
+            ("sm89-gcc16-sfu-conc", "… + **SM89 SFU build** (`NINFER_SFU_*`, BF16 residual add)",
+             "ppl-sm89-gcc16-sfu-rk4v4")]
+    rows, prev8 = [], None
+    for name, label, ppl_name in spec:
+        med = conc_medians(name)
+        c1, c4, c8 = med.get("1"), med.get("4"), med.get("8")
+        delta = f"{100 * (c8 / prev8 - 1):+.1f}%" if (c8 and prev8) else "–"
+        ppl = ppl_of(ppl_name) if ppl_name else None
+        better = bool(prev8 and c8 and c8 > prev8)
+        rows.append([label, num(c1), num(c4), f"**{num(c8)}**" if better else num(c8), delta,
+                     num(ppl, 4) if ppl else "same as above", f"`{build_version(name)}`"])
+        prev8 = c8 or prev8
+    t = table(["Build", "1 agent · tok/s", "4 agents · tok/s", "8 agents · tok/s", "Δ 8 agents", "Perplexity", "Build id"], rows)
+    return ("### 🛠️ Engine stack: one change at a time\n\n"
+            "Paired runs on the same desktop session (2 runs per cell, median). **Bold = the row that moved the "
+            "8-agent number up.** Absolute levels drift between sessions with whatever else uses the GPU; the "
+            "paired delta is the finding. Perplexity is upstream's `ninfer-perplexity --quick`.\n\n" + t + "\n\n"
+            "> [!NOTE]\n"
+            "> **`embedding-residency=host` stopped being free.** Upstream PR #528 made host embeddings engage "
+            "beside MTP: −11.5 % at 1–4 agents and −7.0 % at 8 agents from PCIe lookups on every draft step, and "
+            "CUDA graphs grew 160 → 403 MiB. The config keeps embeddings on the device and reserves 448 MiB of graphs.\n"
+            "> The SFU build is `pkgs.ninfer-sfu` in `nix/flake.nix`, and the flake's default package.")
+
+
+WAVE_ROWS = [
+    ("wave2-sm89-lossless-speed", "mtp3_v1_off", "Wave 2", "`mtp3_v1_off` — the build the session started on"),
+    ("wave2-sm89-lossless-speed", "mtp3_v2_off", "Wave 2", "`mtp3_v2_off` — next build, same session"),
+    ("wave2-sm89-lossless-speed", "mtp3_v2_c32_win256", "Wave 2", "`mtp3_v2_c32_win256` — C32 routes, 256-key window"),
+    ("wave3-sm89-speed", "mtp3_prev_champion", "Wave 3", "Wave 2 build (champion)"),
+    ("wave3-sm89-speed", "mtp3_w2_heada8", "Wave 3", "+ `T2_HEAD_A8` LM head"),
+    ("wave3-sm89-speed", "mtp3_w3_full", "Wave 3", "+ full Wave 3, **first attempt** (runtime branch)"),
+    ("wave3b-sm89-speed", "mtp3_prev_champion", "Wave 3B", "Wave 2 build (champion)"),
+    ("wave3b-sm89-speed", "mtp3_w2_heada8", "Wave 3B", "+ `T2_HEAD_A8` LM head"),
+    ("wave3b-sm89-speed", "mtp3_w3_fixed", "Wave 3B", "+ Wave 3, compile-time `QuantMode` — **promoted**"),
+    ("wave4-and-v5-speed", "mtp3_wave3b", "Wave 4", "Wave 3B (champion)"),
+    ("wave4-and-v5-speed", "mtp3_wave4", "Wave 4", "+ Wave 4 — **measured, not promoted**"),
+]
+
+
+def sec_engine_waves():
+    rows, first8, first8_done = [], {}, set()
+    for file, entry, session, label in WAVE_ROWS:
+        med = wave_medians(file).get(entry)
+        if not med:
+            rows.append([session, label, "pending", "–", "–", "–"])
+            continue
+        base = first8.setdefault(session, med.get("8"))
+        first = base == med.get("8") and session not in first8_done
+        first8_done.add(session)
+        delta = f"{100 * (med['8'] / base - 1):+.1f}%" if med.get("8") and base and not first else "–"
+        rows.append([session, label, num(med.get("1")), num(med.get("4")), num(med.get("8")), delta])
+    t = table(["Session", "MTP 3 arm", "1 agent · tok/s", "4 agents · tok/s", "8 agents · tok/s", "Δ 8 agents vs session baseline"], rows)
+    w3b = wave_medians("wave3b-sm89-speed")
+    lead_text = lead("Engine wave, 8 agents (median of 3 runs)", ["Wave 2 (champion)", "Wave 3 (`T2_HEAD_A8`)", "Wave 3B (promoted)"],
+                     [w3b.get("mtp3_prev_champion", {}).get("8"), w3b.get("mtp3_w2_heada8", {}).get("8"),
+                      w3b.get("mtp3_w3_fixed", {}).get("8")], "tok/s")
+    return ("### ⚙️ Kernel waves: where the SM89 CUDA work landed\n\n"
+            "One MTP 3 arm per row, median of 3 runs, 512-token answers. Every row is inside **one** session, so "
+            "compare rows down a session, not across sessions. The waves are kernel work in the local "
+            "`ninfer-all` tree (`c778b350`): new Ada ternary schedules, `T2_HEAD_A8` head, `linear_topk` INT8, "
+            "GDN occupancy, fused Hadamard quantize.\n\n" + t + "\n\n" + lead_text + "\n\n"
+            "> [!WARNING]\n"
+            "> **The first Wave-3 attempt is the instructive failure:** a runtime `QuantMode` branch inside "
+            "`Q8Sink::pairs` plus a 5-CTA `rmsnorm_hadamard_5120` (5 × DRAM reads) cost **−7.2 %** at 4–8 agents. "
+            "Splitting `QuantMode` into a compile-time template, skipping the unused BF16 write-back and using the "
+            "1-CTA kernel for rows > 8 turned the same idea into **+14.7 %** median at 8 agents. Wave 4 then moved "
+            "c=8 the other way (−2.4 %) and was not promoted.")
+
+
+LORA_LIVE = [
+    ("dspine15_lora_v4_sfu_spin", "mtp3", "MTP 3 — the engine's own head, k=3", "team mode"),
+    ("dspine15_lora_v4_sfu_spin", "dspine15_upstream", "DSpine 15 — Tencent's drafter (base-Qwen), k=15", "the LoRA baseline"),
+    ("dspine_lora_comparison", "dspine7_lora", "**DSpine 7 LoRA v1** · r=16 α=32, 48 traj, 71 s", "c=1 only"),
+    ("dspine15_lora_v4_sfu_spin", "dspine15_lora_v2", "**DSpine 15 LoRA v2** · r=32 α=64 γ=0.93, 120 traj, 159 s", "**champion**"),
+    ("dspine15_lora_v3_sfu_spin", "dspine15_lora_v3", "DSpine 15 LoRA v3 · r=64, unfrozen norms, label smoothing 0.02", "rejected"),
+    ("dspine15_lora_v4_sfu_spin", "dspine15_lora_v4", "DSpine 15 LoRA v4 · r=48, clean 337-seq corpus", "rejected"),
+]
+
+PAIRED = [
+    ("dspine_lora_comparison", "mtp3", {"LoRA v1 k=15": "dspine7_lora"}, "Pre-SFU build · LoRA v1 · 4 lanes"),
+    ("dspine15_lora_v2_sfu_calibrated", "sfu_cal_mtp3",
+     {"LoRA v2 k=7": "sfu_cal_dspine7_v2", "LoRA v2 k=15": "sfu_cal_dspine15_v2"}, "SM89 SFU + calibrated routes · 4 lanes"),
+    ("wave3b-sm89-speed", "mtp3_w3_fixed", {"LoRA v2 k=8": "dspine_k8_w3_fixed", "LoRA v2 k=6": "dspine_k6_w3_fixed"},
+     "Wave 3B · 3-run medians"),
+    ("wave4-and-v5-speed", "mtp3_wave4", {"LoRA v2 k=8": "dspine_v2_k8_w4", "LoRA v5 k=12": "dspine_v5_k12_w4"},
+     "Wave 4 · 3-run medians"),
+]
+
+
+def arm_conc(name, key):
+    waves = wave_medians(name)
+    if key in waves:
+        return {"concurrency": {k: {"median_tok_s": v} for k, v in waves[key].items()}}
+    return serve_arm(name, key) or {}
+
+
+def sec_drafter_lora():
+    rows = []
+    for name, key, label, verdict in LORA_LIVE:
+        arm = cli_arm(name, key)
+        if not arm:
+            rows.append([label, "pending", "–", "–", verdict])
+            continue
+        rows.append([label, f"{arm.get('rounds', '–')}", f"{num(arm.get('acceptance_rate_pct'))} %",
+                     num(arm.get("tokens_per_round"), 3), verdict])
+    t = table(["Drafter arm", "Draft rounds", "Draft acceptance", "Tokens per round", "Verdict"], rows)
+    t2_rows = []
+    for name, mtp_key, cands, session in PAIRED:
+        mtp = conc_tok_s(arm_conc(name, mtp_key), 1)
+        arms = {label: conc_tok_s(arm_conc(name, key), 1) for label, key in cands.items()}
+        arms = {k: v for k, v in arms.items() if v}
+        if not arms or not mtp:
+            t2_rows.append([session, num(mtp), "pending", "–", "–"])
+            continue
+        win_label = max(arms, key=lambda k: arms[k])
+        win = arms[win_label]
+        others = ", ".join(f"{k} {num(v)}" for k, v in arms.items() if k != win_label)
+        t2_rows.append([session, num(mtp), f"**{win_label}** {num(win)}", f"{100 * (win / mtp - 1):+.1f}%", others or "–"])
+    t2 = table(["Session", "MTP 3 · 1 agent", "Best Bonsai-trained DSpine", "Δ vs MTP 3", "Other arms · tok/s"], t2_rows)
+    v2 = cli_arm("dspine15_lora_v4_sfu_spin", "dspine15_lora_v2") or {}
+    up = cli_arm("dspine15_lora_v4_sfu_spin", "dspine15_upstream") or {}
+    lead_text = lead("Drafter, tokens per draft round (live CLI, k=15)",
+                     ["Upstream DSpine 15", "DSpine 15 LoRA v2 (champion)"],
+                     [up.get("tokens_per_round"), v2.get("tokens_per_round")], "tokens", nd=3)
+    return ("### 🧬 DSpine LoRA: every version, measured live\n\n"
+            "Tencent's DSpine is trained on base Qwen3.8-27B, so it drafts for the wrong distribution. "
+            "`drafter/train_dspine_lora.py` is a full PyTorch re-implementation of NInfer's DSpine path "
+            "(5 tapped layers → fused K/V, 5-layer sliding-window block transformer, serial code bridge) with "
+            "LoRA on every projection, trained on **on-policy Bonsai 2.5 trajectories** on the same 4090 "
+            "(7.4–8.9 GiB). *Live CLI acceptance* is the number that decides: tokens accepted per draft round "
+            "under real xhigh sampling, not validation loss.\n\n" + t + "\n\n" + lead_text + "\n\n" + t2 + "\n\n"
+            "> [!NOTE]\n"
+            "> v3 and v4 each **lowered validation loss and still regressed live acceptance** (v4: val 3.44 vs "
+            "3.76, live 2.698 vs 3.009 tokens/round). The cause was isolated to anchor sampling: "
+            "`build_blocks_for_seq` drew anchors from prompt *and* assistant tokens, and 70 % of the v3 corpus "
+            "was pasted code prompts, so the LoRA learned to draft the user's prompt. "
+            "`--assistant-only` now samples strictly after `<|im_start|>assistant`; the v5 model trained with it "
+            "still measured **126.7–161.2 tok/s** across k=7–15 at c=1 against v2's **237.1**, so v2 stays champion.")
+
+
+def sec_eval_suite():
+    base = load("eval-single-vs-team") or {}
+    fixed = load("eval12-evolve-team-fixed") or {}
+    rows = []
+    for split, single_key, team_key in [("Evolve", "evolve_single", "evolve_team"), ("Held-out", "heldout_single", "heldout_team")]:
+        s, tm = base.get(single_key) or {}, base.get(team_key) or {}
+        if not s or not tm:
+            rows.append([split, "pending", "–", "–", "–", "–"])
+            continue
+        after = f"{fixed.get('passed')}/{fixed.get('total')} ({num(fixed.get('score'))} %)" if split == "Evolve" and fixed else "not re-run"
+        ratio = f"{tm.get('total_tokens', 0) / s['total_tokens']:.1f}×" if s.get("total_tokens") else "–"
+        rows.append([f"**{split}**", f"{s['passed']}/{s['total']} ({num(s['score'])} %)",
+                     f"{tm['passed']}/{tm['total']} ({num(tm['score'])} %)", after, ratio,
+                     f"{num(s.get('verified_tasks_per_min'), 1)} vs {num(tm.get('verified_tasks_per_min'), 1)}"])
+    tot_s = sum((base.get(k) or {}).get("passed", 0) for k in ("evolve_single", "heldout_single"))
+    tot_t = sum((base.get(k) or {}).get("passed", 0) for k in ("evolve_team", "heldout_team"))
+    tot_t_fixed = tot_t - ((base.get("evolve_team") or {}).get("passed", 0)) + fixed.get("passed", 0)
+    rows.append(["**Combined**", f"**{tot_s}/24 ({num(100 * tot_s / 24)} %)**", f"{tot_t}/24 ({num(100 * tot_t / 24)} %)",
+                 f"**{tot_t_fixed}/24 ({num(100 * tot_t_fixed / 24)} %)**", "–", "–"])
+    t = table(["Split", "Single Bonsai", "Team (first run)", "Team after fixes", "Team ÷ single tokens", "Verified tasks/min"],
+              rows)
+    lead_text = lead("24-task hard suite, combined accuracy",
+                     ["Single Bonsai", "8-worker team (after fixes)"], [100 * tot_s / 24, 100 * tot_t_fixed / 24], "%")
+    return ("### 🧪 Team vs single on the 24-task suite\n\n"
+            "12 evolve + 12 held-out tasks (mathematics, reasoning, coding, auditing, CUDA) with an exact-integer "
+            "verifier and a frozen evaluator; the held-out split is never shown to the self-improvement loop. "
+            "The team arm is one orchestrator plus 8 parallel workers through the plugin's own solve strategies "
+            "and evidence-ranked synthesis.\n\n" + t + "\n\n" + lead_text + "\n\n"
+            "> [!IMPORTANT]\n"
+            "> The first team run **lost** on the evolve split (9/12 vs 11/12): workers hit the xhigh "
+            "`thinking_budget` and never emitted an `ANSWER:` line, and those placeholder answers were then "
+            "counted as a voting cluster. Setting explicit per-role `thinking_budget` values (6,144/8,192 for "
+            "workers, 9,216/12,288 for the orchestrator) and excluding `UNPARSED` from clusters took the same "
+            "suite to 11/12. The team spends ~10–12× the tokens of a single pass; it earns that on hard held-out "
+            "tasks (+16.7 %), not on the ones a single call already solves.")
+
+
+def sec_rsi():
+    rows, tot = [], {"problems": 0, "attempts": 0, "accepted": 0, "rejected": 0}
+    for dom, label in [("engine", "engine"), ("drafter", "drafter"), ("harness", "harness"), ("meta", "optimizer")]:
+        p = ROOT / "sim" / f"{dom}.json"
+        if not p.exists():
+            rows.append([label, "pending", "–", "–", "–", "–"])
+            continue
+        d = json.loads(p.read_text())
+        attempts = [a for prob in d["problems"] for a in prob["attempts"]]
+        acc = sum(1 for a in attempts if a["accepted"])
+        rows.append([label, len(d["problems"]), len(attempts), f"**{acc}**", len(attempts) - acc,
+                     str(len(d.get("aliases") or {}))])
+        tot["problems"] += len(d["problems"]); tot["attempts"] += len(attempts)
+        tot["accepted"] += acc; tot["rejected"] += len(attempts) - acc
+    rows.append(["**All domains**", f"**{tot['problems']}**", f"**{tot['attempts']}**", f"**{tot['accepted']}**",
+                 f"**{tot['rejected']}**", "–"])
+    t = table(["Domain", "Problems", "Attempts", "Accepted", "Rejected", "Aliases"], rows)
+
+    camp_rows = []
+    for cid in ("local-bonsai-fullsim", "local-bonsai-nosim"):
+        p = ROOT / "rsi" / "checkpoints" / f"{cid}.json"
+        if not p.exists():
+            camp_rows.append([cid, "pending", "–", "–", "–", "–"])
+            continue
+        c = json.loads(p.read_text())
+        hist = c.get("history") or []
+        promos = sum(1 for h in hist if h.get("promoted"))
+        secs = mean([(h.get("proposer_meta") or {}).get("elapsed_s") for h in hist])
+        reas = mean([(((h.get("proposer_meta") or {}).get("usage") or {}).get("completion_tokens_details") or {}).get("reasoning_tokens")
+                     for h in hist])
+        base_score = c.get("baseline") or {}
+        camp_rows.append([f"`{c.get('memory_mode')}`", len(hist), f"{promos} of {len(hist)}",
+                          f"{base_score.get('passed')}/{base_score.get('total')} · {base_score.get('split')}",
+                          num(secs), num(reas, 0)])
+    t2 = table(["Memory mode", "Rounds", "Promotions", "Task score (baseline)", "Proposer turn (s, mean)",
+                "Reasoning tokens/turn"], camp_rows)
+    return ("### ♻️ SIM ledger and the CRSI campaigns\n\n"
+            "`rsi/` implements the optimizer-side memory of [arXiv:2611.18856](https://arxiv.org/abs/2611.18856) "
+            "and a bounded campaign runner over it: a local Bonsai 27B proposes search/replace patches, a frozen "
+            "evaluator scores them, and every attempt is written back to `sim/<domain>.json` with its prediction "
+            "resolved into `fixed` / `missed`, its measured deltas, trade-offs and a lesson. The **whole** ledger "
+            "is injected into the proposer and selector prompts — no retrieval, no truncation — and rejected "
+            "directions are re-injected so they are not re-run.\n\n" + t + "\n\n"
+            "Every accepted attempt above landed in this tree — embedding residency, the graph reserve, the SFU "
+            "build, the calibrated route profiles, spin sync, Wave 3B, LoRA v2, plugin v0.3.0, the 24-task suite "
+            "— though some were later superseded and are recorded as such (host embeddings by the device run, "
+            "Wave 3 by Wave 3B). `scripts/rsi.sh` runs a campaign; `tests/test_rsi.py` covers the ledger.\n\n" + t2 + "\n\n"
+            "> [!WARNING]\n"
+            "> **No candidate has been promoted by the loop yet, and the runs say why.** Both 2-round campaigns "
+            "started from a harness that already scored 6/6, and **all eight candidates** (two per round) were "
+            "rejected on a *patch* error rather than a scoring error: the proposer's `search` anchors no longer "
+            "existed in `init.luau`, which had moved 606 lines in the preceding commits. The measured difference "
+            "between the two memory modes so far is the proposer's own behaviour — `full_sim` finished its turns "
+            "in 43.9 s and 47.9 s (8.2K / 12.3K reasoning tokens) against `none`'s 62.9 s and 63.8 s (12.6K / "
+            "14.0K) — not task quality, and the two modes wrote different diagnoses into the ledger (`P3`–`P5`). "
+            "Treat that as a hypothesis about turn cost.")
+
+
 def sec_leaderboard():
     rows = [[l["benchmark"], "pending", "", ""] if l.get("winner") == "pending"
             else [l["benchmark"], (f"🤝 {l['winner']}" if l.get("margin") == "tie" else f"🥇 **{l['winner']}**"), f"**{l['value']}**", l.get("margin") or "–"] for l in LEADS]
@@ -505,8 +830,9 @@ def sec_leaderboard():
 
 
 def build():
-    sections = [sec_quality(), sec_drafters(), sec_pool(), sec_sweep(), sec_lanes(), sec_fullanswers(),
-                sec_longctx(), sec_stress(), sec_soak(), sec_caveman(), sec_thinking(), sec_audit()]
+    sections = [sec_quality(), sec_engine_stack(), sec_engine_waves(), sec_drafter_lora(), sec_drafters(),
+                sec_eval_suite(), sec_pool(), sec_sweep(), sec_lanes(), sec_fullanswers(), sec_longctx(),
+                sec_stress(), sec_soak(), sec_caveman(), sec_thinking(), sec_audit(), sec_rsi()]
     return "\n\n".join(sections), sec_leaderboard()
 
 
