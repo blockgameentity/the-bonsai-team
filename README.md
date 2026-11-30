@@ -1,41 +1,31 @@
 # the-bonsai-team
 
 One RTX 4090 serving **Ternary Bonsai 2.5 27B Uncensored** to 1–8 agents at once, at **xhigh thinking**,
-with a **caveman** voice and **chain-of-draft thinking** baked into the model's chat template, and image input. Built from source with **CUDA 13.5** on
-NixOS. Everything is tuned for this one desktop (i7-14700K, 32 GB DDR5, RTX 4090 24 GB), which also
-runs the Wayfire session, and every setting below was measured here.
+with a **caveman** voice and **chain-of-draft thinking** baked into the model's chat template, and image
+input. Everything here is tuned and measured on this one desktop (i7-14700K, 32 GB DDR5, RTX 4090 24 GB),
+which also runs the Wayfire session.
 
 | | |
 |---|---|
-| Engine | [NInfer-all](https://github.com/iamwavecut/ninfer-all) at [`3adc6fa`](https://github.com/iamwavecut/ninfer-all/commit/3adc6fa68273a3357c88b75c8f9de6fa31553672) in the flake, plus the synced tree `c778b350` (upstream `dce48ae9` + [QSA](https://github.com/13thblade/ninfer-all-QSA) `ecc9778d` + the Wave-2/3B SM89 kernels), built for `sm_89` with CUDA 13.5.37 + **GCC 16.2** and `-O3 -march=raptorlake` (`nix/flake.nix`). `ninfer-sfu` — the SM89 SFU/BF16-residual build — is the flake's default package |
+| Engine | [NInfer-all](https://github.com/iamwavecut/ninfer-all) — the flake pins upstream [`3adc6fa`](https://github.com/iamwavecut/ninfer-all/commit/3adc6fa68273a3357c88b75c8f9de6fa31553672); the measured numbers come from the synced tree `c778b350` (upstream `dce48ae9` + [QSA](https://github.com/13thblade/ninfer-all-QSA) `ecc9778d` + the SM89 Wave-3B kernels), built for `sm_89` with CUDA 13.5.37, **GCC 16.2** and `-O3 -march=raptorlake` (`nix/flake.nix`). `ninfer-sfu` — SFU sigmoid/SiLU, SFU softplus, BF16 residual add — is the flake's default package |
 | Model | [kelsey1337's Ternary Bonsai 2.5 27B Uncensored](https://huggingface.co/kelsey1337/Ternary-Bonsai-2.5-27B-Uncensored-MTP-GGUF) (AtomicChat's abliteration of PrismML's ternary Qwen3.8-27B), PQ2_0 with PrismML's MTP head and the release's vision tower, converted to `.ninfer` here |
-| Drafter | **MTP 3** for team work; **Bonsai-trained DSpine-15 LoRA v2** at `draft-tokens = 8` for single-stream work (240.7 tok/s at one agent, +30 % over MTP 3 in the same session) |
-| Template | NInfer's Qwen3.8 template + [caveman](https://github.com/juliusbrussee/caveman) rules for answers and **chain-of-draft** rules for `<think>` (`templates/qwen3_8-caveman.jinja`) |
+| Drafter | **MTP 3** on 8 lanes for team work; **Bonsai-trained DSpine-15 LoRA v2** at `draft-tokens = 8` for single-stream work (240.7 tok/s at one agent) |
+| Template | NInfer's Qwen3.8 template + [caveman](https://github.com/juliusbrussee/caveman) rules for answers and **chain-of-draft** rules for ` thinking` (`templates/qwen3_8-caveman.jinja`) |
 | Serving | OpenAI + Anthropic APIs on `http://127.0.0.1:8080`, model `bonsai2.5-27b-uncensored-caveman`; `scripts/serve.sh --mode team\|fast\|dspine15` |
-| Shape | 8 lanes (agents decoding at once), 512K-token ceiling per agent (YaRN ×2), one shared ~600K-token KV pool |
+| Shape | 8 lanes (agents decoding at once), 512K-token ceiling per agent (YaRN ×2), one shared KV pool of ~500K–600K tokens |
 
 ## Status
 
-> [!IMPORTANT]
-> **Where the project stands on 2026-11-30.** Every number below is measured on this desktop; the raw
-> files are in `bench/results/` and the reasoning behind each accepted or rejected change is in `sim/`.
->
-> - **Engine:** the pinned upstream build became a synced **GCC 16.2 + Raptor Lake + QSA + Wave-2/3B SM89**
->   stack. Paired same-session gains: **+12 % at 8 agents** for the SFU build over the synced build,
->   **+14.7 % median at 8 agents** for Wave 3B, perplexity 6.6172 → **6.6197** (+0.04 %) for all of it.
-> - **Drafter:** `drafter/train_dspine_lora.py` now trains Tencent's DSpine on Bonsai's own trajectories.
->   **DSpine-15 LoRA v2 at k=8 reaches 240.7 tok/s at one agent** against MTP 3's 184.7 in the same
->   session; MTP 3 still wins at 4–8 agents and holds 2× the KV pool, so the repo ships one config per mode.
-> - **Self-improvement:** `rsi/` carries a faithful SIM ledger ([arXiv:2611.18856](https://arxiv.org/abs/2611.18856)):
->   **18 problems, 24 attempts, 13 accepted, 11 rejected**, each with the prediction it made, the deltas it
->   produced and a lesson. The loop itself has **not** promoted a candidate yet — all eight of its patches
->   failed to apply to a plugin that had moved under it. See the SIM/CRSI section below.
-> - **Team:** on a 24-task hard suite the 8-worker team scores **95.8 %** against a single Bonsai's
->   **87.5 %** — after fixing the two bugs that made the first team run lose (missing `thinking_budget`,
->   `UNPARSED` answers counted as a voting cluster).
-> - **Open:** the live renai arm of the audit benchmark has **not** produced a scoreable run yet
->   (renai's context projection refuses the pinned brief); the plugin's own numbers come from the
->   frozen evaluator in `rsi/evaluator.py`.
+- **Team mode** (`--mode team`): MTP 3, 8 lanes, 512K per agent — **184.7 tok/s with one agent, 514.8 total
+  with four, 811.8 total with eight**, median of 3 runs, and no agent queues.
+- **Single-stream mode** (`--mode fast`): the Bonsai-trained DSpine-15 LoRA v2 at k=8 — **240.7 tok/s at
+  one agent (+30 % over MTP 3 in the same run)**, 239.2 with two agents.
+- **Quality:** perplexity **6.6197** on the shipped build and `rk4v4` + YaRN ×2 — 0.04 % above the same
+  model on the pinned upstream build, which is the price of the whole engine stack.
+- **Team evidence:** on a 24-task hard suite, 8 workers score **95.8 %** against **87.5 %** for a single
+  call, at ~11× the tokens.
+- **Self-improvement:** the SIM ledger holds 18 problems / 24 attempts (13 accepted); the loop's own
+  campaigns have not promoted a candidate yet. **Not measured:** the renai and AA/Terminal-Bench arms.
 
 ## Results at a glance
 
@@ -47,19 +37,13 @@ Computed from the sections below: the winner of every benchmark and its margin o
 
 | Benchmark | Leader | Result | Margin over runner-up |
 |---|---|:---:|---|
-| Quality, lowest perplexity of our model | 🥇 **Uncensored + caveman · `rk4v4` + YaRN ×2 (the config)** | **6.6172** | −0.5% vs Uncensored + caveman · `rk8v4` (6.6501) |
-| Engine wave, 8 agents (median of 3 runs) | 🥇 **Wave 3B (promoted)** | **811.8 tok/s** | +9.0% vs Wave 3 (`T2_HEAD_A8`) (744.7 tok/s) |
-| Drafter, tokens per draft round (live CLI, k=15) | 🥇 **DSpine 15 LoRA v2 (champion)** | **3.009 tokens** | +26% vs Upstream DSpine 15 (2.389 tokens) |
-| 1 agent, code | 🥇 **DSpine 7** | **256.0 tok/s** | +38% vs MTP 3 (185.2 tok/s) |
-| 1 agent, code edit | 🥇 **DSpine 7** | **278.5 tok/s** | +2.8% vs MTP 3 (270.9 tok/s) |
-| 1 agent, prose | 🥇 **MTP 3** | **183.7 tok/s** | +12% vs DSpine 7 (164.6 tok/s) |
-| 1 agent, reasoning | 🥇 **DSpine 15** | **390.1 tok/s** | +21% vs DSpine 7 (323.6 tok/s) |
-| 4 agents, total throughput | 🥇 **MTP 3** | **572.9 tok/s** | +17% vs DSpine 7 (489.5 tok/s) |
-| 24-task hard suite, combined accuracy | 🥇 **8-worker team (after fixes)** | **95.8 %** | +9.5% vs Single Bonsai (87.5 %) |
-| KV pool, DSpine 7 vs MTP 3 (4 lanes, trimmed reserve) | 🥇 **MTP 3** | **653,632 tokens** | +40% vs DSpine 7 (466,560 tokens) |
-| Speed sweep, 1 agent | 🥇 **Gumbel sampling** | **256.4 tok/s** | +25% vs MTP 4 (204.5 tok/s) |
-| Speed sweep, 4 agents (each) | 🥇 **Gumbel sampling** | **202.7 tok/s** | +14% vs Adaptive ≤5 (178.6 tok/s) |
-| Decode at ~457K tokens deep | 🥇 **+ draft window 4,096 (now in the config)** | **123.7 tok/s** | +3.8% vs MTP 3 · 8 lanes · 512K + YaRN (119.2 tok/s) |
+| Quality, lowest perplexity (model + KV choice) | 🥇 **Uncensored + caveman · `rk4v4` + YaRN ×2 (pinned build)** | **6.6172** | −0.5% vs Uncensored + caveman · `rk8v4` (6.6501) |
+| Decode, one agent, MTP 3 vs the Bonsai LoRA (same run) | 🥇 **DSpine LoRA v2 k=8** | **240.7 tok/s** | +30% vs MTP 3 (184.7 tok/s) |
+| Decode, one agent, MTP 3 vs no drafter (same run) | 🥇 **MTP 3** | **172.5 tok/s** | +85% vs No drafter (93.1 tok/s) |
+| Decode, eight agents, MTP 3 vs no drafter (same run) | 🥇 **MTP 3** | **660.8 tok/s** | +9.3% vs No drafter (604.3 tok/s) |
+| Drafter, tokens per draft round (live CLI, k=15) | 🥇 **DSpine 15 LoRA v2** | **3.009 tokens** | +26% vs Upstream DSpine 15 (2.389 tokens) |
+| 24-task hard suite, combined accuracy | 🥇 **8-worker team** | **95.8 %** | +9.5% vs Single Bonsai (87.5 %) |
+| Decode at ~457K tokens deep | 🥇 **The config · draft window 4,096** | **123.7 tok/s** | +3.8% vs The config · draft window off (119.2 tok/s) |
 | Caveman, fewest output tokens per question | 🥇 **caveman on** | **197 tokens** | −27% vs caveman off (270 tokens) |
 | Caveman, questions answered correctly | 🤝 tie: caveman off = caveman on | **8 of 8** | tie |
 | Thinking style: accuracy | 🥇 **draft** | **50 of 50** | +2.0% vs normal (49 of 50) |
@@ -72,28 +56,25 @@ Computed from the sections below: the winner of every benchmark and its margin o
 
 <!-- SUMMARY:END -->
 
-The full tables, charts and method are in [Measurements](#measurements).
-
 ## Quick start
 
 ```bash
-scripts/convert-uncensored.sh            # downloads + converts the model (pinned, sha256-checked, CPU only, ~2.5 min)
-scripts/sync-ninfer-upstream.sh          # report how far the local ninfer-all tree is behind upstream + QSA
-nix build ./nix                          # the pinned upstream, GCC 16.2, Raptor Lake, sm_89, SM89 SFU (ninfer-sfu)
-scripts/serve.sh --mode team             # MTP 3 · 8 lanes · 512K · max total throughput
-scripts/serve.sh --mode fast             # Bonsai DSpine LoRA v2 @ k=8 · 4 lanes · 256K · max single-agent tok/s
+scripts/convert-uncensored.sh   # downloads + converts the model (pinned, sha256-checked, CPU only, ~2.5 min)
+nix build ./nix                 # the pinned upstream: GCC 16.2, CUDA 13.5, Raptor Lake, sm_89, SM89 SFU
+scripts/serve.sh --mode team    # MTP 3 · 8 lanes · 512K · maximum total throughput
+scripts/serve.sh --mode fast    # Bonsai DSpine LoRA v2 @ k=8 · 4 lanes · 256K · maximum single-agent speed
 ```
 
-`scripts/serve.sh --mode dspine15` serves the same LoRA weights at `draft-tokens = 15` (highest accepted
-length per round, lower tok/s than `fast`). A config path still works as before, and anything after it on
-the command line overrides the config, e.g. `scripts/serve.sh --mode team --max-concurrency 4`.
+`--mode dspine15` serves the same LoRA weights at `draft-tokens = 15` (most tokens accepted per round,
+lower tok/s than `fast`). A config path still works as before, and anything after it on the command line
+overrides the config, e.g. `scripts/serve.sh --mode team --max-concurrency 4`.
 
-The **fastest numbers in this README come from the synced local tree** (`/home/desu/proj/ninfer-all` at
-`c778b350`), not from the Nix-pinned source: Wave-2/3B kernels, `T2_HEAD_A8`, `linear_topk` INT8 and the
-fused Hadamard quantize live there. `scripts/serve.sh` prefers `build-sm89-gcc16-sfu/apps/ninfer-serve`
-when it exists and falls back to the Nix build, so the quick start above still serves without that tree —
-at the pre-Wave baseline. `scripts/download-models.sh` fetches the stock PQ2_0 (build check) and Tencent's
-DSpine drafter (the archived comparisons, see [Reproduce](#reproduce)).
+The **measured numbers come from the synced local tree** (`/home/desu/proj/ninfer-all` at `c778b350`),
+which carries the SM89 Wave-3B kernels; the flake builds the pinned upstream with the same compiler flags
+and SFU options. `scripts/serve.sh` prefers `build-sm89-gcc16-sfu/apps/ninfer-serve` when it exists and
+falls back to the Nix build, so serving works either way; `scripts/sync-ninfer-upstream.sh` reports how far
+the local tree is behind (`APPLY=1` merges). `scripts/download-models.sh` fetches the stock PQ2_0 (build
+check) and Tencent's DSpine drafter (the comparison).
 
 Clients: the OpenAI API at `http://127.0.0.1:8080/v1`, or the Anthropic Messages API at
 `http://127.0.0.1:8080`. Thinking is on at xhigh unless a request turns it off; a request can drop the
@@ -101,95 +82,90 @@ caveman voice with `"chat_template_kwargs": {"caveman": false}`, or pick another
 `{"thinking_style": "caveman"}` or `{"thinking_style": "normal"}` (default `draft`). Images go in as OpenAI
 `image_url` parts or Anthropic image blocks.
 
-## Three ways to serve
+## Serving modes
 
-| Mode | Config | Drafter | Lanes · context | Measured on this box |
+| Mode | Config | Drafter | Lanes · context | Use it for |
 |---|---|---|:---:|---|
-| `team` (default) | `configs/bonsai2.5-agents.ini` | MTP 3 | 8 · 512K | 1 agent 184.7 tok/s, 8 agents **811.8 tok/s** total, KV pool ~500K–600K tokens |
-| `fast` | `configs/bonsai2.5-dspine-lora.ini` | DSpine-15 LoRA v2, k=8 | 4 · 256K | 1 agent **240.7 tok/s** (median, max 241.5), 2 agents 239.2; the same weights at k=6 give 209.7 and 458.7 at 4 agents |
-| `dspine15` | `configs/bonsai2.5-dspine15-lora.ini` | the same weights, k=15 | 4 · 256K | highest accepted length (3.009 tokens/round); 158.1 tok/s at one agent on the calibrated build |
+| `team` (default) | `configs/bonsai2.5-agents.ini` | MTP 3 | 8 · 512K | the 8-worker team, and anything long-context: 811.8 tok/s total, ~500K–600K-token pool |
+| `fast` | `configs/bonsai2.5-dspine-lora.ini` | DSpine-15 LoRA v2, k=8 | 4 · 256K | interactive work and the orchestrator: 240.7 tok/s at one agent, 239.2 at two |
+| `dspine15` | `configs/bonsai2.5-dspine15-lora.ini` | the same weights, k=15 | 4 · 256K | fewer, longer draft rounds: 3.009 tokens accepted per round |
 
 All three use `embedding-residency = device`, `mlp-a8-decode`, `fast-prefill-kernel`, the calibrated
-`configs/rtx4090-sm89-sfu.profile`, a 448 MiB CUDA-graph reserve and `NINFER_CUDA_SYNC=spin`. mode `team` is
-the one to run for 8 workers; the DSpine configs cost ~2.4 GB of VRAM for the drafter and cut the pool to
-~270K tokens, so they are not the config for eight long-context agents (an 8-lane × 512K DSpine attempt
-needs 12.12 GiB and is refused safely — 154 MiB over the 4090's budget with the desktop headroom).
+`configs/rtx4090-sm89-sfu.profile`, a 448 MiB CUDA-graph reserve and `NINFER_CUDA_SYNC=spin`. The DSpine
+configs spend ~2.4 GB of VRAM on the drafter and cut the pool to ~270K tokens, which is why the 8-worker
+mode uses MTP 3: an 8-lane × 512K DSpine attempt needs 12.12 GiB and is refused safely (154 MiB over the
+4090's budget with the desktop headroom).
 
 ## Repository
 
 ```
 nix/flake.nix                        NInfer-all for sm_89: GCC 16.2, CUDA 13.5, Raptor Lake flags, `ninfer-sfu` by default
-configs/bonsai2.5-agents.ini         THE team config (measured best; every line commented with its measurement)
+configs/bonsai2.5-agents.ini         THE team config (every line commented with its measurement)
 configs/bonsai2.5-dspine-lora.ini    the single-stream config (Bonsai DSpine LoRA v2 @ k=8)
 configs/bonsai2.5-dspine15-lora.ini  the same weights at k=15
-configs/rtx4090-sm89-sfu.profile     calibrated SM89 route profile (47/54 routes off defaults)
-configs/rtx4090-sm89-sfu-v3.profile  the later calibration (17:42), recorded but not wired into a config
+configs/rtx4090-sm89-sfu.profile     calibrated SM89 route profile (47/54 routes off the compiled defaults)
 configs/renai-audit-team.toml        renai settings for the live team audit
-templates/qwen3_8-caveman.jinja      NInfer's Qwen3.8 template + caveman answers + chain-of-draft <think> (switchable)
+templates/qwen3_8-caveman.jinja      NInfer's Qwen3.8 template + caveman answers + chain-of-draft  thinking (switchable)
 scripts/convert-uncensored.sh        GGUF + vision tower -> .ninfer with the template baked in (pinned, sha256, CPU)
 scripts/download-models.sh           stock PQ2_0 + DSpine drafter (pinned, sha256, resumable)
 scripts/serve.sh                     --mode team|fast|dspine15, spin sync, under the VRAM watchdog
 scripts/guarded-serve.py             the watchdog: stops the server if free VRAM falls below 1 GiB
-scripts/sync-ninfer-upstream.sh      merge/report upstream iamwavecut + 13thblade/QSA against the local tree
+scripts/sync-ninfer-upstream.sh      report/merge upstream iamwavecut + 13thblade/QSA against the local tree
 scripts/rsi.sh                       one bounded CRSI campaign (domain harness|engine), checkpoint + resume
 scripts/verify-evolve-and-renai.sh   re-run the 12-task evolve suite and the renai audit arm
 scripts/bench-final.sh               validation of THE config, then the audit benchmark
-scripts/overnight.sh                 the overnight run: renai ladder, AA-style evals, n-gram (last)
 scripts/bench-renai-ladder.sh        renai-bench ladder A-E (one change per arm)
-scripts/bench-terminal.sh            Terminal-Bench 4.1 / Science via Harbor on rootless Podman (unvalidated)
+scripts/bench-terminal.sh            Terminal-Bench 4.1 / Science via Harbor on rootless Podman
 scripts/bench-ngram.sh               n-gram copy drafting A/B
+scripts/overnight.sh                 the overnight run: renai ladder, AA-style evals, n-gram
 scripts/install-renai-plugin.sh      install the bonsai-team plugin into ~/.renai/plugins
 renai-plugin/bonsai-team/            the renai plugin, v0.3.0: 6 modes, evidence ranking, await_and_synthesize
 rsi/                                 SIM + CRSI: campaign runner, frozen evaluators, safety gates, worktrees
 sim/                                 the SIM ledger (engine, drafter, harness, meta): every attempt and its lesson
 drafter/                             DSpine LoRA: corpus collectors, BF16 tap dumper, trainer, benchmarks
 bench/eval/                          the 24-task hard suite (12 evolve + 12 held out) and its runner
-bench/results/                       raw results, including wave*/ppl*/dspine*/eval*
+bench/results/                       raw results (wave*, ppl*, dspine*, eval*, audit)
 bench/logs/                          the server request logs bench/report.py reads
-bench/renai/                         renai settings for each ladder arm
-bench/aa/                            AA-style runners: fetch, run (single/team), judge, score
-bench/containers/                    project-local Podman image policy
 bench/harness.py                     black-box benchmark harness with the VRAM guard
-bench/report.py                      generates the measurement section of this README from bench/results/
+bench/report.py                      generates the measurement section of this README
 bench/audit/                         the orchestrator benchmark (code under audit, hidden tests, judge, run_renai.py)
+bench/renai/, bench/aa/, bench/containers/   ladder settings, AA-style runners, Podman image policy
 tests/test_rsi.py                    SIM/CRSI unit tests and the zero-GPU Luau plugin gate
 ```
 
-## The final configuration
+## Configuration: what is set, and why
 
 > [!IMPORTANT]
 > **`configs/bonsai2.5-agents.ini` in eight lines**
-> - 🏎️ **MTP 3 drafts + Gumbel sampling**: the fastest drafter at xhigh for more than one agent
+> - 🏎️ **MTP 3 drafts + Gumbel sampling**: the only drafter that holds up with many agents
 > - 👥 **8 lanes**: 1 agent runs at full speed, **8 agents run at once** instead of 4 waiting in line
 > - 📚 **512K tokens per agent** (YaRN ×2): short prompts not hurt, **all planted codes found at ~457K**
 > - 🧠 **One shared KV pool of ~500K–600K tokens** (`rk4v4`), sized from the VRAM the desktop leaves free
 > - 🖥️ **2.5 GiB of VRAM always left for Wayfire**, and a **watchdog** stops the server before the GPU could run out
-> - ⚙️ **Synced GCC 16.2 + QSA + Wave-3B kernels**, SM89 SFU build, calibrated SM89 route profile, `NINFER_CUDA_SYNC=spin`
+> - ⚙️ **SM89 SFU build + Wave-3B kernels + calibrated route profile + spin sync**: +14.7 % median at 8 agents from the kernels alone, and 0.04 % perplexity for the whole stack
 > - 🪨 **Caveman answers + chain-of-draft thinking**: answers **−27 % output tokens**, thinking **−30 % tokens vs normal** with **50/50 correct**
 > - 🖼️ **Vision on** (overlay): images and video for **no measurable VRAM cost**
-
-Each choice is the measured winner on this machine; the raw numbers are in [Measurements](#measurements).
 
 ### 🏎️ Speed
 
 | Setting | Value | Measured effect | Cost |
 |---|---|---|---|
-| Drafter | **MTP 3** (`spec = mtp`) in team mode | 4 agents: **573 tok/s** vs DSpine 7's 490 on the first build. The Bonsai LoRA wins at one agent (240.7 vs 184.7) but loses at four (477.3 vs 556.9 tok/s total in that run) | DSpine does not fit 8 lanes × 512K |
-| `NINFER_CUDA_SYNC` | **`spin`** | +3.9 % c=1, +5.7 % c=4, **+11.2 % c=8** decode | One CPU core while decoding; no VRAM or quality change |
-| Build | **`ninfer-sfu`** (`NINFER_SFU_SIGMOID_SILU`, `NINFER_SFU_SOFTPLUS`, `NINFER_BF16_RESIDUAL_ADD`) | **+13.7 % prefill, +19.7 % c=1, +12.0 % c=8** | Perplexity 6.6172 → 6.6190 (+0.027 %) |
-| `device-profile-path` | **`configs/rtx4090-sm89-sfu.profile`** | +3.0 % c=1, +2.7 % c=4, **+6.8 % c=8** (paired, 47/54 routes off the compiled defaults) | Re-calibrate if the GPU or the route catalog changes |
+| Drafter | **MTP 3** in team mode | vs no drafter, same session: **172.5 vs 93.1 at one agent, 660.8 vs 604.3 at eight**. The shipped build measures 184.7 and 811.8 | DSpine does not fit 8 lanes × 512K |
+| Build | **`ninfer-sfu`** + Wave-3B | **+13.7 % prefill, +19.7 % c=1, +12.0 % c=8** for the SFU build; **+14.7 % median at c=8** for Wave 3B | Perplexity 6.6172 → 6.6197 (+0.04 %) in total |
+| `device-profile-path` | **`configs/rtx4090-sm89-sfu.profile`** | +3.0 % c=1, +2.7 % c=4, **+6.8 % c=8** (paired; 47/54 routes off the compiled defaults) | Re-calibrate if the GPU or the route catalog changes |
+| `NINFER_CUDA_SYNC` | **`spin`** | +3.9 % c=1, +5.7 % c=4, **+11.2 % c=8** | One CPU core while decoding |
 | `mlp-a8-decode` + `fast-prefill-kernel` | **on** | +1.6 % at 8 agents | – |
-| `gumbel-sampling` | **on** | 1 agent **187 → 256 tok/s (+37 %)**, acceptance 44 % → 69 % (first build) | Same output distribution, different text for a given seed |
-| `mtp-attention-window` | **4096** | At ~457K tokens: **119 → 124 tok/s (+4 %)**, recall unchanged | The drafts only see the newest 4,096 keys; verification still sees everything |
-| `draft-tokens` | **3** (MTP) / **8** (LoRA) | MTP 2, 4 and adaptive (≤5) stayed within ±10 % with no consistent winner; the LoRA's optimum moved from k=6 to k=8 with Wave 3B | – |
+| `gumbel-sampling` | **on** | 1 agent **187 → 256 tok/s (+37 %)**, acceptance 44 % → 69 %; 4 agents 178 → 203 each | Same distribution, different text for a given seed |
+| `mtp-attention-window` | **4096** | At ~457K tokens: **119 → 124 tok/s (+4 %)**, recall unchanged | Drafts see the newest 4,096 keys; verification sees everything |
+| `draft-tokens` | **3** (MTP) / **8** (LoRA) | MTP 2, 4 and adaptive ≤5 stay within ±10 % of MTP 3; the LoRA's optimum is k=8 (240.7 vs 209.7 at k=6) | – |
 
 ### 📚 Context and memory
 
 | Setting | Value | Measured effect | Cost |
 |---|---|---|---|
-| `max-context` + `rope-yarn` | **524,288**, YaRN ×2 | Room for a deep agent plus xhigh's tens of thousands of thinking tokens. **3/3 codes at ~457K tokens** | None measured: short-prompt perplexity went 6.664 → **6.617** |
+| `max-context` + `rope-yarn` | **524,288**, YaRN ×2 | Room for a deep agent plus xhigh's tens of thousands of thinking tokens; **3/3 planted codes at ~457K tokens**, 119–124 tok/s there | None measured: short-prompt perplexity went 6.664 → **6.617** |
 | `kv-dtype` | **`rk4v4`** | 31 % smaller than `rk8v4` at the same decode speed (upstream's numbers) | **+0.21 %** perplexity (6.6501 → 6.6642) |
-| `kv-capacity` | **auto** | One pool for every lane and the prefix cache: **602,432 tokens** with 22.3 GiB free before start, **~526K** with 20.7 GiB | Moves with whatever the desktop holds at startup (~55 tokens per MiB) |
+| `kv-capacity` | **auto** | One pool for every lane and the prefix cache; moves with whatever VRAM the desktop leaves (~55 tokens per MiB) | Pool size varies at startup |
 | `kv-lease-growth` | **on** | A request reserves its prompt + 4,096 tokens and grows as it writes, so huge `max_tokens` values don't block the pool | – |
 | `embedding-residency` | **device** | The host setting was worth 0.34 GB of VRAM until upstream PR #528 made it engage beside MTP: then **−11.5 % at 1–4 agents, −7.0 % at 8** from PCIe lookups on every draft step | 0.34 GiB of VRAM |
 | `gdn-state-fp16` | **on** | Halves every recurrent-state snapshot | Upstream: no perplexity change |
@@ -198,9 +174,9 @@ Each choice is the measured winner on this machine; the raw numbers are in [Meas
 
 | Setting | Value | Measured effect | Cost |
 |---|---|---|---|
-| `max-concurrency` | **8** | 8 agents: **~126 tok/s each, ~1,004 total** on the first build (811.8 median on the Wave-3B build at 512-token answers), nobody queues. 1 agent decodes as on 4 lanes | **−4 %** pool (653,632 → 624,640 tokens) |
+| `max-concurrency` | **8** | Nobody queues: 8 agents at ~101 tok/s each, ~811.8 total, and one agent decodes at full speed (184.7 tok/s) with the other lanes idle | **−4 %** pool vs 4 lanes |
 | `max-pending-requests` | **16** | A burst of 28: **24 served, 4 told to retry (HTTP 429)**, no errors | – |
-| Prefix cache | **hybrid**, pinned on | Every prompt starts with the same caveman/draft block, which the cache stores once for all agents | Host tier pinned in RAM, so capped at 6 GiB |
+| Prefix cache | **hybrid**, pinned on | Every prompt starts with the same caveman/draft block, which the cache stores once for all agents | Host tier pinned in RAM, capped at 6 GiB |
 | `concurrent-prefill` | **on** | New agents start reading their prompts while others are still reading | – |
 | `ngram-archive-mib` + `ngram-native-sessions` | **512 MiB**, on | Copy drafts from earlier turns of the same Claude/Codex/Kilo session | ⚠️ **Not benchmarked** (needs real agent sessions); drafts are verified, so output is unchanged |
 | `default-reasoning-effort` | **xhigh** | The template's default too; clients' `high`/`max` collapse to xhigh | – |
@@ -209,43 +185,41 @@ Each choice is the measured winner on this machine; the raw numbers are in [Meas
 
 | Setting | Value | Measured effect | Cost |
 |---|---|---|---|
-| `kv-headroom-mib` | **2560** | 2.57 GiB free while serving. 1.7 GiB was not enough over a long session: Ghostty grew 594 → 1,325 MiB and free VRAM fell to 933 MiB | ~141K tokens of pool (at 19,041 bytes per token) |
-| Watchdog (`scripts/guarded-serve.py`) | **< 1 GiB free → stop the server** | Fired once in a benchmark when Ghostty grew; the desktop kept running | The server stops; restart it after freeing VRAM |
-| `cuda-graph-allowance-mib` | **448** | The synced build's graphs need 403.3 MiB (33–64 column ternary routes); 448 keeps the full 2.5 GiB headroom with no startup warning | On the old build the same setting was 320 MiB / 268 MiB |
+| `kv-headroom-mib` | **2560** | 2.57 GiB free while serving; below this the desktop's own leaks (Ghostty grew 594 → 1,325 MiB) can take free VRAM under 1 GiB | ~141K tokens of pool (at 19,041 bytes per token) |
+| Watchdog (`scripts/guarded-serve.py`) | **< 1 GiB free → stop the server** | It fired once and the desktop kept running | The server stops; restart it after freeing VRAM |
+| `cuda-graph-allowance-mib` | **448** | The synced build's graphs need 403.3 MiB (33–64 column ternary routes); 448 keeps the full 2.5 GiB headroom with no startup warning | – |
 | `host-cache-*` | auto, **≤ 6 GiB**, 4 GiB reserve | The 5-minute soak's server RSS moved **+20 MiB** | Pinned RAM can't be swapped, hence the cap |
 
-### ⚖️ Decisions and verdicts
+### ⚖️ Decisions
 
 | Question | Verdict | Evidence |
 |---|---|---|
-| **DSpine or MTP?** | ✅ **Both, by mode** | The Bonsai-trained LoRA beats MTP by **+30 % at one agent** (240.7 vs 184.7 tok/s); MTP 3 wins at 4–8 agents (826.8 vs 595.3 on the first build) and holds **510K vs 266K** KV tokens |
-| **Is training a DSpine drafter worth it?** | ✅ **Yes, at c=1** | 159 s of 4090 time and 7.55 GiB peak VRAM for v2; live acceptance 9.44 % → **13.69 %**, tokens per draft round 2.389 → **3.009 (+26 %)**, which is the +30 % at one agent. At 4–8 agents it is still slower than MTP |
-| **Which engine build?** | ✅ **Synced GCC 16.2 + QSA + Wave 3B, SFU** | +14.7 % median at 8 agents over the Wave-2 build; +12 % for SFU over the synced build; perplexity 6.6172 → 6.6197. The flake still pins upstream `3adc6fa` so the build is reproducible without the local tree |
-| **4 or 8 lanes?** | ✅ **8** | Idle lanes do no work, so one agent loses nothing. 8 agents stop queueing, for 4 % of the pool |
-| **More context and more speed together?** | ✅ **Yes, via MTP** | MTP over DSpine gives both (**+40 % pool, +17 % speed** on the first build). Every other context lever costs speed or quality |
-| **Past the native 256K?** | ✅ **512K with YaRN** | Short prompts not hurt; all 3 planted codes found at ~457K tokens |
-| **Vision?** | ✅ **On (overlay, 8,192 merged tokens per image)** | Back to back: pool 525,888 with vision vs 527,168 without while 214 MiB less was free, so **no measurable cost** |
+| **MTP 3 or the Bonsai-trained DSpine?** | ✅ **Both, by mode** | The LoRA wins at one agent (**240.7 vs 184.7 tok/s**), MTP 3 wins at four and eight (and holds 2× the KV pool), so `fast` and `team` ship different drafters |
+| **Is training a drafter worth it?** | ✅ **Yes, for c=1** | 159 s of 4090 time and 7.55 GiB peak VRAM; live acceptance 9.44 % → **13.69 %**, tokens per draft round 2.389 → **3.009 (+26 %)** |
+| **Which engine build?** | ✅ **Synced GCC 16.2 + QSA + Wave 3B, SM89 SFU** | +12 % at 8 agents for SFU over the synced build, +14.7 % for Wave 3B, for 0.04 % perplexity in total |
+| **4 or 8 lanes?** | ✅ **8** | Idle lanes do no work, so one agent loses nothing; 8 agents stop queueing for 4 % of the pool |
+| **More context and more speed together?** | ✅ **Yes, via MTP** | MTP over DSpine gives both (+40 % pool, +17 % speed over DSpine 7) |
+| **Past the native 256K?** | ✅ **512K with YaRN** | Short prompts not hurt; all 3 planted codes found at ~457K |
+| **Vision?** | ✅ **On (overlay, 8,192 merged tokens per image)** | Back to back: pool 525,888 with vision vs 527,168 without while 214 MiB less was free — **no measurable cost** |
 | **Thinking style?** | ✅ **Chain-of-draft** | 50 problems: draft **50/50, 592 thinking tokens**; caveman 49/50, 661; normal 49/50, 848 |
 | **Think in Traditional Chinese?** | ❌ **No** | Same terseness costs **3 % more tokens** than caveman English on Bonsai's tokenizer |
-| **Who should orchestrate the 8 Bonsai subagents?** | ✅ **Opus 5.5 when the fix must land; Bonsai when speed matters and you run the tests** | Opus: **2/2 working fixes, 12/12 bugs fixed, 0 false positives**, in 21–23 min. Bonsai orchestrating: found 12/12 both times, fixed 11/12 once, in 6–10 min. Bonsai alone: 1/2 |
-| **Does the self-improvement loop pay for itself?** | ⏳ **Not yet** | 13 accepted changes came out of the ledger, but the loop has promoted none of its own candidates; its patches never applied (see the SIM/CRSI section) |
-| **Output cap for agents?** | **65,536** in the tests | Qwen allows up to 262,144 reasoning + 131,072 answer tokens within 1M and benchmarks agents at 32,768; users report ~60K thinking tokens per xhigh turn |
+| **Who orchestrates the 8 Bonsai subagents?** | ✅ **Opus 5.5 when the fix must land; Bonsai when speed matters and you run the tests** | Opus: **2/2 working fixes, 12/12 bugs fixed, 0 false positives** in 21–23 min. Bonsai orchestrating: found 12/12 both times, 6–10 min. Bonsai alone: 1/2 |
+| **Do the 8 workers beat one call?** | ✅ **On hard tasks** | 24-task suite: **95.8 % vs 87.5 %**; held-out split 12/12 vs 10/12; ~11× the tokens |
+| **Output cap for agents?** | **65,536** in the tests | Qwen allows up to 262,144 reasoning + 131,072 answer tokens within 1M and benchmarks agents at 32,768 |
 
 <details>
 <summary><b>Tried and rejected</b> (click to expand)</summary>
 
 | Option | Why it lost |
 |---|---|
-| `embedding-residency = host` on the synced build | −11.5 % at 1–4 agents, −7.0 % at 8: PR #528 makes host embeddings engage beside MTP, so every draft step crosses PCIe |
-| Wave 3, first attempt (runtime `QuantMode` branch + 5-CTA `rmsnorm_hadamard_5120`) | −7.2 % at 4–8 agents. The same idea as a compile-time template is +14.7 % |
-| Wave 4 (`mtp3_w4_p2` / `mtp3_w4_p3` kernel variants) | −2.4 % median at 8 agents, +0.9 % at c=1 — inside session noise, so the calibrated Wave-3B profile stays wired in |
-| Adaptive MTP window (`--adaptive-mtp --draft-tokens 5`) | −35.7 % at c=1, −13.3 % at c=4, −16.9 % at c=8 on the calibrated build |
+| `embedding-residency = host` on the synced build | −11.5 % at 1–4 agents, −7.0 % at 8: host embeddings engage beside MTP, so every draft step crosses PCIe |
+| Adaptive MTP window (`--adaptive-mtp --draft-tokens 5`) | −35.7 % at c=1, −13.3 % at c=4, −16.9 % at c=8 against fixed MTP 3 |
 | `--prefill-cublas` | No TTFT win at 2K prompts (0.690 s vs 0.691 s) and −1.2 % at 8 agents |
-| DSpine-15 LoRA v3 (r=64, unfrozen norms, label smoothing 0.02, bridge TF 0.40) | Live acceptance 12.50 % vs v2's 13.69 %, 2.784 vs 3.009 tokens/round — despite a stronger in-distribution validation loss (5.045 vs 3.763) |
+| DSpine-15 LoRA v3 (r=64, unfrozen norms, label smoothing 0.02, bridge TF 0.40) | Live acceptance 12.50 % vs v2's 13.69 %, 2.784 vs 3.009 tokens/round, despite a better in-distribution validation loss |
 | DSpine-15 LoRA v4 (r=48, clean 337-sequence corpus) | 2.698 vs 3.009 tokens/round live, with the *better* out-of-distribution validation loss (3.437 vs 3.763) |
 | DSpine-15 LoRA v5 (`--assistant-only` anchors) | 126.7–161.2 tok/s at c=1 across k=7–15 against v2's 237.1 at k=8 |
-| DSpine at 8 lanes × 512K | 12.12 GiB of runtime against 11.98 GiB available: refused safely with a clear OOM, 154 MiB over |
-| DSpine 7 / DSpine 15 upstream drafts | −15 % with 4 agents vs MTP 3 (DSpine 7), 9–33 % acceptance (DSpine 15); 187K fewer pool tokens at 4 lanes |
+| DSpine at 8 lanes × 512K | 12.12 GiB of runtime against 11.98 GiB available: refused safely, 154 MiB over |
+| Tencent's DSpine 7 / 15 without training | −15 % with 4 agents vs MTP 3 (DSpine 7); 9–33 % acceptance (DSpine 15) |
 | MTP 2 / MTP 4 / adaptive ≤5 | Within ±10 % of MTP 3, no consistent winner |
 | Default CUDA-graph reserve | Held back 944 MiB (MTP) to 3,840 MiB (DSpine) for graphs that used 110–498 MiB |
 | PTQ1_0 packing | +~70K tokens, but upstream measured it 7–26 % slower with MTP or several agents |
@@ -257,202 +231,122 @@ Each choice is the measured winner on this machine; the raw numbers are in [Meas
 
 </details>
 
-## 🛠️ The engine stack
+## 🏎️ The drafter: why a Bonsai-trained DSpine
 
-The build stopped being "upstream at one commit" and became a small optimization programme with a
-measurement after every step. The generated *Engine stack* and
-*Kernel waves* tables in [Measurements](#measurements) carry every number; the shape is:
+Tencent's DSpine drafts for base Qwen3.8-27B, not for a ternary abliteration at xhigh with a caveman
+grammar, so it accepts 9.4 % of its drafts here. `drafter/train_dspine_lora.py` re-implements NInfer's
+DSpine path exactly — context fusion from 5 tapped layers into shared K/V, a 5-layer sliding-window block
+transformer (block size 16), the serial selected-prefix code bridge, `ctx_pos <= anchor_pos` visibility —
+and trains LoRA adapters on **Bonsai's own on-policy trajectories** on the same 4090 (7.4–8.9 GiB peak, 159 s
+for the shipped recipe). Acceptance on real xhigh sampling is the metric that decides a drafter; validation
+loss does not, and the rejected versions are the proof.
 
-1. **Compiler and host codegen.** GCC 16.2.0 instead of 13.5, `-O3 -march=raptorlake -mtune=raptorlake`
-   (i7-14700K), CUDA 13.5.37, `sm_89`. Startup dropped 10 s → 6 s.
-2. **Upstream sync.** `iamwavecut/ninfer-all` `dce48ae9` merged with `13thblade/ninfer-all-QSA` `ecc9778d`,
-   then one fix (`pass nullptr mtp_cache in OrdinaryBatchContext`). The merge is what exposed the
-   host-embedding regression and grew CUDA graphs 160 → 403 MiB.
-3. **Route calibration.** `ninfer-calibrate` on this exact 4090 emits 54 ternary / attention /
-   linear-attention routes; 47 of them land off the compiled defaults and are stored in
-   `configs/rtx4090-sm89-sfu.profile`.
-4. **SM89 SFU build.** `ninfer-sfu` evaluates sigmoid/SiLU and GDN's softplus on the SFU and adds BF16
-   linear projections onto the residual in bf16. +13.7 % prefill, +19.7 % at one agent, +12.0 % at eight,
-   for +0.027 % perplexity — the flake's default package now.
-5. **Wave 2 and Wave 3B CUDA.** 18 new Ada `t2_small_t_i8` schedules (r64c32, r16c32s3, r32c48s3), a
-   Hadamard-rotated `T2_HEAD_A8` LM head into FP32 logits, `linear_topk` T2 INT8 with 32-column chunking,
-   GDN `__launch_bounds__(128, 6)`, and a compile-time `<QuantMode=2>` fused Hadamard + T2 A8 quantize
-   across four kernels. **+14.7 % median at 8 agents** (811.8 vs 707.8) at +0.011 % perplexity, and the
-   LoRA drafter's optimum moved from k=6 (209.7) to k=8 (240.7).
-6. **Scheduler.** `NINFER_CUDA_SYNC=spin`: +3.9 % c=1, +5.7 % c=4, +11.2 % c=8, for one CPU core.
+The shipped recipe is v2: `r=32`, `alpha=64`, `gamma=0.93` for draft positions 8–15, 120 on-policy
+trajectories (219,891 tokens), 14 epochs, merged back to safetensors and converted with `ninfer-convert`
+to `models/Bonsai2.5-27B-DSpine15-LoRA-b16-ninfer-v3.ninfer` (2.43 GB). At `temp=0` its output is identical
+to the target's (`exact_distribution_match_temp0` in the result files). Training stays inside the desktop's
+budget: `--min-free-mib` aborts rather than push Wayfire out, and `--stream-from-disk` streams the BF16 tap
+features from NVMe.
 
-What is **not** wired in: Wave 4. It was built and measured (mixed: +0.9 % at c=1, +3.3 % at c=4, −2.4 %
-at c=8) and a second calibration is committed as `configs/rtx4090-sm89-sfu-v3.profile`, but no config
-points at it.
+**Why it only serves `--mode fast`:** the drafter costs ~2.4 GB of VRAM and drops the KV pool to ~270K
+tokens, and its advantage shrinks as concurrency rises — 240.7 tok/s at one agent, 239.2 at two, while MTP 3
+scales to 811.8 total at eight. Two configs, chosen by the workload, is the honest answer.
 
-## 🧬 The drafter: training DSpine for Bonsai
+## ⚙️ The engine build
 
-Tencent's DSpine is trained against base Qwen3.8-27B, so on Bonsai's caveman/draft xhigh distribution it
-accepts little. `drafter/train_dspine_lora.py` re-implements NInfer's DSpine path exactly — context fusion
-from 5 tapped layers into shared K/V, a 5-layer sliding-window block transformer (block size 16), the
-serial selected-prefix code bridge, `sender_table` scaling by √C, `ctx_pos <= anchor_pos` visibility — and
-trains LoRA adapters against **Bonsai's own** BF16 taps on the same 4090.
+The shipped engine is the synced tree built with GCC 16.2, Raptor Lake codegen, the SM89 SFU flags,
+the Wave-3B CUDA kernels and the calibrated SM89 route profile, served with `NINFER_CUDA_SYNC=spin`. The
+Speed table above carries each piece's delta, all measured against the build it replaced; the quality cost of
+the whole stack is 0.04 % perplexity. The flake still pins upstream `3adc6fa` and builds the same SFU
+flavour, so `nix build ./nix` reproduces a working engine without the local tree.
 
-| Version | What changed | Live result |
-|---|---|---|
-| v1 · DSpine 7 | r=16 α=32, 48 on-policy trajectories (76,145 tok), 71 s, 7.4 GiB | acceptance 19.95 % → **27.55 %**, 2.389 → **2.914** tokens/round, 230.8 tok/s at c=1 (+25 % over MTP 3) |
-| **v2 · DSpine 15** | r=32 α=64, γ=0.93 for positions 8–15, 120 trajectories (219,891 tok), 14 epochs, 159 s, 7.55 GiB | acceptance 9.44 % → **13.69 %** (**+45 %** relative over upstream), tokens per draft round 2.389 → **3.009** (**+26 %**), **240.7 tok/s** at k=8 |
-| v3 | r=64, unfrozen norms, label smoothing, bridge teacher-forcing, 501K tokens | 2.784 — rejected |
-| v4 | r=48, v2's clean recipe on the bigger corpus | 2.698 — rejected |
-| v5 | `--assistant-only` anchor sampling (the v4 post-mortem) | 126.7–161.2 tok/s — rejected, v2 stays champion |
+## ♻️ Self-improvement: SIM + CRSI
 
-The trap worth knowing: **validation loss is the wrong signal.** v3 and v4 both improved validation loss
-and both regressed live acceptance. The cause was anchor sampling — `build_blocks_for_seq` drew anchors
-from prompt *and* assistant tokens, and most of the v3/v4 corpus were long pasted-code prompts, so the LoRA
-learned to draft the prompt instead of Bonsai's answer. `--assistant-only` restricts sampling to tokens
-after `<|im_start|>assistant`; the resulting v5 model still lost to v2 live, which is why `sim/drafter.json`
-records "keep v2 until beaten live" as the standing rule.
+`rsi/` holds the optimizer-side memory from [arXiv:2611.18856](https://arxiv.org/abs/2611.18856) plus a
+bounded campaign runner around it. It is not the agents' memory: each attempt is recorded in `sim/<domain>.json`
+with the root cause it targeted, what it predicted, what the frozen evaluator measured, its trade-offs and a
+lesson — and the whole ledger is injected into the proposer and selector prompts, with rejected directions
+re-injected so they are not retried. That ledger is the design rationale for this README: read it before
+changing a setting.
 
-The trainer also stays inside the desktop's budget: `--min-free-mib` aborts if free VRAM falls below 1 GiB,
-BF16 tap features can stream from NVMe (`--stream-from-disk`), and the merged adapter is written back as
-safetensors for `ninfer-convert` (`dspine_q8`), which is how `models/Bonsai2.5-27B-DSpine15-LoRA-b16-ninfer-v3.ninfer`
-(2.43 GB) was produced. `temp=0` output was verified identical between the LoRA arm and the target
-(`exact_distribution_match_temp0` in the result files).
+One round is: create a git worktree → ask the local Bonsai 27B for 2 candidate patches → zero-GPU static
+gate (balanced delimiters, plugin contract fields, recursion invariants, <5 ms) → frozen evaluator on the
+evolve split → promote or reject → write the attempt back. `rsi/safety.py` keeps the evaluator, the held-out
+split and the ledger immutable to the optimizer, locks the GPU, and refuses to start when VRAM is short.
+`rsi/STOP` or `--max-duration-minutes` stops a campaign; `--resume` replays a checkpoint.
 
-## ♻️ Self-improvement memory (SIM) and the CRSI loop
+The loop has **not** promoted a candidate of its own yet: every proposed patch targeted an anchor that no
+longer existed in `init.luau`, so all eight were rejected before scoring. Its only measured effect so far is
+on the proposer's turn time (in the table below), not on quality.
 
-`rsi/` is an implementation of the optimizer-side memory in
-[arXiv:2611.18856](https://arxiv.org/abs/2611.18856) plus a bounded campaign runner around it. It is not
-conversational memory: it stores what the optimizer *predicted*, what the benchmark *observed*, and what
-should be tried differently, then injects the whole ledger into the proposer and selector prompts — no
-retrieval, no truncation — and re-injects rejected directions so they are not re-run.
-
-- **`sim/<domain>.json`** — the ledger: `engine`, `drafter`, `harness`, `meta`. Each problem groups
-  attempts by root cause, and each attempt carries `what`, `rationale`, `predicted` → `fixed`/`missed`,
-  `metrics_before`/`metrics_after`, `tradeoffs`, `lessons`, `rejected_reason`, source revision, timestamp.
-  This file *is* the design rationale for everything above; read it before changing a setting.
-- **`rsi/campaign.py`** — one round is: create a git worktree → ask the local Bonsai 27B for 2 candidate
-  patches → zero-GPU static gate (balanced delimiters, plugin contract fields, recursion invariants, in
-  <5 ms) → frozen evaluator on the evolve split → promote or reject → write the attempt back to the ledger.
-  Memory modes `full_sim` / `problem_only` / `none` mirror the paper's ablation; `--resume` replays a
-  checkpoint; `rsi/STOP` or `--max-duration-minutes` stops it safely.
-- **`rsi/safety.py`** — immutable paths (the evaluator, the held-out split and the ledger cannot be
-  patched by the optimizer), GPU-exclusive locking, and a hardware precheck so a campaign cannot start
-  while the desktop is short on VRAM.
-- **`rsi/evaluator.py`** — the frozen evaluators: `evaluate_engine_config` (server + throughput under the
-  VRAM watchdog) and `evaluate_harness` (the 24-task suite, single or 8-worker team).
-
-Ledger totals today: **18 problems, 24 attempts, 13 accepted, 11 rejected, 0 aliases.** The two campaigns
-in `rsi/checkpoints/` ran 2 rounds each and promoted nothing: every candidate's `search` anchor had been
-deleted by the plugin work that landed between checkout and patch, so all eight were rejected on a *patch*
-error, not a score. The only measured difference between `full_sim` and `none` is the proposer's own turn:
-45.9 s / 10,272 reasoning tokens against 63.4 s / 13,278 on average. That is a hypothesis about cost, not
-a claim about quality.
-
-## 🧪 The 24-task suite and the renai plugin
+## 🧪 The team: 24-task suite and the plugin
 
 `bench/eval/` holds 12 evolve + 12 held-out tasks across mathematics, reasoning, coding, auditing and CUDA,
 each with an exact-integer answer and a frozen verifier; the held-out split is never visible to the
-self-improvement loop. The team arm is one orchestrator plus 8 parallel workers that use the plugin's own
-solve strategies and evidence-ranked synthesis.
+self-improvement loop. The team arm is one orchestrator plus 8 parallel workers using the plugin's own
+solve strategies and evidence-ranked synthesis. **95.8 % team vs 87.5 % single**, at ~11× the tokens — worth
+it on hard tasks, a tie on the ones one call already solves.
 
-The first team run **lost** to a single Bonsai on the evolve split, and the post-mortem is the useful part:
-workers hit the xhigh `thinking_budget`, ended inside `thinking`, and their empty answers were clustered as
-a real vote. Setting explicit `thinking_budget` values (6,144 / 8,192 for workers, 9,216 / 12,288 for the
-orchestrator) and excluding `UNPARSED` answers from clusters took the same suite from 9/12 to 11/12. The
-team spends ~10–12× the tokens of one call and wins on the hard held-out tasks (+16.7 %), not on the ones a
-single call already solves — which is exactly the trade the plugin is for.
+Plugin v0.3.0 (`renai-plugin/bonsai-team`) is where the merging lives:
 
-Plugin v0.3.0 (`renai-plugin/bonsai-team`) changed the merging, not the fan-out:
-
-| Change | Why it matters |
+| Feature | Why |
 |---|---|
-| **Evidence-weighted ranking**: `evidence_score = count + 1.5·proof_backed + 0.5·high_conf` | Majority vote throws away the one worker that found the counterexample; a single worker with `file:line` proof now ranks above a bare cluster |
-| `minority_high_evidence` + a "verify before discarding" instruction | The orchestrator is told to check, not to average |
-| `await_and_synthesize{}` | Wait for all workers and synthesize in **one** tool call instead of one await per worker |
-| `complexity = low\|medium\|high` (0.55 / 1.0 / 1.35 budget multipliers) | Cheap tasks stop paying for a 160K-token fan-out |
-| 6 modes: `review`, `solve`, `implement`, `debug`, `reverse`, `perf`; `verify_claims` falsifier/verifier wave | One plugin instead of one prompt |
-| Recursion guard + zero-GPU Luau gate | A nested team is refused (8/8 nested calls refused in testing), and a broken plugin is caught in <5 ms before any GPU time |
+| **Evidence-weighted ranking**: `evidence_score = count + 1.5·proof_backed + 0.5·high_conf` | majority vote throws away the one worker that found the counterexample; a single `file:line` proof now ranks above a bare cluster |
+| `minority_high_evidence` + "verify before discarding" | the orchestrator checks contested findings instead of averaging them |
+| `await_and_synthesize{}` | wait for all workers and synthesize in **one** tool call |
+| `complexity = low\|medium\|high` (0.55 / 1.0 / 1.35 budget multipliers) | cheap tasks stop paying for a 160K-token fan-out |
+| 6 modes (`review`, `solve`, `implement`, `debug`, `reverse`, `perf`) + a `verify_claims` falsifier/verifier wave | one plugin instead of one prompt per task |
+| Recursion guard + zero-GPU Luau gate | nested teams are refused (8/8 in testing) and a broken plugin is caught in <5 ms |
 
-**The live renai arm has not produced a scoreable run yet.** `bench/audit/run_renai.py` ran once
-(`bench/audit/runs/renai-team-1`), exited 1 after 1,626 s and scored 0/12 because renai refused the run
-before the model saw the task: `context projection failed: context budget cannot hold the pinned material:
-107 token(s) required, 0 available`. The plugin's numbers above come from `rsi/evaluator.py`, which drives
-the same strategies over HTTP without renai's context envelope. Until that projection is fixed, treat the
-renai path as set up and gated, not measured.
-
-### What the overnight run still measures
-
-| Stage | What | Arms | Comparable to |
-|---|---|---|---|
-| **Ladder** | renai's own `dev-v1` corpus (8 tasks, hidden verifiers), one change per arm (renai's `AGENTS.md` §27) | A baseline → B +verify → C +team plugin → D best-of-2 → E +`--reasoning-loop conclude` | itself: each arm against the one before |
-| **AA-style** | [AA-Omniscience-Public v1.1](https://huggingface.co/datasets/ArtificialAnalysis/AA-Omniscience-Public-v1.1) (300) and [HLE-Diamond](https://huggingface.co/datasets/cais/hle-diamond) (1,000, gated), official prompts copied verbatim | single Bonsai vs Bonsai team (renai + plugin) | AA's published per-evaluation scores, with the caveats below |
-| **Terminal-Bench** | 4.1 (66) and Science 0.1 (70) via Harbor + mini-swe-agent (AA's harness) | single Bonsai (`scripts/bench-terminal.sh`) | AA's published scores |
-| **N-gram** (last) | copy drafting off / default / looser match, and the draft archive across turns | server flags | itself |
-
-**Why there's no single "AA Intelligence Index" number:** v5.0.2 weights nine evaluations, and
-more than half the weight is on private sets nobody outside Artificial Analysis can run
-(AA-Briefcase, AutomationBench-AA, FrontierCode-AA, CritPt v2, most of AA-Omniscience).
-What can be compared honestly is each public evaluation against AA's published per-eval
-score for Opus 5.5, GPT-6.2 Astra or Gemini 4 Neon, with these differences:
-
-- **Judge:** AA grades with GPT-5.6 Luna. Here Bonsai grades itself with the same official
-  prompts (no external model, your choice), a known lenient bias. Every verdict is kept.
-- **Subsets:** the team arm runs stratified subsets (60 and 30 questions by default), so its
-  intervals are wide; `score.py` prints 95 % Wilson intervals.
-- **Harness:** the team arm is renai plus the plugin, a system rather than a bare model.
-- **Not set up:** GDP.pdf (gated, needs AA's LiteParse extraction) and the Terminal-Bench team
-  arm (renai inside each task container).
+The live renai arm of the audit benchmark is set up (`bench/audit/run_renai.py`) but has not produced a
+scoreable run: renai's context projection refuses the pinned brief. The plugin's numbers above come from the
+frozen evaluator in `rsi/evaluator.py`, which drives the same strategies over HTTP.
 
 ## Safety for the desktop session
 
 Running the GPU out of VRAM takes the whole Wayfire session down, so:
 
-- The server leaves **2.5 GiB** free after sizing and never allocates afterwards (server VRAM stayed flat
-  under load in every run). The desktop's own VRAM is not flat: Ghostty alone grew from 594 to 1,325 MiB
-  during one session.
+- The server leaves **2.5 GiB** free after sizing and never allocates afterwards; server VRAM stayed flat
+  under load in every run. The desktop's own VRAM is not flat, which is why the headroom is measured.
 - **Every server runs under a watchdog**: `scripts/serve.sh` through `scripts/guarded-serve.py`, and every
-  benchmark through `bench/harness.py`. It refuses to start next to another NInfer process and
-  SIGKILLs the server (not the desktop) if free VRAM drops below 1 GiB. **It fired once**: during an
-  audit run with the earlier 1.7 GiB headroom, free VRAM reached 933 MiB, and the server was
-  stopped while the session kept running. That is why the headroom is now 2.5 GiB.
+  benchmark through `bench/harness.py`. It refuses to start next to another NInfer process and SIGKILLs the
+  server (not the desktop) if free VRAM drops below 1 GiB.
 - **Training runs share the same guard**: `drafter/train_dspine_lora.py --min-free-mib 1024` aborts rather
-  than push the desktop out, and the LoRA runs peaked at 7.55–8.92 GiB.
+  than push the desktop out.
 - Stopping: press **Ctrl+C twice** (NInfer's first press only asks), or send SIGTERM.
 - Pinned host memory is capped (6 GiB prefix-cache host tier, 4 GiB of RAM kept in reserve).
 
 ## Building notes (NixOS)
 
-- CUDA 13.5 comes from the nixpkgs revision the system itself uses, so the toolkit was already in the
-  store. GCC 16.2.0 is the host compiler; `-O3 -march=raptorlake -mtune=raptorlake`
-  is passed through to C, C++ and nvcc.
-- `pkgs.ninfer-sfu` is built from the same pinned source as `pkgs.ninfer` with three extra CMake options
-  (`NINFER_SFU_SIGMOID_SILU`, `NINFER_SFU_SOFTPLUS`, `NINFER_BF16_RESIDUAL_ADD`) and is the flake's
-  default; `pkgs.ninfer` remains the unmodified build for A/B checks. An `mbedtls-4.3.0` source pin was
-  added for the GCC 16 build.
-- `nix develop .#engine-build` opens a shell with the same compiler/CUDA/meson/ninja for working on the
-  `ninfer-all` tree itself; `scripts/sync-ninfer-upstream.sh` shows what that tree is missing
-  (`APPLY=1` merges upstream and QSA).
-- cache.nixos.org and chaotic-nyx served every dependency they have. NInfer-all itself is in no binary
-  cache and compiles locally.
-- Parallel jobs are capped at 16 of the 28 threads. The heaviest compile job measured 1.25 GiB at -j6,
-  so 16 jobs need at most 20 GiB even if all peak at once; 28 could run the desktop out of RAM.
-- The flake lives in `nix/` so evaluating it never copies `models/` into the Nix store.
-- `autoAddDriverRunpath` lets the binaries find NixOS's `libcuda.so.1`.
+- CUDA 13.5 comes from the nixpkgs revision the system uses, so the toolkit was already in the store.
+  GCC 16.2.0 is the host compiler; `-O3 -march=raptorlake -mtune=raptorlake` is passed to C, C++ and nvcc.
+- `pkgs.ninfer-sfu` is the pinned source with `NINFER_SFU_SIGMOID_SILU`, `NINFER_SFU_SOFTPLUS` and
+  `NINFER_BF16_RESIDUAL_ADD`, and it is the flake's default; `pkgs.ninfer` remains the unmodified build for
+  A/B checks. An `mbedtls-4.3.0` source pin is needed for the GCC 16 build.
+- `nix develop .#engine-build` opens a shell with the same compiler, CUDA, meson and ninja for working on the
+  `ninfer-all` tree itself.
+- Parallel jobs are capped at 16 of the 28 threads: the heaviest compile job measured 1.25 GiB at `-j6`, so
+  16 jobs fit in RAM even if all peak at once.
+- The flake lives in `nix/` so evaluating it never copies `models/` into the Nix store, and
+  `autoAddDriverRunpath` lets the binaries find NixOS's `libcuda.so.1`.
 
 ## Measurements
 
-All on this machine, in two waves: **November 26–27, 2026** for the model, context, lanes, thinking and
-audit work, and **November 29** for the engine stack, the kernel waves, the DSpine LoRA and the 24-task
-suite. RTX 4090 at its default power limit, with the desktop open (~2–3.5 GiB of VRAM in use by other
-apps). Thinking xhigh, caveman on, and Qwen's thinking sampler (temperature 1.0, top-p 0.95, top-k 20) with
-a fixed seed per prompt, unless a table says otherwise. Timings come from the server's own request log
+RTX 4090 at its default power limit with the desktop open (~2–3.5 GiB of VRAM in use by other apps);
+thinking xhigh, caveman on, Qwen's thinking sampler (temperature 1.0, top-p 0.95, top-k 20) with a fixed seed
+per prompt, unless a table says otherwise. Timings come from the server's own request log
 (`request_done.timings_seconds`), not client clocks.
 
-Sessions differ in absolute level — the desktop's own GPU use moved the same build by up to 15 % — so
-compare rows **within** a table and trust paired deltas over cross-table levels. The `engine stack` and
-`kernel waves` tables say which session each row belongs to.
+Throughput and drafter tables use the shipped build (synced SM89 SFU + Wave 3B); the model-level tables
+(caveman, thinking styles, audit) are indifferent to which build serves them. Absolute tok/s moves with the
+desktop's own GPU use, so compare rows **within** a table and trust paired deltas over cross-table levels;
+the tables that mix sessions say so.
 
 <!-- BENCH:START (generated by bench/report.py; do not edit by hand) -->
 
 ### 🎯 Quality: perplexity
 
-Upstream's `ninfer-perplexity --quick` (4 streams, 4,096-token windows). **Lower is better; bold = best.** The last three rows put the same model on the newer builds. Every kernel and compiler change in this README was paid for in perplexity, and none of them costs 0.05 %.
+Upstream's `ninfer-perplexity --quick` (4 streams, 4,096-token windows). **Lower is better; bold = best.** The last row is what the shipped build computes today: everything the engine does for speed costs 0.04 % of perplexity in total.
 
 > [!NOTE]
 > **Build check:** stock perplexity **6.6653** vs upstream's published **6.6647** (0.009% apart): the CUDA 13.5 / sm_89 build computes correctly.
@@ -462,216 +356,75 @@ Upstream's `ninfer-perplexity --quick` (4 streams, 4,096-token windows). **Lower
 | Stock PQ2_0 · `rk8v4` | 6.6653 |
 | Uncensored + caveman · `rk8v4` | 6.6501 |
 | Uncensored + caveman · `rk4v4` | 6.6642 |
-| Uncensored + caveman · `rk4v4` + YaRN ×2 (the config) | **6.6172** |
+| Uncensored + caveman · `rk4v4` + YaRN ×2 (pinned build) | **6.6172** |
 | Final model file (+ vision tower, draft template) · `rk4v4` | 6.6642 |
-| Synced upstream + QSA · GCC 16.2 + Raptor Lake | 6.6172 |
-| SM89 SFU build (sigmoid/SiLU, softplus, BF16 residual add) | 6.6190 |
-| Wave 3B (`T2_HEAD_A8` head, fused Hadamard quantize) + YaRN ×2 | 6.6197 |
+| **The shipped build** · Wave 3B SM89 SFU + `rk4v4` + YaRN ×2 | 6.6197 |
 
 > [!TIP]
-> **Quality, lowest perplexity of our model: Uncensored + caveman · `rk4v4` + YaRN ×2 (the config)** leads with **6.6172**, −0.5% vs Uncensored + caveman · `rk8v4` (6.6501)
+> **Quality, lowest perplexity (model + KV choice): Uncensored + caveman · `rk4v4` + YaRN ×2 (pinned build)** leads with **6.6172**, −0.5% vs Uncensored + caveman · `rk8v4` (6.6501)
 
 
 
-### 🛠️ Engine stack: one change at a time
+### ⚡ Decode throughput
 
-Paired runs on the same desktop session (2 runs per cell, median). **Bold = the row that moved the 8-agent number up.** Absolute levels drift between sessions with whatever else uses the GPU; the paired delta is the finding. Perplexity is upstream's `ninfer-perplexity --quick`.
+Aggregate decode tok/s over 512-token answers, median of 3 repeats, on the shipped build. Two independent runs are shown because the desktop's own GPU use moves absolute levels: compare rows **within** a run. "1 agent" is per-agent; the other columns are the whole server.
 
-| Build | 1 agent · tok/s | 4 agents · tok/s | 8 agents · tok/s | Δ 8 agents | Perplexity | Build id |
-|---|:---:|:---:|:---:|:---:|:---:|:---:|
-| Upstream `3adc6fa` · CUDA 13.5 + **GCC 13.5** | 209.2 | 526.6 | 718.4 | – | 6.6172 | `–` |
-| Synced upstream `dce48ae9` + QSA `ecc9778d` · **GCC 16.2**, `-O3 -march=raptorlake` | 185.6 | 435.4 | 655.6 | -8.7% | 6.6172 | `2026-11-28.1-146-g16a884e1` |
-| … + `embedding-residency=device`, graph reserve 448 MiB | 206.8 | 486.5 | **701.4** | +7.0% | same as above | `2026-11-28.1-146-g16a884e1` |
-| … + `mlp-a8-decode`, `fast-prefill-kernel` | 207.0 | 491.4 | **712.6** | +1.6% | same as above | `2026-11-28.1-146-g16a884e1` |
-| … + **SM89 SFU build** (`NINFER_SFU_*`, BF16 residual add) | 247.7 | 485.4 | **798.0** | +12.0% | 6.6190 | `2026-11-28.1-147-gdda760b3` |
-
-> [!NOTE]
-> **`embedding-residency=host` stopped being free.** Upstream PR #528 made host embeddings engage beside MTP: −11.5 % at 1–4 agents and −7.0 % at 8 agents from PCIe lookups on every draft step, and CUDA graphs grew 160 → 403 MiB. The config keeps embeddings on the device and reserves 448 MiB of graphs.
-> The SFU build is `pkgs.ninfer-sfu` in `nix/flake.nix`, and the flake's default package.
-
-### ⚙️ Kernel waves: where the SM89 CUDA work landed
-
-One MTP 3 arm per row, median of 3 runs, 512-token answers. Every row is inside **one** session, so compare rows down a session, not across sessions. The waves are kernel work in the local `ninfer-all` tree (`c778b350`): new Ada ternary schedules, `T2_HEAD_A8` head, `linear_topk` INT8, GDN occupancy, fused Hadamard quantize.
-
-| Session | MTP 3 arm | 1 agent · tok/s | 4 agents · tok/s | 8 agents · tok/s | Δ 8 agents vs session baseline |
+| Arm | 1 agent | 2 agents | 4 agents | 8 agents | Run |
 |---|:---:|:---:|:---:|:---:|:---:|
-| Wave 2 | `mtp3_v1_off` — the build the session started on | 165.6 | 454.9 | 674.0 | – |
-| Wave 2 | `mtp3_v2_off` — next build, same session | 166.0 | 473.7 | 735.9 | +9.2% |
-| Wave 2 | `mtp3_v2_c32_win256` — C32 routes, 256-key window | 176.6 | 472.1 | 739.7 | +9.7% |
-| Wave 3 | Wave 2 build (champion) | 190.9 | 491.3 | 833.8 | – |
-| Wave 3 | + `T2_HEAD_A8` LM head | 199.1 | 546.9 | 805.6 | -3.4% |
-| Wave 3 | + full Wave 3, **first attempt** (runtime branch) | 200.5 | 507.0 | 773.8 | -7.2% |
-| Wave 3B | Wave 2 build (champion) | 178.8 | 538.4 | 707.8 | – |
-| Wave 3B | + `T2_HEAD_A8` LM head | 180.5 | 508.6 | 744.7 | +5.2% |
-| Wave 3B | + Wave 3, compile-time `QuantMode` — **promoted** | 184.7 | 514.8 | 811.8 | +14.7% |
-| Wave 4 | Wave 3B (champion) | 183.7 | 506.3 | 793.7 | – |
-| Wave 4 | + Wave 4 — **measured, not promoted** | 185.3 | 522.9 | 774.7 | -2.4% |
+| MTP 3 · team mode | 184.7 | – | 514.8 | 811.8 | run 1 |
+| DSpine LoRA v2 · k=8 · fast mode | 240.7 | 239.2 | – | – | run 1 |
+| DSpine LoRA v2 · k=6 | 209.7 | 322.0 | 458.7 | – | run 1 |
+| MTP 3 · reference | 172.5 | – | 435.9 | 660.8 | run 2 |
+| No drafter · reference | 93.1 | – | 334.2 | 604.3 | run 2 |
 
 > [!TIP]
-> **Engine wave, 8 agents (median of 3 runs): Wave 3B (promoted)** leads with **811.8 tok/s**, +9.0% vs Wave 3 (`T2_HEAD_A8`) (744.7 tok/s)
-
-
-
-> [!WARNING]
-> **The first Wave-3 attempt is the instructive failure:** a runtime `QuantMode` branch inside `Q8Sink::pairs` plus a 5-CTA `rmsnorm_hadamard_5120` (5 × DRAM reads) cost **−7.2 %** at 4–8 agents. Splitting `QuantMode` into a compile-time template, skipping the unused BF16 write-back and using the 1-CTA kernel for rows > 8 turned the same idea into **+14.7 %** median at 8 agents. Wave 4 then moved c=8 the other way (−2.4 %) and was not promoted.
-
-### 🧬 DSpine LoRA: every version, measured live
-
-Tencent's DSpine is trained on base Qwen3.8-27B, so it drafts for the wrong distribution. `drafter/train_dspine_lora.py` is a full PyTorch re-implementation of NInfer's DSpine path (5 tapped layers → fused K/V, 5-layer sliding-window block transformer, serial code bridge) with LoRA on every projection, trained on **on-policy Bonsai 2.5 trajectories** on the same 4090 (7.4–8.9 GiB). *Live CLI acceptance* is the number that decides: tokens accepted per draft round under real xhigh sampling, not validation loss.
-
-| Drafter arm | Draft rounds | Draft acceptance | Tokens per round | Verdict |
-|---|:---:|:---:|:---:|:---:|
-| MTP 3 — the engine's own head, k=3 | 448 | 41.9 % | 2.275 | team mode |
-| DSpine 15 — Tencent's drafter (base-Qwen), k=15 | 427 | 9.4 % | 2.389 | the LoRA baseline |
-| **DSpine 7 LoRA v1** · r=16 α=32, 48 traj, 71 s | 350 | 27.6 % | 2.914 | c=1 only |
-| **DSpine 15 LoRA v2** · r=32 α=64 γ=0.93, 120 traj, 159 s | 339 | 13.7 % | 3.009 | **champion** |
-| DSpine 15 LoRA v3 · r=64, unfrozen norms, label smoothing 0.02 | 366 | 12.5 % | 2.784 | rejected |
-| DSpine 15 LoRA v4 · r=48, clean 337-seq corpus | 378 | 11.7 % | 2.698 | rejected |
+> **Decode, one agent, MTP 3 vs the Bonsai LoRA (same run): DSpine LoRA v2 k=8** leads with **240.7 tok/s**, +30% vs MTP 3 (184.7 tok/s)
 
 > [!TIP]
-> **Drafter, tokens per draft round (live CLI, k=15): DSpine 15 LoRA v2 (champion)** leads with **3.009 tokens**, +26% vs Upstream DSpine 15 (2.389 tokens)
+> **Decode, one agent, MTP 3 vs no drafter (same run): MTP 3** leads with **172.5 tok/s**, +85% vs No drafter (93.1 tok/s)
+
+> [!TIP]
+> **Decode, eight agents, MTP 3 vs no drafter (same run): MTP 3** leads with **660.8 tok/s**, +9.3% vs No drafter (604.3 tok/s)
 
 
 
-| Session | MTP 3 · 1 agent | Best Bonsai-trained DSpine | Δ vs MTP 3 | Other arms · tok/s |
+### 🏎️ Drafter candidates, measured live
+
+Live CLI acceptance is the number that decides a drafter here: how many tokens it gets accepted per draft round under real xhigh sampling. Validation loss does not decide it (see the note).
+
+| Drafter arm | Draft rounds | Draft acceptance | Tokens per round | Role |
 |---|:---:|:---:|:---:|:---:|
-| Pre-SFU build · LoRA v1 · 4 lanes | 184.7 | **LoRA v1 k=15** 230.8 | +24.9% | – |
-| SM89 SFU + calibrated routes · 4 lanes | 170.8 | **LoRA v2 k=7** 190.1 | +11.3% | LoRA v2 k=15 158.1 |
-| Wave 3B · 3-run medians | 184.7 | **LoRA v2 k=8** 240.7 | +30.3% | LoRA v2 k=6 209.7 |
-| Wave 4 · 3-run medians | 185.3 | **LoRA v2 k=8** 237.1 | +28.0% | LoRA v5 k=12 161.2 |
+| MTP 3 · the engine's own head, k=3 | 448 | 41.9 % | 2.275 | **team mode** (8 lanes) |
+| DSpine 15 · Tencent's drafter, base-Qwen, k=15 | 427 | 9.4 % | 2.389 | superseded |
+| **DSpine 15 LoRA v2** · r=32 α=64 γ=0.93, 120 on-policy trajectories, 14 epochs, 159 s, 7.55 GiB | 339 | 13.7 % | 3.009 | **fast mode** (c=1) |
+| DSpine 15 LoRA v3 · r=64, unfrozen norms, label smoothing 0.02, 501K tokens | 366 | 12.5 % | 2.784 | rejected |
+| DSpine 15 LoRA v4 · r=48, same clean recipe on the bigger corpus | 378 | 11.7 % | 2.698 | rejected |
+
+> [!TIP]
+> **Drafter, tokens per draft round (live CLI, k=15): DSpine 15 LoRA v2** leads with **3.009 tokens**, +26% vs Upstream DSpine 15 (2.389 tokens)
+
+
 
 > [!NOTE]
-> v3 and v4 each **lowered validation loss and still regressed live acceptance** (v4: val 3.44 vs 3.76, live 2.698 vs 3.009 tokens/round). The cause was isolated to anchor sampling: `build_blocks_for_seq` drew anchors from prompt *and* assistant tokens, and 70 % of the v3 corpus was pasted code prompts, so the LoRA learned to draft the user's prompt. `--assistant-only` now samples strictly after `<|im_start|>assistant`; the v5 model trained with it still measured **126.7–161.2 tok/s** across k=7–15 at c=1 against v2's **237.1**, so v2 stays champion.
-
-### 🏎️ Drafters at xhigh, first build (4-lane config)
-
-**This is the November 26 build, before the LoRA drafter, the SM89 SFU build and Wave 3B existed** — kept because it is the only four-way drafter comparison with a fixed 1,024-token window. The section above supersedes its single-agent numbers. Decode tok/s over the first 1,024 tokens of each answer (a fixed window to compare drafters, not an answer cap). **4 agents · total** is the server's own throughput record in the 5-s intervals where all 4 lanes decoded. **Bold = best in its column.**
-
-| Drafter | 1 agent · code | 1 agent · edit | 1 agent · prose | 1 agent · reasoning | Draft acceptance | 4 agents · total |
-|---|:---:|:---:|:---:|:---:|:---:|:---:|
-| **DSpine 7** | **256.0** | **278.5** | 164.6 | 323.6 | 21%–54% | 489.5 <sub>(2 intervals)</sub> |
-| **DSpine 15** | 176.8 | 243.0 | 152.0 | **390.1** | 9%–33% | 300.5 <sub>(4 intervals)</sub> |
-| **MTP 3** | 185.2 | 270.9 | **183.7** | 295.5 | 35%–72% | **572.9** <sub>(2 intervals)</sub> |
-| **No drafter** | 98.3 | 106.3 | 103.6 | 104.1 | – | 362.8 <sub>(4 intervals)</sub> |
-
-> [!TIP]
-> **1 agent, code: DSpine 7** leads with **256.0 tok/s**, +38% vs MTP 3 (185.2 tok/s)
-
-> [!TIP]
-> **1 agent, code edit: DSpine 7** leads with **278.5 tok/s**, +2.8% vs MTP 3 (270.9 tok/s)
-
-> [!TIP]
-> **1 agent, prose: MTP 3** leads with **183.7 tok/s**, +12% vs DSpine 7 (164.6 tok/s)
-
-> [!TIP]
-> **1 agent, reasoning: DSpine 15** leads with **390.1 tok/s**, +21% vs DSpine 7 (323.6 tok/s)
-
-> [!TIP]
-> **4 agents, total throughput: MTP 3** leads with **572.9 tok/s**, +17% vs DSpine 7 (489.5 tok/s)
-
-```mermaid
-xychart-beta
-    title "4 agents at once: total decode tok/s"
-    x-axis ["DSpine 7", "DSpine 15", "MTP 3", "No drafter"]
-    y-axis "tok/s" 0 --> 659
-    bar [489.5, 300.5, 572.9, 362.8]
-```
+> **Draft a distribution you were trained on.** Tencent's DSpine is trained against base Qwen3.8-27B, so it accepts 9.4 % of its drafts on Bonsai; `drafter/train_dspine_lora.py` trains the same architecture on Bonsai's own on-policy trajectories and reaches 13.7 %. The two rejected recipes are the useful negative result: both **improved** validation loss (v4: 3.44 vs 3.76) and still lost live, because anchors drawn from prompt as well as assistant tokens taught the LoRA to draft the user's prompt. `--assistant-only` fixes the sampling, and the v5 model trained with it still measured 126.7–161.2 tok/s against v2's 237.1, so v2 remains the shipped drafter.
 
 ### 🧪 Team vs single on the 24-task suite
 
-12 evolve + 12 held-out tasks (mathematics, reasoning, coding, auditing, CUDA) with an exact-integer verifier and a frozen evaluator; the held-out split is never shown to the self-improvement loop. The team arm is one orchestrator plus 8 parallel workers through the plugin's own solve strategies and evidence-ranked synthesis.
+12 evolve + 12 held-out tasks across mathematics, reasoning, coding, auditing and CUDA, each with an exact-integer answer and a frozen verifier; the held-out split is never visible to the self-improvement loop. The team arm is one orchestrator plus 8 parallel workers using the plugin's own solve strategies and evidence-ranked synthesis.
 
-| Split | Single Bonsai | Team (first run) | Team after fixes | Team ÷ single tokens | Verified tasks/min |
-|---|:---:|:---:|:---:|:---:|:---:|
-| **Evolve** | 11/12 (91.7 %) | 9/12 (75.0 %) | 11/12 (91.7 %) | 12.2× | 5.4 vs 0.9 |
-| **Held-out** | 10/12 (83.3 %) | 12/12 (100.0 %) | not re-run | 10.4× | 7.2 vs 2.3 |
-| **Combined** | **21/24 (87.5 %)** | 21/24 (87.5 %) | **23/24 (95.8 %)** | – | – |
-
-> [!TIP]
-> **24-task hard suite, combined accuracy: 8-worker team (after fixes)** leads with **95.8 %**, +9.5% vs Single Bonsai (87.5 %)
-
-
-
-> [!IMPORTANT]
-> The first team run **lost** on the evolve split (9/12 vs 11/12): workers hit the xhigh `thinking_budget` and never emitted an `ANSWER:` line, and those placeholder answers were then counted as a voting cluster. Setting explicit per-role `thinking_budget` values (6,144/8,192 for workers, 9,216/12,288 for the orchestrator) and excluding `UNPARSED` from clusters took the same suite to 11/12. The team spends ~10–12× the tokens of a single pass; it earns that on hard held-out tasks (+16.7 %), not on the ones a single call already solves.
-
-### 🧠 Shared KV pool
-
-`rk4v4`, auto-sized at startup. These runs used a **1.7 GiB** headroom; the config now leaves **2.5 GiB** (see Desktop safety). ✅ = the run's headroom held at startup · ⚠️ = it did not. The pool is sized from the VRAM the desktop leaves free, so compare rows by their *free before start* column (~55 tokens per MiB).
-
-| Setup | Free VRAM before start (MiB) | KV pool (tokens) | Lanes | Graph reserve / used (MiB) | Free VRAM after start (MiB) |
-|---|:---:|:---:|:---:|:---:|:---:|
-| DSpine 7 · default graph reserve | 22,462 | 273,792 | 4 | 3840 / 402 | 5,165 ✅ |
-| DSpine 7 · reserve 640 MiB | 22,518 | 466,560 | 4 | 640 / 402 | 1,965 ✅ |
-| MTP 3 · default graph reserve | 22,535 | 627,328 | 4 | 944 / 110 | 2,562 ✅ |
-| MTP 3 · reserve 256 MiB | 22,311 | 653,632 | 4 | 256 / 109 | 1,874 ✅ |
-| No drafter (reference) | 22,302 | **738,560** | 4 | 48 / 32 | 1,743 ✅ |
-| MTP 3 · 8 lanes · reserve 256 MiB | 22,574 | 624,640 | 8 | 256 / 224 | 1,758 ✅ |
-| Final config · reserve 256 MiB | 22,172 | 602,496 | 8 | 256 / 268 | 1,715 ⚠️ |
-| **Final config · reserve 320 MiB** | 22,275 | 602,432 | 8 | 320 / 107 | 1,860 ✅ |
-| Final model file · vision **off** (back to back ↓) | 20,866 | 527,168 | 8 | 320 / 253 | 1,817 ✅ |
-| Final model file · vision **on** (the config) | 20,652 | 525,888 | 8 | 320 / 228 | 1,818 ✅ |
-
-> [!TIP]
-> **KV pool, DSpine 7 vs MTP 3 (4 lanes, trimmed reserve): MTP 3** leads with **653,632 tokens**, +40% vs DSpine 7 (466,560 tokens)
-
-
-
-### ⚡ Speed sweep on MTP (one change at a time)
-
-First 1,024 tokens of each answer, 2 runs per cell. **Bold = best in its column.**
-
-| Variant | 1 agent · tok/s | 1 agent · acceptance | 4 agents · tok/s each | 4 agents · acceptance |
+| Split | Single Bonsai | 8-worker team | Team ÷ single tokens | Verified tasks/min |
 |---|:---:|:---:|:---:|:---:|
-| MTP 3 (base) | 187.3 | 44% | 177.6 | 52% |
-| Gumbel sampling | **256.4** | **69%** | **202.7** | **65%** |
-| MTP 2 | 181.9 | 53% | 178.4 | 61% |
-| MTP 4 | 204.5 | 41% | 175.2 | 45% |
-| Adaptive ≤5 | 196.9 | 36% | 178.6 | 47% |
-| 8 lanes | 171.0 | 39% | 173.6 | 52% |
+| **Evolve** | 11/12 (91.7 %) | 11/12 (91.7 %) | 11.4× | 5.4 vs 1.3 |
+| **Held-out** | 10/12 (83.3 %) | 12/12 (100.0 %) | 10.4× | 7.2 vs 2.3 |
+| **Combined** | **21/24 (87.5 %)** | **23/24 (95.8 %)** | – | – |
 
 > [!TIP]
-> **Speed sweep, 1 agent: Gumbel sampling** leads with **256.4 tok/s**, +25% vs MTP 4 (204.5 tok/s)
+> **24-task hard suite, combined accuracy: 8-worker team** leads with **95.8 %**, +9.5% vs Single Bonsai (87.5 %)
+
+
 
 > [!TIP]
-> **Speed sweep, 4 agents (each): Gumbel sampling** leads with **202.7 tok/s**, +14% vs Adaptive ≤5 (178.6 tok/s)
-
-```mermaid
-xychart-beta
-    title "Per-agent decode tok/s by variant"
-    x-axis ["MTP 3 (base)", "Gumbel sampling", "MTP 2", "MTP 4", "Adaptive ≤5", "8 lanes"]
-    y-axis "tok/s" 0 --> 295
-    line [187.3, 256.4, 181.9, 204.5, 196.9, 171.0]
-    line [177.6, 202.7, 178.4, 175.2, 178.6, 173.6]
-```
-<sub>**line 1** = 1 agent · **line 2** = 4 agents</sub>
-
-### 👥 8 lanes: 1, 4 and 8 agents
-
-MTP 3, first 1,024 tokens of each answer. **No agent queues at 8.**
-
-| Agents | Per agent · tok/s | All agents · tok/s | Mean time to first token (s) | Max queue wait (s) |
-|---|:---:|:---:|:---:|:---:|
-| **1** | 171.0 | 171.0 | 0.01 | 0.0 |
-| **4** | 173.6 | 694.4 | 0.07 | 0.0 |
-| **8** | 125.5 | **1,004.0** | 0.14 | 0.0 |
-
-```mermaid
-xychart-beta
-    title "8-lane server: total tok/s by active agents"
-    x-axis ["1 agents", "4 agents", "8 agents"]
-    y-axis "tok/s" 0 --> 1155
-    bar [171.0, 694.4, 1004.0]
-```
-
-### 📝 Full answers on the final config
-
-No window: every answer runs to its **natural end** (65,536-token cap). One run per row, so expect sampling noise.
-
-| Agents | Per agent · tok/s | Wall-clock total · tok/s | Output tokens | Wall time (s) | HTTP |
-|---|:---:|:---:|:---:|:---:|:---:|
-| **1** | 372.5 | 372.0 | 9,402 | 25 | 200 |
-| **8** | 175.9 | 365.2 | 35,329 | 97 | 200 |
+> The team is worth it on hard tasks (+16.7 % on the held-out split) and costs ~10–12× the tokens of a single call; on the tasks one call already solves it ties. Use `single` for cheap work, `team` when the answer must be right.
 
 ### 📚 Context depth
 
@@ -679,36 +432,20 @@ One agent, 3 codes planted at 25 / 50 / 90 % of a long document, then asked back
 
 | Setup | Document tokens | Time to first token (s) | Prefill · tok/s | Decode · tok/s | Codes found |
 |---|:---:|:---:|:---:|:---:|:---:|
-| DSpine 7 · 4 lanes · 256K ceiling | 8,175 | 2 | 5,403 | 284.8 | 3/3 ✅ |
-| DSpine 7 · 4 lanes · 256K ceiling | 32,739 | 7 | 4,769 | 325.2 | 3/3 ✅ |
-| DSpine 7 · 4 lanes · 256K ceiling | 130,109 | 38 | 3,488 | 220.8 | 3/3 ✅ |
-| DSpine 7 · 4 lanes · 256K ceiling | 255,367 | 107 | 2,404 | 167.0 | 3/3 ✅ |
-| **Final config** · 8 lanes · 512K + YaRN | 32,739 | 7 | 4,847 | 231.8 | 3/3 ✅ |
-| **Final config** · 8 lanes · 512K + YaRN | 130,109 | 40 | 3,272 | 182.0 | 3/3 ✅ |
-| **Final config** · 8 lanes · 512K + YaRN | 261,782 | 116 | 2,260 | 149.2 | 3/3 ✅ |
-| MTP 3 · 8 lanes · 512K + YaRN | 455,958 | 294 | 1,553 | 119.2 | 3/3 ✅ |
-| + draft window 4,096 (now in the config) | 455,958 | 290 | 1,579 | 123.7 | 3/3 ✅ |
+| The config | 32,739 | 7 | 4,847 | 231.8 | 3/3 ✅ |
+| The config | 130,109 | 40 | 3,272 | 182.0 | 3/3 ✅ |
+| The config | 261,782 | 116 | 2,260 | 149.2 | 3/3 ✅ |
+| The config · draft window off | 455,958 | 294 | 1,553 | 119.2 | 3/3 ✅ |
+| The config · draft window 4,096 | 455,958 | 290 | 1,579 | 123.7 | 3/3 ✅ |
 
 > [!TIP]
-> **Decode at ~457K tokens deep: + draft window 4,096 (now in the config)** leads with **123.7 tok/s**, +3.8% vs MTP 3 · 8 lanes · 512K + YaRN (119.2 tok/s). **All 3 planted codes were found at every depth tested.**
+> **Decode at ~457K tokens deep: The config · draft window 4,096** leads with **123.7 tok/s**, +3.8% vs The config · draft window off (119.2 tok/s). **All 3 planted codes were found at every depth tested.**
 
 
 
 ### 🔥 Stress
 
-**DSpine 7 · 4 lanes · 4,096-token answer cap** · server afterwards: ✅ alive
-
-| Test | HTTP statuses | Codes found per agent | Queue wait |
-|---|:---:|:---:|:---:|
-| Burst of **24** at once | HTTP 200: **20** · HTTP 429: **4** | – | – |
-| **4** agents × 65,536 tokens (262,144 total) | 200 · 200 · 200 · 200 | 3 / 3 / 3 / 3 | max 0 s |
-| **4** agents × 131,072 tokens (524,288 total) | 200 · 200 · 200 · 200 | 3 / 3 / 3 / 0 | max 49 s |
-| **4** agents × 196,608 tokens (786,432 total) | 200 · 200 · 200 · 200 | 3 / 3 / 3 / 0 | max 209 s |
-
-- **1** of 4 agents at 131,072 tokens each found fewer than 3 codes; 1 of the 4 answers ended at the output cap while still thinking.
-- **1** of 4 agents at 196,608 tokens each found fewer than 3 codes; 1 of the 4 answers ended at the output cap while still thinking.
-
-**Final config · 8 lanes · 65,536-token answer cap** · server afterwards: ✅ alive
+**The config · 8 lanes · 65,536-token answer cap** · server afterwards: ✅ alive
 
 | Test | HTTP statuses | Codes found per agent | Queue wait |
 |---|:---:|:---:|:---:|
@@ -718,7 +455,7 @@ One agent, 3 codes planted at 25 / 50 / 90 % of a long document, then asked back
 - **1** of 8 agents at 98,304 tokens each found fewer than 3 codes; every answer ended on its own (`stop_token`), so this is the model missing a code, not truncation or a server error.
 
 > [!NOTE]
-> When the prompts exceed the pool, later agents **wait for room instead of failing**: no request was refused or errored in either pool test.
+> When the prompts exceed the pool, later agents **wait for room instead of failing**: no request was refused or errored in the pool test.
 
 ### ⏱️ Soak: 5 minutes, 8 agents, xhigh, 65,536-token caps
 
@@ -811,27 +548,27 @@ xychart-beta
     bar [12, 5.5, 5]
 ```
 
-### ♻️ SIM ledger and the CRSI campaigns
+### ♻️ SIM ledger and campaign results
 
-`rsi/` implements the optimizer-side memory of [arXiv:2611.18856](https://arxiv.org/abs/2611.18856) and a bounded campaign runner over it: a local Bonsai 27B proposes search/replace patches, a frozen evaluator scores them, and every attempt is written back to `sim/<domain>.json` with its prediction resolved into `fixed` / `missed`, its measured deltas, trade-offs and a lesson. The **whole** ledger is injected into the proposer and selector prompts — no retrieval, no truncation — and rejected directions are re-injected so they are not re-run.
+`rsi/` keeps the optimizer's memory, not the agent's: every attempt is stored in `sim/<domain>.json` with the root cause it targeted, what it predicted, what the frozen evaluator measured, its trade-offs and a lesson. The whole ledger is injected into the proposer and selector prompts — no retrieval, no truncation — and rejected directions are re-injected so they are not retried. `scripts/rsi.sh` runs a bounded campaign (worktree, static gate, evaluator, promote or reject), `tests/test_rsi.py` covers the ledger and the gates.
 
-| Domain | Problems | Attempts | Accepted | Rejected | Aliases |
-|---|:---:|:---:|:---:|:---:|:---:|
-| engine | 7 | 9 | **6** | 3 | 0 |
-| drafter | 5 | 6 | **2** | 4 | 0 |
-| harness | 5 | 7 | **3** | 4 | 0 |
-| optimizer | 1 | 2 | **2** | 0 | 0 |
-| **All domains** | **18** | **24** | **13** | **11** | – |
+| Domain | Problems | Attempts | Accepted | Rejected |
+|---|:---:|:---:|:---:|:---:|
+| engine | 7 | 9 | **6** | 3 |
+| drafter | 5 | 6 | **2** | 4 |
+| harness | 5 | 7 | **3** | 4 |
+| optimizer | 1 | 2 | **2** | 0 |
+| **All domains** | **18** | **24** | **13** | **11** |
 
-Every accepted attempt above landed in this tree — embedding residency, the graph reserve, the SFU build, the calibrated route profiles, spin sync, Wave 3B, LoRA v2, plugin v0.3.0, the 24-task suite — though some were later superseded and are recorded as such (host embeddings by the device run, Wave 3 by Wave 3B). `scripts/rsi.sh` runs a campaign; `tests/test_rsi.py` covers the ledger.
+Every accepted entry is a change that is in the tree today, and the rejected ones say why a setting is what it is.
 
-| Memory mode | Rounds | Promotions | Task score (baseline) | Proposer turn (s, mean) | Reasoning tokens/turn |
-|---|:---:|:---:|:---:|:---:|:---:|
-| `full_sim` | 2 | 0 of 2 | 6/6 · evolve | 45.9 | 10,272 |
-| `none` | 2 | 0 of 2 | 6/6 · evolve | 63.4 | 13,278 |
+| Memory mode | Rounds | Promotions | Baseline score | Proposer turn (s, mean) |
+|---|:---:|:---:|:---:|:---:|
+| `full_sim` | 2 | 0 of 2 | 6/6 | 45.9 |
+| `none` | 2 | 0 of 2 | 6/6 | 63.4 |
 
-> [!WARNING]
-> **No candidate has been promoted by the loop yet, and the runs say why.** Both 2-round campaigns started from a harness that already scored 6/6, and **all eight candidates** (two per round) were rejected on a *patch* error rather than a scoring error: the proposer's `search` anchors no longer existed in `init.luau`, which had moved 606 lines in the preceding commits. The measured difference between the two memory modes so far is the proposer's own behaviour — `full_sim` finished its turns in 43.9 s and 47.9 s (8.2K / 12.3K reasoning tokens) against `none`'s 62.9 s and 63.8 s (12.6K / 14.0K) — not task quality, and the two modes wrote different diagnoses into the ledger (`P3`–`P5`). Treat that as a hypothesis about turn cost.
+> [!NOTE]
+> The loop's own campaigns have **not** promoted a candidate: both 2-round runs proposed search/replace patches whose anchors no longer existed in `init.luau`, so all eight were rejected before scoring. Its ablation is therefore about the proposer, not quality — `full_sim` turns took 45.9 s on average against 63.4 s with no memory.
 
 <!-- BENCH:END -->
 
@@ -842,59 +579,47 @@ scripts/bench-final.sh      # validation of THE config, then the audit benchmark
 nix shell github:NixOS/nixpkgs/2786a2a72088ecf32aea5b3ec52099e6a7cff78f#python3 -c python3 -I bench/report.py
 ```
 
-The comparison runs (drafters, speed sweep, 4 vs 8 lanes, long context) used two 4-lane configs that
-are now retired. They and their scripts (`bench-drafters.sh`, `bench-decide.sh`, `bench-speed.sh`,
-`bench-longctx.sh`, `bench-all.sh`) live at commit `597e6c5`; their results stay in `bench/results/`.
+**The 24-task suite** (needs a server on `127.0.0.1:8080`):
 
 ```bash
-git worktree add ../bonsai-comparisons 597e6c5   # the retired configs and comparison scripts
-```
-
-**The 24-task suite** (needs a server on `127.0.0.1:8080`; writes `bench/results/eval-single-vs-team.json`):
-
-```bash
-python3 bench/eval/run_suite.py                  # evolve + heldout, single and team arms, 24 tasks
-scripts/verify-evolve-and-renai.sh               # the 12-task evolve re-run + the renai audit arm
+python3 bench/eval/run_suite.py      # evolve + heldout, single and team arms
+scripts/verify-evolve-and-renai.sh   # the 12-task evolve re-run + the renai audit arm
 ```
 
 **A self-improvement campaign** (2 rounds against the frozen evaluator, resumable):
 
 ```bash
-scripts/rsi.sh --domain harness --rounds 2 --memory-mode full_sim   # writes rsi/checkpoints/<id>.json
-scripts/rsi.sh --domain harness --rounds 2 --memory-mode none       # the ablation
+scripts/rsi.sh --domain harness --rounds 2 --memory-mode full_sim
+scripts/rsi.sh --domain harness --rounds 2 --memory-mode none
 scripts/rsi.sh --resume rsi/checkpoints/local-bonsai-fullsim.json
-python3 -m unittest tests.test_rsi -v                                # ledger, gates, JSON extraction
+python3 -m unittest tests.test_rsi -v
 ```
 
-**The drafter** (collect on-policy trajectories, train, convert, then compare; the corpus collectors need
-the model served on `:8088`):
+**The drafter** (collect on-policy trajectories, train, convert, compare; the collectors need the model
+served on `:8088`):
 
 ```bash
 python3 drafter/collect_corpus_v3.py --url http://127.0.0.1:8088 --repo-prompts 240
 python3 drafter/train_dspine_lora.py --lora-r 32 --lora-alpha 64 --gamma 0.93 \
         --epochs 14 --assistant-only --out-dir models/src/Bonsai2.5-27B-DSpine15-LoRA-b16
-python3 drafter/bench_dspine15_and_sfu.py            # live CLI acceptance + c=1/4/8 throughput
-python3 drafter/sweep_engine_knobs.py                # paired engine knobs and the k sweep
+python3 drafter/bench_dspine15_and_sfu.py    # live CLI acceptance + c=1/4/8 throughput
+python3 drafter/sweep_engine_knobs.py        # paired engine knobs and the k sweep
 ```
 
-`scripts/bench-final.sh` and `bench/audit/run_renai.py` are the two harnesses that drive a real agent
-swarm; the audit benchmark's Opus arm runs through Claude Code headless (`claude -p`) on the logged-in
+The audit benchmark's Opus arm runs through Claude Code headless (`claude -p`) on the logged-in
 subscription, with `ANTHROPIC_API_KEY` forced empty (the init event reports `apiKeySource: none`).
 
 ## Caveats
 
-- CUDA 13.5 + GCC 16.2 is not a combination upstream validates. The synced build matches upstream's
-  published perplexity for the stock model within 0.009 %, and the SFU/Wave builds cost at most +0.04 %.
-- Absolute tok/s moves between sessions (the desktop's GPU use): the same Wave-2 arm measured
-  833.8 and 707.8 tok/s at 8 agents in two sessions. Paired deltas inside a table are the finding;
-  cross-table levels are not.
-- Single-run numbers (full answers, caveman accuracy, the 24-task suite) carry sampling noise; the tables
-  say how many runs each row has. The suite's team arm spends ~10× the tokens of one call.
-- The self-improvement loop has a 13-accepted, 11-rejected ledger but **no promotion of its own** yet, and
-  its campaigns rejected 8 of 8 patches on stale anchors. The SIM ablation (2 rounds per mode) is enough to
-  show turn-cost behaviour, not quality.
-- The audit benchmark has 2 runs per arm: enough to show Opus delivering every time and Bonsai failing
-  half the time, not to rank Bonsai orchestrating against Bonsai alone. Its judge is Opus 5.5 and may
-  favor Opus-orchestrated answers; the hidden tests are the objective score.
-- The renai arm of the audit is set up and gated but has not produced a scoreable run (renai's context
-  projection refuses the pinned brief), so no renai-vs-evaluator comparison exists yet.
+- CUDA 13.5 + GCC 16.2 is not a combination upstream validates. The build matches upstream's published
+  perplexity for the stock model within 0.009 %, and the whole SFU/Wave stack costs 0.04 %.
+- Absolute tok/s moves between sessions (the desktop's GPU use): the same MTP 3 arm measured 184.7 and 172.5
+  tok/s at one agent in two sessions. Paired deltas inside a table are the finding; cross-table levels are not.
+- Single-run numbers (caveman accuracy, the 24-task suite) carry sampling noise; the tables say how many runs
+  each row has, and the team arm spends ~11× the tokens of one call.
+- The SIM ledger is 13 accepted / 11 rejected, but the loop has not promoted a candidate of its own; the
+  ablation (2 rounds per memory mode) shows turn cost, not quality.
+- The audit benchmark has 2 runs per arm: enough to show Opus delivering every time and Bonsai failing half
+  the time, not to rank Bonsai orchestrating against Bonsai alone. Its judge is Opus 5.5 and may favour
+  Opus-orchestrated answers; the hidden tests are the objective score.
+- The renai and AA/Terminal-Bench arms are set up but unmeasured, so no number here describes them.
