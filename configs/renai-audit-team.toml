@@ -3,7 +3,7 @@ version = 1
 
 [agent]
 reasoning_effort = "xhigh"
-reasoning_budget = 8192
+reasoning_budget = 98304
 verify_before_done = true
 
 [context]
